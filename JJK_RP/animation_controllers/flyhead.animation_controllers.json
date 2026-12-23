@@ -1,0 +1,78 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jjk.flyhead.life": {
+      "initial_state": "emerging",
+      "states": {
+        "emerging": {
+          "animations": [
+            "emerge"
+          ],
+          "transitions": [
+            {
+              "dying": "!query.is_alive"
+            },
+            {
+              "alive": "query.all_animations_finished"
+            }
+          ]
+        },
+        "alive": {
+          "transitions": [
+            {
+              "dying": "!query.is_alive"
+            },
+            {
+              "fading": "variable.mood == 3.0"
+            }
+          ],
+          "blend_transition": 0.1
+        },
+        "fading": {
+          "animations": [
+            "fade"
+          ],
+          "transitions": [
+            {
+              "dying": "!query.is_alive"
+            }
+          ]
+        },
+        "dying": {
+          "animations": [
+            "die"
+          ],
+          "transitions": [
+            {
+              "alive": "query.is_alive"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.jjk.flyhead.attack": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "biting": "query.is_delayed_attacking"
+            }
+          ],
+          "blend_transition": 0.05
+        },
+        "biting": {
+          "animations": [
+            "bite"
+          ],
+          "transitions": [
+            {
+              "default": "!query.is_delayed_attacking && query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.1
+        }
+      }
+    }
+  }
+}

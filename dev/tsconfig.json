@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "paths": {
+      "@minecraft/server": ["./node_modules/@minecraft/server/index.d.ts"],
+      "@minecraft/server-ui": ["./node_modules/@minecraft/server-ui/index.d.ts"]
+    }
+  },
+  "include": ["../JJK_BP/scripts/**/*.js", "tests/game-globals.d.ts"]
+}

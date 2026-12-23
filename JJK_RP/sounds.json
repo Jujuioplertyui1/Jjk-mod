@@ -1,0 +1,39 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "jjk:flyhead": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "ambient": {
+            "sound": "jjk.flyhead_ambient",
+            "volume": 0.55,
+            "pitch": [
+              0.85,
+              1.2
+            ]
+          },
+          "hurt": {
+            "sound": "jjk.flyhead_hurt",
+            "volume": 0.8,
+            "pitch": [
+              0.9,
+              1.2
+            ]
+          },
+          "death": {
+            "sound": "jjk.flyhead_death",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

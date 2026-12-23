@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:handbook",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "jjk_handbook",
+      "minecraft:display_name": {
+        "value": "item.jjk:handbook"
+      },
+      "minecraft:hover_text_color": "gold",
+      "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "jjk:handbook",
+        "duration": 0.1
+      },
+      "minecraft:interact_button": "action.interact.jjk:open",
+      "jjk:cast": {}
+    }
+  }
+}

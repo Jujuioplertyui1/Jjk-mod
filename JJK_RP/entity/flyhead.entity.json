@@ -1,0 +1,77 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:flyhead",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/flyhead"
+      },
+      "geometry": {
+        "default": "geometry.jjk.flyhead"
+      },
+      "animations": {
+        "hover": "animation.jjk.flyhead.hover",
+        "flap": "animation.jjk.flyhead.flap",
+        "look": "animation.jjk.flyhead.look",
+        "hurt": "animation.jjk.flyhead.hurt",
+        "emerge": "animation.jjk.flyhead.emerge",
+        "bite": "animation.jjk.flyhead.bite",
+        "panic": "animation.jjk.flyhead.panic",
+        "fade": "animation.jjk.flyhead.fade",
+        "die": "animation.jjk.flyhead.die",
+        "life": "controller.animation.jjk.flyhead.life",
+        "attack": "controller.animation.jjk.flyhead.attack"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.seed = math.random(0.0, 60.0);",
+          "variable.heat = 0.0;",
+          "variable.wing = math.random(0.0, 360.0);",
+          "variable.mood = 0.0;",
+          "variable.t = 0.0;",
+          "variable.hit = 0.0;",
+          "variable.lean = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.mood = query.property('jjk:mood');",
+          "variable.t = query.life_time + variable.seed;",
+          "variable.heat = variable.heat + ((variable.mood == 1.0 || variable.mood == 2.0 ? 1.0 : 0.0) - variable.heat) * math.min(1.0, query.delta_time * 5.0);",
+          "variable.wing = math.mod(variable.wing + query.delta_time * (3240.0 + 1700.0 * variable.heat), 360.0);",
+          "variable.lean = variable.lean + (math.clamp(query.modified_move_speed, 0.0, 1.0) - variable.lean) * math.min(1.0, query.delta_time * 6.0);",
+          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
+        ],
+        "animate": [
+          "life",
+          {
+            "hover": "query.is_alive"
+          },
+          {
+            "flap": "query.is_alive"
+          },
+          {
+            "look": "query.is_alive"
+          },
+          {
+            "hurt": "variable.hit > 0.0 && query.is_alive"
+          },
+          {
+            "attack": "query.is_alive"
+          },
+          {
+            "panic": "variable.mood == 2.0 && query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.flyhead"
+      ],
+      "spawn_egg": {
+        "base_color": "#4B5240",
+        "overlay_color": "#C8F04A"
+      }
+    }
+  }
+}

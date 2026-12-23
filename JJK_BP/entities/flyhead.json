@@ -1,0 +1,378 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:flyhead",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "jjk:mood": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "jjk:hunting": {
+        "minecraft:behavior.delayed_attack": {
+          "priority": 2,
+          "attack_duration": 0.75,
+          "hit_delay_pct": 0.5,
+          "reach_multiplier": 4,
+          "speed_multiplier": 1.35,
+          "track_target": true
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "must_see_forget_duration": 4,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 16
+            }
+          ]
+        }
+      },
+      "jjk:scattering": {
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 0,
+          "max_dist": 14,
+          "max_flee": 14,
+          "avoid_target_xz": 10,
+          "avoid_target_y": 4,
+          "walk_speed_multiplier": 1.7,
+          "sprint_speed_multiplier": 2.0,
+          "ignore_visibility": true,
+          "remove_target": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 14
+            }
+          ]
+        },
+        "minecraft:timer": {
+          "time": [
+            2.0,
+            3.5
+          ],
+          "looping": false,
+          "randomInterval": true,
+          "time_down_event": {
+            "event": "jjk:regroup",
+            "target": "self"
+          }
+        }
+      },
+      "jjk:fading": {
+        "minecraft:timer": {
+          "time": 0.9,
+          "looping": false,
+          "time_down_event": {
+            "event": "jjk:vanish",
+            "target": "self"
+          }
+        }
+      },
+      "jjk:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "flyhead",
+          "curse",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 6,
+        "max": 6
+      },
+      "minecraft:attack": {
+        "damage": 2
+      },
+      "minecraft:collision_box": {
+        "width": 0.7,
+        "height": 0.8
+      },
+      "minecraft:movement": {
+        "value": 0.28
+      },
+      "minecraft:flying_speed": {
+        "value": 0.14
+      },
+      "minecraft:follow_range": {
+        "value": 24
+      },
+      "minecraft:navigation.hover": {
+        "can_path_over_water": true,
+        "can_sink": false,
+        "can_pass_doors": true,
+        "can_path_from_air": true,
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "avoid_sun": false
+      },
+      "minecraft:movement.hover": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_fly": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:nameable": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self"
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 2 : 0"
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {
+          "min_distance": 32,
+          "max_distance": 56
+        }
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:environment_sensor": {
+        "triggers": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_target"
+                },
+                {
+                  "test": "int_property",
+                  "domain": "jjk:mood",
+                  "operator": "==",
+                  "value": 0
+                }
+              ]
+            },
+            "event": "jjk:anger"
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_target",
+                  "operator": "!="
+                },
+                {
+                  "test": "int_property",
+                  "domain": "jjk:mood",
+                  "operator": "==",
+                  "value": 1
+                }
+              ]
+            },
+            "event": "jjk:calm"
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "in_overworld"
+                },
+                {
+                  "test": "is_daytime"
+                },
+                {
+                  "test": "light_level",
+                  "operator": ">",
+                  "value": 11
+                },
+                {
+                  "test": "int_property",
+                  "domain": "jjk:mood",
+                  "operator": "!=",
+                  "value": 3
+                },
+                {
+                  "test": "random_chance",
+                  "value": 120
+                }
+              ]
+            },
+            "event": "jjk:fade"
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_difficulty",
+                  "value": "peaceful"
+                },
+                {
+                  "test": "int_property",
+                  "domain": "jjk:mood",
+                  "operator": "!=",
+                  "value": 3
+                }
+              ]
+            },
+            "event": "jjk:fade"
+          }
+        ]
+      },
+      "minecraft:behavior.float": {
+        "priority": 1
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 2,
+        "alert_same_type": true,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "operator": "!=",
+              "value": "curse"
+            }
+          }
+        ]
+      },
+      "minecraft:behavior.random_hover": {
+        "priority": 6,
+        "xz_dist": 7,
+        "y_dist": 4,
+        "y_offset": -1,
+        "interval": 1,
+        "hover_height": [
+          1,
+          3
+        ]
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 12,
+        "probability": 0.08
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "jjk:hunting"
+          ]
+        }
+      },
+      "jjk:anger": {
+        "set_property": {
+          "jjk:mood": 1
+        }
+      },
+      "jjk:calm": {
+        "set_property": {
+          "jjk:mood": 0
+        }
+      },
+      "jjk:scatter": {
+        "filters": {
+          "test": "int_property",
+          "domain": "jjk:mood",
+          "operator": "<",
+          "value": 2
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:hunting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jjk:scattering"
+          ]
+        },
+        "set_property": {
+          "jjk:mood": 2
+        }
+      },
+      "jjk:regroup": {
+        "filters": {
+          "test": "int_property",
+          "domain": "jjk:mood",
+          "operator": "==",
+          "value": 2
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:scattering"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jjk:hunting"
+          ]
+        },
+        "set_property": {
+          "jjk:mood": 0
+        }
+      },
+      "jjk:fade": {
+        "remove": {
+          "component_groups": [
+            "jjk:hunting",
+            "jjk:scattering"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jjk:fading"
+          ]
+        },
+        "set_property": {
+          "jjk:mood": 3
+        }
+      },
+      "jjk:vanish": {
+        "add": {
+          "component_groups": [
+            "jjk:gone"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+dev/node_modules/
+dev/out/
+dist/*.zip
+__pycache__/

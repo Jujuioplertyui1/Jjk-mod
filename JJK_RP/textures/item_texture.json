@@ -1,0 +1,31 @@
+{
+  "resource_pack_name": "jjk",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "jjk_blue": {
+      "textures": [
+        "textures/items/jjk_blue"
+      ]
+    },
+    "jjk_red": {
+      "textures": [
+        "textures/items/jjk_red"
+      ]
+    },
+    "jjk_infinity": {
+      "textures": [
+        "textures/items/jjk_infinity"
+      ]
+    },
+    "jjk_hollow_purple": {
+      "textures": [
+        "textures/items/jjk_hollow_purple"
+      ]
+    },
+    "jjk_handbook": {
+      "textures": [
+        "textures/items/jjk_handbook"
+      ]
+    }
+  }
+}

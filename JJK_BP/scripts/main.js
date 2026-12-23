@@ -1,0 +1,97 @@
+/**
+ * Entry point: item component, join/leave, and the two slow per-player loops.
+ */
+import { GameMode, system, world } from "@minecraft/server";
+import { cancelEffects, castMove, giveKit, registerAbilities } from "./abilities.js";
+import { registerAmbience } from "./ambience.js";
+import { registerCombat } from "./combat.js";
+import { HANDBOOK_ITEM, LOOP, MOVES } from "./config.js";
+import { registerCurses } from "./curses.js";
+import { autoSave, dropState, getState, regenCe, saveState } from "./state.js";
+import { hud, openHandbook, toast } from "./ui.js";
+
+/** @typedef {import("@minecraft/server").Player} Player */
+
+const AUTOSAVE_TICKS = 1200;
+const WELCOME_DELAY = 60; // long enough for the loading screen to clear
+
+/** @type {Map<string, string>} */
+const MOVE_BY_ITEM = new Map(Object.entries(MOVES).map(([key, move]) => [move.item, key]));
+
+/** @param {string} what @param {() => void} action */
+function attempt(what, action) {
+  try {
+    action();
+  } catch (error) {
+    console.warn(`[JJK] ${what}: ${error}`);
+  }
+}
+
+/** Runs once per player; one failure never stops the others. @param {string} what @param {(player: Player) => void} action */
+function forEachPlayer(what, action) {
+  for (const player of world.getAllPlayers()) attempt(what, () => action(player));
+}
+
+/** @param {Player} player */
+function join(player) {
+  const st = getState(player);
+  st.freeCe = player.getGameMode() === GameMode.Creative;
+  giveKit(player);
+  if (!st.isNew) return;
+  st.isNew = false;
+  saveState(player);
+  system.runTimeout(() => {
+    if (player.isValid) attempt("welcome", () => toast(player, "jjk.toast.welcome", undefined, "good"));
+  }, WELCOME_DELAY);
+}
+
+system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+  itemComponentRegistry.registerCustomComponent("jjk:cast", {
+    onUse({ itemStack, source }) {
+      const typeId = itemStack?.typeId;
+      if (!typeId) return;
+      system.run(() =>
+        attempt("use", () => {
+          if (!source.isValid) return;
+          if (typeId === HANDBOOK_ITEM) openHandbook(source);
+          else castMove(source, MOVE_BY_ITEM.get(typeId) ?? "");
+        }),
+      );
+    },
+  });
+});
+
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  attempt("spawn", () => {
+    if (!initialSpawn) cancelEffects(player.id);
+    join(player);
+  });
+});
+
+// The player object is gone by the after-event, so save on the way out and forget by id.
+world.beforeEvents.playerLeave.subscribe(({ player }) => attempt("save on leave", () => saveState(player)));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => dropState(playerId));
+
+// After /reload the players are already here and never spawn.
+world.afterEvents.worldLoad.subscribe(() => forEachPlayer("load", join));
+
+system.runInterval(() => {
+  const now = system.currentTick;
+  forEachPlayer("hud", (player) => hud(player, getState(player), now));
+}, LOOP.hud);
+
+system.runInterval(() => {
+  const now = system.currentTick;
+  forEachPlayer("regen", (player) => {
+    const st = getState(player);
+    st.freeCe = player.getGameMode() === GameMode.Creative;
+    // Infinity must run dry in the end, so nothing refills while it is up.
+    if (!st.infinity) regenCe(st, LOOP.regen);
+    autoSave(player, now, AUTOSAVE_TICKS);
+  });
+}, LOOP.regen);
+
+attempt("abilities", registerAbilities);
+attempt("combat", registerCombat);
+attempt("curses", registerCurses);
+attempt("ambience", registerAmbience);

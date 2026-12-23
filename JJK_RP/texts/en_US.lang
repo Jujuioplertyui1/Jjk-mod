@@ -1,0 +1,101 @@
+pack.name=Jujutsu Kaisen Add-On
+pack.description=v0.1 First Exorcism. Unofficial fan project, free, not affiliated with the creators or publishers of Jujutsu Kaisen.
+
+## Items
+item.jjk:blue=Blue
+item.jjk:red=Red
+item.jjk:infinity=Infinity
+item.jjk:hollow_purple=Hollow Purple
+item.jjk:handbook=Sorcerer's Handbook
+action.interact.jjk:cast=Cast
+action.interact.jjk:infinity=On / off
+action.interact.jjk:open=Open
+
+## Entities
+entity.jjk:flyhead.name=Flyhead
+item.spawn_egg.entity.jjk:flyhead.name=Flyhead Spawn Egg
+
+## Grades and moves
+jjk.grade.4=Grade 4
+jjk.grade.3=Grade 3
+jjk.grade.2=Grade 2
+jjk.grade.1=Grade 1
+jjk.grade.special=Special grade
+jjk.move.blue.name=Blue
+jjk.move.blue.what=Drops a point that drags enemies in, then crushes them.
+jjk.move.blue.how=Hold the item, aim, then tap Cast. Sneak and cast to warp to where you aim instead.
+jjk.move.red.name=Red
+jjk.move.red.what=Fires a burst that hits hard and throws enemies back.
+jjk.move.red.how=Hold the item, aim at an enemy, then tap Cast.
+jjk.move.infinity.name=Infinity
+jjk.move.infinity.what=Stops attacks before they reach you and pushes enemies away. Drains cursed energy while it is on.
+jjk.move.infinity.how=Hold the item and tap to turn it on. Tap again to turn it off. It stays on when you switch items.
+jjk.move.purple.name=Hollow Purple
+jjk.move.purple.what=Merges Blue and Red into one beam that goes through everything in its path. Your strongest move.
+jjk.move.purple.how=Hold the item and tap Cast. It charges for a moment, so keep aiming until it fires.
+
+## HUD
+jjk.hud.on=on
+jjk.hud.off=off
+jjk.hud.needs=needs %s
+jjk.hud.zone=Zone %s s
+jjk.hud.xp=%s / %s XP
+jjk.hud.xp_max=%s XP
+
+## Toasts
+jjk.toast.welcome=You can use cursed energy. Open the Handbook.
+jjk.toast.no_ce=Not enough cursed energy
+jjk.toast.cooldown=Ready in %s s
+jjk.toast.locked=Unlocks at %s
+jjk.toast.busy=Already casting
+jjk.toast.warp_blocked=No safe place to warp
+jjk.toast.inventory_full=Make room for your moves
+jjk.toast.exorcised=Exorcised. +%s XP
+jjk.toast.black_flash=Black Flash x%s
+jjk.toast.zone_end=You left the zone
+jjk.toast.infinity_on=Infinity on
+jjk.toast.infinity_off=Infinity off
+jjk.toast.infinity_empty=Infinity ended: out of energy
+jjk.toast.grade_up=You are now %s
+jjk.toast.saved=Settings saved
+
+## Handbook
+jjk.book.title=Sorcerer's Handbook
+jjk.book.stats=Stats
+jjk.book.moves=Moves
+jjk.book.guide=Guide
+jjk.book.settings=Settings
+jjk.book.test=Test grade
+jjk.book.back=Back
+jjk.stats.xp=XP: %1$s of %2$s for %3$s
+jjk.stats.xp_max=XP: %s. This is the highest grade.
+jjk.stats.ce=Cursed energy: %1$s of %2$s
+jjk.stats.output=Power: x%s
+jjk.stats.kills=Curses exorcised: %s
+jjk.stats.black_flashes=Black Flashes: %s
+jjk.stats.best_chain=Best Black Flash chain: %s
+jjk.moves.ready=Unlocked
+jjk.moves.locked=Unlocks at %s
+jjk.moves.cost=Cost: %s cursed energy
+jjk.moves.cost_per_second=Cost: %s cursed energy per second
+jjk.moves.cooldown=Cooldown: %s s
+jjk.guide.black_flash=Black Flash
+jjk.guide.black_flash.text=Hit an enemy, wait half a second, then hit again. A steady beat: hit, pause, hit. Tapping fast resets it. Costs %s cursed energy.
+jjk.guide.zone=The zone
+jjk.guide.zone.text=A Black Flash puts you in the zone for %s seconds. You hit harder and the next one is easier to time.
+jjk.guide.dash=Dash
+jjk.guide.dash.text=Sneak, then tap jump. Costs %s cursed energy.
+jjk.guide.sneak=Sneak and cast
+jjk.guide.sneak.text=Sneak while you cast Blue to warp to where you aim. It only takes you to safe ground.
+jjk.guide.flyheads=Finding Flyheads
+jjk.guide.flyheads.text=They gather in small swarms in the dark, at night and in caves. None appear on Peaceful. Exorcise them for XP.
+jjk.guide.energy=Cursed energy
+jjk.guide.energy.text=It refills slowly on its own, but not while Infinity is on. When the bar breaks up and shows a warning mark, you are running low.
+jjk.settings.particles=Particles
+jjk.settings.particles.low=Low (fastest)
+jjk.settings.particles.medium=Medium
+jjk.settings.particles.high=High
+jjk.settings.hud=Show energy bar
+jjk.settings.ambience=Ambient sounds and effects
+jjk.settings.save=Save
+jjk.test.body=Pick a grade to get its moves, full cursed energy and no cooldowns. Your XP changes to match.
