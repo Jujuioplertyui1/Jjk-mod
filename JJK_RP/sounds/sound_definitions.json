@@ -20,8 +20,8 @@
     },
     "jjk.blue_collapse": {
       "category": "player",
-      "min_distance": 2,
-      "max_distance": 24,
+      "min_distance": 3,
+      "max_distance": 32,
       "sounds": [
         {
           "name": "sounds/jjk/blue_collapse1",
@@ -66,7 +66,7 @@
     },
     "jjk.red_impact": {
       "category": "player",
-      "min_distance": 2,
+      "min_distance": 4,
       "max_distance": 48,
       "sounds": [
         {
@@ -107,7 +107,7 @@
     },
     "jjk.purple_beam": {
       "category": "player",
-      "min_distance": 2,
+      "min_distance": 8,
       "max_distance": 64,
       "sounds": [
         {
@@ -119,8 +119,8 @@
     },
     "jjk.purple_end": {
       "category": "player",
-      "min_distance": 2,
-      "max_distance": 64,
+      "min_distance": 8,
+      "max_distance": 96,
       "sounds": [
         {
           "name": "sounds/jjk/purple_end1",
@@ -185,6 +185,195 @@
         }
       ]
     },
+    "jjk.infinity_catch": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/infinity_catch1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/infinity_catch2",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/infinity_catch3",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.infinity_fizzle": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/infinity_fizzle1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.slash": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/slash1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/slash2",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/slash3",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.cut": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/cut1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/cut2",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/cut3",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.cleave": {
+      "category": "player",
+      "min_distance": 3,
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/jjk/cleave1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/cleave2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.spiderweb": {
+      "category": "player",
+      "min_distance": 4,
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/jjk/spiderweb1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.fuga_charge": {
+      "category": "player",
+      "min_distance": 3,
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/jjk/fuga_charge1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.fuga_release": {
+      "category": "player",
+      "min_distance": 4,
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/jjk/fuga_release1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.fuga_blast": {
+      "category": "player",
+      "min_distance": 8,
+      "max_distance": 96,
+      "sounds": [
+        {
+          "name": "sounds/jjk/fuga_blast1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.clap": {
+      "category": "player",
+      "min_distance": 3,
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/jjk/clap1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/clap2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.swap": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/swap1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.pebble": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/pebble1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/pebble2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
     "jjk.dash": {
       "category": "player",
       "min_distance": 2,
@@ -241,10 +430,27 @@
         }
       ]
     },
-    "jjk.black_flash": {
+    "jjk.flash_near": {
       "category": "player",
       "min_distance": 2,
-      "max_distance": 48,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/flash_near1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/flash_near2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.black_flash": {
+      "category": "player",
+      "min_distance": 6,
+      "max_distance": 64,
       "sounds": [
         {
           "name": "sounds/jjk/black_flash1",
@@ -398,6 +604,57 @@
         }
       ]
     },
+    "jjk.flyhead_notice": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/flyhead_notice1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/flyhead_notice2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.flyhead_snarl": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/flyhead_snarl1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/flyhead_snarl2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.flyhead_bite": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/flyhead_bite1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/flyhead_bite2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
     "jjk.flyhead_hurt": {
       "category": "hostile",
       "min_distance": 2,
@@ -422,6 +679,151 @@
       "sounds": [
         {
           "name": "sounds/jjk/flyhead_death1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.acid_gulp": {
+      "category": "hostile",
+      "min_distance": 3,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/acid_gulp1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.acid_spit": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/acid_spit1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.acid_splash": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/acid_splash1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.acid_sizzle": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/acid_sizzle1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/acid_sizzle2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.lurker_ambient": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/lurker_ambient1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/lurker_ambient2",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/lurker_ambient3",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.lurker_burst": {
+      "category": "hostile",
+      "min_distance": 3,
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/jjk/lurker_burst1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.lurker_reach": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/lurker_reach1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/lurker_reach2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.lurker_attack": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/lurker_attack1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.lurker_hurt": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/lurker_hurt1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/lurker_hurt2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.lurker_death": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/lurker_death1",
           "volume": 1.0,
           "is3D": true
         }

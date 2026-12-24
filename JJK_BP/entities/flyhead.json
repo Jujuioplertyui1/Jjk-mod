@@ -10,7 +10,7 @@
           "type": "int",
           "range": [
             0,
-            3
+            5
           ],
           "default": 0,
           "client_sync": true
@@ -42,6 +42,120 @@
               "max_dist": 16
             }
           ]
+        },
+        "minecraft:timer": {
+          "time": [
+            3,
+            7
+          ],
+          "looping": true,
+          "randomInterval": true,
+          "time_down_event": {
+            "event": "jjk:want_spit",
+            "target": "self"
+          }
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        },
+        "minecraft:flying_speed": {
+          "value": 0.14
+        }
+      },
+      "jjk:spitting": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "must_see_forget_duration": 4,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 16
+            }
+          ]
+        },
+        "minecraft:behavior.timer_flag_1": {
+          "priority": 0,
+          "control_flags": [
+            "move",
+            "look",
+            "jump"
+          ],
+          "duration_range": [
+            3,
+            3
+          ],
+          "cooldown_range": [
+            0,
+            0
+          ]
+        },
+        "minecraft:timer": {
+          "time": 1.35,
+          "looping": false,
+          "time_down_event": {
+            "event": "jjk:recover",
+            "target": "self"
+          }
+        },
+        "minecraft:movement": {
+          "value": 0.0
+        },
+        "minecraft:flying_speed": {
+          "value": 0.0
+        }
+      },
+      "jjk:choking": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "must_see_forget_duration": 4,
+          "scan_interval": 20,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 16
+            }
+          ]
+        },
+        "minecraft:behavior.timer_flag_1": {
+          "priority": 0,
+          "control_flags": [
+            "move",
+            "look",
+            "jump"
+          ],
+          "duration_range": [
+            3,
+            3
+          ],
+          "cooldown_range": [
+            0,
+            0
+          ]
+        },
+        "minecraft:timer": {
+          "time": 0.6,
+          "looping": false,
+          "time_down_event": {
+            "event": "jjk:recover",
+            "target": "self"
+          }
+        },
+        "minecraft:movement": {
+          "value": 0.0
+        },
+        "minecraft:flying_speed": {
+          "value": 0.0
         }
       },
       "jjk:scattering": {
@@ -77,6 +191,12 @@
             "event": "jjk:regroup",
             "target": "self"
           }
+        },
+        "minecraft:movement": {
+          "value": 0.28
+        },
+        "minecraft:flying_speed": {
+          "value": 0.14
         }
       },
       "jjk:fading": {
@@ -308,7 +428,8 @@
           "jjk:mood": 0
         }
       },
-      "jjk:scatter": {
+      "jjk:want_spit": {},
+      "jjk:spit": {
         "filters": {
           "test": "int_property",
           "domain": "jjk:mood",
@@ -318,6 +439,82 @@
         "remove": {
           "component_groups": [
             "jjk:hunting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jjk:spitting"
+          ]
+        },
+        "set_property": {
+          "jjk:mood": 4
+        }
+      },
+      "jjk:choke": {
+        "filters": {
+          "test": "int_property",
+          "domain": "jjk:mood",
+          "operator": "==",
+          "value": 4
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:spitting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jjk:choking"
+          ]
+        },
+        "set_property": {
+          "jjk:mood": 5
+        }
+      },
+      "jjk:recover": {
+        "filters": {
+          "test": "int_property",
+          "domain": "jjk:mood",
+          "operator": ">",
+          "value": 3
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:spitting",
+            "jjk:choking"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jjk:hunting"
+          ]
+        },
+        "set_property": {
+          "jjk:mood": 1
+        }
+      },
+      "jjk:scatter": {
+        "filters": {
+          "any_of": [
+            {
+              "test": "int_property",
+              "domain": "jjk:mood",
+              "operator": "<",
+              "value": 2
+            },
+            {
+              "test": "int_property",
+              "domain": "jjk:mood",
+              "operator": ">",
+              "value": 3
+            }
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:hunting",
+            "jjk:spitting",
+            "jjk:choking"
           ]
         },
         "add": {
@@ -354,6 +551,8 @@
         "remove": {
           "component_groups": [
             "jjk:hunting",
+            "jjk:spitting",
+            "jjk:choking",
             "jjk:scattering"
           ]
         },

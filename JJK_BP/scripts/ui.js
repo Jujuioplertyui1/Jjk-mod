@@ -4,14 +4,16 @@
  */
 import { EquipmentSlot, GameMode, system, world } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft/server-ui";
-import { giveKit } from "./abilities.js";
-import { BLACK_FLASH, CE, DASH, GRADES, HANDBOOK_ITEM, MOVES, MOVE_ORDER, PARTICLE_LEVELS } from "./config.js";
-import { getState, hasMove, inZone, maxCe, output, saveState, setGrade } from "./state.js";
+import { changeTechnique, giveKit } from "./abilities.js";
+import { pebbleOut } from "./boogie_woogie.js";
+import { BLACK_FLASH, CE, DASH, GRADES, HANDBOOK_ITEM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { getState, hasMove, inZone, maxCe, movesOf, output, saveState, setGrade } from "./state.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").RawMessage} RawMessage */
 /** @typedef {import("./state.js").PlayerState} PlayerState */
-/** @typedef {keyof typeof MOVES} MoveKey */
+/** @typedef {import("./state.js").MoveKey} MoveKey */
+/** @typedef {import("./state.js").TechniqueKey} TechniqueKey */
 /** @typedef {"info" | "good" | "bad" | "epic"} Tone */
 
 // ---------------------------------------------------------------- glyphs
@@ -25,7 +27,11 @@ const BAR_CELLS = 5;
 const STEPS_PER_CELL = 8;
 const GRADE_BADGE = GRADES.map((_, i) => glyph(0x30 + i));
 /** @type {Record<MoveKey, string>} */
-const MOVE_GLYPH = { blue: glyph(0x40), red: glyph(0x41), infinity: glyph(0x42), purple: glyph(0x43) };
+const MOVE_GLYPH = {
+  blue: glyph(0x40), red: glyph(0x41), infinity: glyph(0x42), purple: glyph(0x43),
+  dismantle: glyph(0x47), cleave: glyph(0x48), spiderweb: glyph(0x49), fuga: glyph(0x4a),
+  clap: glyph(0x4b), fake_clap: glyph(0x4c), partner_swap: glyph(0x4d), pebble: glyph(0x4e),
+};
 const LOCK = glyph(0x44);
 const CLOCK = glyph(0x45);
 const BOOK = glyph(0x46);
@@ -51,7 +57,7 @@ const HIT_RECENT_TICKS = 100;
 const TOAST_TICKS = 44;
 const TOAST_LONG_TICKS = 120;
 const EPIC_HOLD_TICKS = 30; // a big moment is not overwritten straight away
-const LONG_TOASTS = new Set(["jjk.toast.welcome", "jjk.toast.grade_up"]);
+const LONG_TOASTS = new Set(["jjk.toast.welcome", "jjk.toast.grade_up", "jjk.toast.technique"]);
 const GRADE_TOASTS = new Set(["jjk.toast.locked", "jjk.toast.grade_up"]);
 /** @type {Record<Tone, string>} */
 const TONE = { info: "§f", good: "§6", bad: "§7", epic: "§l§f" };
@@ -81,7 +87,7 @@ function screenOf(id) {
 }
 
 /** @type {Map<string, MoveKey>} */
-const MOVE_BY_ITEM = new Map(MOVE_ORDER.map((key) => [MOVES[/** @type {MoveKey} */ (key)].item, /** @type {MoveKey} */ (key)]));
+const MOVE_BY_ITEM = new Map(Object.entries(MOVES).map(([key, move]) => [move.item, /** @type {MoveKey} */ (key)]));
 
 /** @param {Player} player */
 function heldItem(player) {
@@ -101,16 +107,20 @@ const join = (...parts) => ({ rawtext: parts });
 const gradeName = (index) => tr(`jjk.grade.${GRADES[index].id}`);
 /** @param {MoveKey} key */
 const moveName = (key) => tr(`jjk.move.${key}.name`);
+/** @param {TechniqueKey} key */
+const techniqueName = (key) => tr(`jjk.technique.${key}`);
 
 /** The held move: its own icon when usable, a clock or a lock when not. @param {PlayerState} st @param {MoveKey} key @param {number} now @returns {RawMessage[]} */
 function moveParts(st, key, now) {
   const move = MOVES[key];
+  if (!movesOf(st).includes(key)) return [txt(`${LOCK} §7`), moveName(key)];
   if (!hasMove(st, key)) return [txt(`${LOCK} §7`), moveName(key), txt(" §6"), gradeName(move.gradeIndex)];
   if (key === "infinity") {
     return st.infinity
       ? [txt(`${MOVE_GLYPH[key]} §f`), moveName(key), txt(" "), tr("jjk.hud.on")]
       : [txt(`${MOVE_GLYPH[key]} §7`), moveName(key), txt(" "), tr("jjk.hud.off")];
   }
+  if (key === "pebble" && pebbleOut(st.id)) return [txt(`${MOVE_GLYPH[key]} §f`), tr("jjk.hud.swap")];
   const wait = (st.cooldowns[key] ?? 0) - now;
   if (wait > 0) return [txt(`${MOVE_GLYPH[key]} §7`), moveName(key), txt(` §r${CLOCK} §f${seconds(wait)}`)];
   const cost = MOVES[key].ce;
@@ -187,6 +197,8 @@ export function toast(player, langKey, withArgs, tone = "info") {
     if (withArgs && GRADE_TOASTS.has(langKey)) {
       const index = GRADES.findIndex((grade) => grade.id === withArgs[0]);
       if (index >= 0) args = join(gradeName(index));
+    } else if (withArgs && langKey === "jjk.toast.technique") {
+      args = join(techniqueName(/** @type {TechniqueKey} */ (withArgs[0])));
     }
     const colour = langKey === "jjk.toast.grade_up" ? "§l§6" : TONE[tone] ?? TONE.info;
     const lasts = LONG_TOASTS.has(langKey) ? TOAST_LONG_TICKS : TOAST_TICKS;
@@ -202,12 +214,13 @@ export function toast(player, langKey, withArgs, tone = "info") {
 const BUSY_RETRY_TICKS = 10;
 const BUSY_RETRIES = 12;
 const ICON = "textures/items/";
-/** @type {Record<MoveKey, string>} */
-const MOVE_ICON = {
-  blue: `${ICON}jjk_blue.png`,
-  red: `${ICON}jjk_red.png`,
-  infinity: `${ICON}jjk_infinity.png`,
-  purple: `${ICON}jjk_hollow_purple.png`,
+/** @param {MoveKey} key the item's own picture: textures/items/jjk_<item>.png */
+const moveIcon = (key) => `${ICON}${MOVES[key].item.replace(":", "_")}.png`;
+/** @type {Record<TechniqueKey, string>} */
+const CREST = {
+  limitless: `${ICON}jjk_ui_limitless.png`,
+  shrine: `${ICON}jjk_ui_shrine.png`,
+  boogie_woogie: `${ICON}jjk_ui_boogie_woogie.png`,
 };
 const LEVELS = /** @type {(keyof typeof PARTICLE_LEVELS)[]} */ (Object.keys(PARTICLE_LEVELS));
 
@@ -248,7 +261,8 @@ const back = (to) => ({ label: tr("jjk.book.back"), to });
 const homePage = (player) => async () => {
   const buttons = [
     { label: tr("jjk.book.stats"), icon: `${ICON}jjk_ui_stats.png`, to: statsPage(player) },
-    { label: tr("jjk.book.moves"), icon: `${ICON}jjk_blue.png`, to: movesPage(player) },
+    { label: tr("jjk.book.moves"), icon: moveIcon(movesOf(getState(player))[0]), to: movesPage(player) },
+    { label: tr("jjk.book.technique"), icon: CREST[getState(player).technique], to: techniquesPage(player) },
     { label: tr("jjk.book.guide"), icon: `${ICON}jjk_ui_guide.png`, to: guidePage(player) },
     { label: tr("jjk.book.settings"), icon: `${ICON}jjk_ui_settings.png`, to: settingsPage(player) },
   ];
@@ -274,7 +288,7 @@ const statsPage = (player) => async () => {
   ];
   const form = new ActionFormData()
     .title(tr("jjk.book.stats"))
-    .header(gradeName(st.gradeIndex))
+    .header(join(gradeName(st.gradeIndex), txt("  §7"), techniqueName(st.technique)))
     .label(join(...rows.flatMap((row, i) => (i === 0 ? [row] : [txt("\n"), row]))));
   return menu(player, form, [back(homePage(player))]);
 };
@@ -282,52 +296,95 @@ const statsPage = (player) => async () => {
 /** @param {Player} player @returns {Page} */
 const movesPage = (player) => async () => {
   const st = getState(player);
-  const buttons = MOVE_ORDER.map((name) => {
-    const key = /** @type {MoveKey} */ (name);
+  const buttons = movesOf(st).map((key) => {
     const open = hasMove(st, key);
-    const status = open ? tr("jjk.moves.ready") : tr("jjk.moves.locked", join(gradeName(MOVES[key].gradeIndex)));
     return {
-      label: join(moveName(key), txt("\n"), status),
-      icon: open ? MOVE_ICON[key] : `${ICON}jjk_ui_locked.png`,
-      to: movePage(player, key),
+      label: join(moveName(key), txt("\n"), moveStatus(st, key)),
+      icon: open ? moveIcon(key) : `${ICON}jjk_ui_locked.png`,
+      to: movePage(player, key, movesPage(player)),
     };
   });
-  return menu(player, new ActionFormData().title(tr("jjk.book.moves")), [...buttons, back(homePage(player))]);
+  return menu(player, new ActionFormData().title(techniqueName(st.technique)), [...buttons, back(homePage(player))]);
 };
 
-/** @param {Player} player @param {MoveKey} key @returns {Page} */
-const movePage = (player, key) => async () => {
-  const move = MOVES[key];
-  const status = hasMove(getState(player), key)
-    ? tr("jjk.moves.ready")
-    : tr("jjk.moves.locked", join(gradeName(move.gradeIndex)));
-  const cost =
-    key === "infinity" ? tr("jjk.moves.cost_per_second", [String(MOVES.infinity.cePerSecond)]) : tr("jjk.moves.cost", [String(MOVES[key].ce)]);
+/** @param {PlayerState} st @param {MoveKey} key */
+const moveStatus = (st, key) =>
+  hasMove(st, key) ? tr("jjk.moves.ready") : tr("jjk.moves.locked", join(gradeName(MOVES[key].gradeIndex)));
+
+/** @param {MoveKey} key */
+function moveCost(key) {
+  if (key === "infinity") return tr("jjk.moves.cost_per_second", [String(MOVES.infinity.cePerSecond)]);
+  return MOVES[key].ce > 0 ? tr("jjk.moves.cost", [String(MOVES[key].ce)]) : tr("jjk.moves.cost_free");
+}
+
+/** @param {Player} player @param {MoveKey} key @param {Page} from @returns {Page} */
+const movePage = (player, key, from) => async () => {
+  const st = getState(player);
+  const mine = movesOf(st).includes(key);
   const form = new ActionFormData()
     .title(moveName(key))
     .body(
       join(
-        status, txt("\n\n"), tr(`jjk.move.${key}.what`), txt("\n\n"), tr(`jjk.move.${key}.how`), txt("\n\n"),
-        cost, txt("\n"), tr("jjk.moves.cooldown", [seconds(move.cooldown)]),
+        ...(mine ? [moveStatus(st, key), txt("\n\n")] : []),
+        tr(`jjk.move.${key}.what`), txt("\n\n"), tr(`jjk.move.${key}.how`), txt("\n\n"),
+        moveCost(key), txt("\n"), tr("jjk.moves.cooldown", [seconds(MOVES[key].cooldown)]),
       ),
     );
-  return menu(player, form, [back(movesPage(player))]);
+  return menu(player, form, [back(from)]);
 };
 
 /** @param {Player} player @returns {Page} */
+const techniquesPage = (player) => async () => {
+  const st = getState(player);
+  const buttons = /** @type {TechniqueKey[]} */ (Object.keys(TECHNIQUES)).map((key) => ({
+    label: join(techniqueName(key), txt("\n"), tr(key === st.technique ? "jjk.technique.current" : `jjk.technique.${key}.short`)),
+    icon: CREST[key],
+    to: techniquePage(player, key),
+  }));
+  const form = new ActionFormData().title(tr("jjk.book.technique")).body(tr("jjk.technique.body"));
+  return menu(player, form, [...buttons, back(homePage(player))]);
+};
+
+/** What a technique is like, its four moves, and the button to take it. @param {Player} player @param {TechniqueKey} technique @returns {Page} */
+const techniquePage = (player, technique) => async () => {
+  const here = techniquePage(player, technique);
+  const moves = /** @type {MoveKey[]} */ (TECHNIQUES[technique]).map((key) => ({
+    label: join(moveName(key), txt("\n"), gradeName(MOVES[key].gradeIndex)),
+    icon: moveIcon(key),
+    to: movePage(player, key, here),
+  }));
+  /** @type {Page} */
+  const take = async () => {
+    changeTechnique(player, technique);
+    return undefined;
+  };
+  const choose = technique === getState(player).technique ? [] : [{ label: tr("jjk.technique.use"), icon: CREST[technique], to: take }];
+  const form = new ActionFormData().title(techniqueName(technique)).body(tr(`jjk.technique.${technique}.what`));
+  return menu(player, form, [...choose, ...moves, back(techniquesPage(player))]);
+};
+
+/** The topics of the guide, and the numbers their texts mention. @type {[string, string[]?][]} */
+const GUIDE = [
+  ["black_flash", [String(BLACK_FLASH.ce)]],
+  ["zone", [seconds(BLACK_FLASH.zoneTicks)]],
+  ["dash", [String(DASH.ce)]],
+  ["sneak"],
+  ["technique"],
+  ["flyheads"],
+  ["lurkers"],
+  ["energy"],
+];
+
+/** One short page per topic: on a phone a single long page means scrolling past all of it to get back. @param {Player} player @returns {Page} */
 const guidePage = (player) => async () => {
-  const form = new ActionFormData().title(tr("jjk.book.guide"));
-  /** @type {[string, string[]?][]} */
-  const topics = [
-    ["black_flash", [String(BLACK_FLASH.ce)]],
-    ["zone", [seconds(BLACK_FLASH.zoneTicks)]],
-    ["dash", [String(DASH.ce)]],
-    ["sneak"],
-    ["flyheads"],
-    ["energy"],
-  ];
-  for (const [topic, args] of topics) form.header(tr(`jjk.guide.${topic}`)).label(tr(`jjk.guide.${topic}.text`, args));
-  return menu(player, form, [back(homePage(player))]);
+  const topics = GUIDE.map(([topic, args]) => ({ label: tr(`jjk.guide.${topic}`), to: topicPage(player, topic, args) }));
+  return menu(player, new ActionFormData().title(tr("jjk.book.guide")), [...topics, back(homePage(player))]);
+};
+
+/** @param {Player} player @param {string} topic @param {string[]} [args] @returns {Page} */
+const topicPage = (player, topic, args) => async () => {
+  const form = new ActionFormData().title(tr(`jjk.guide.${topic}`)).body(tr(`jjk.guide.${topic}.text`, args));
+  return menu(player, form, [back(guidePage(player))]);
 };
 
 /** @param {Player} player @returns {Page} */
@@ -367,7 +424,7 @@ const testPage = (player) => async () => {
   const st = getState(player);
   st.ce = maxCe(st);
   st.cooldowns = {};
-  for (const key of MOVE_ORDER) player.startItemCooldown(MOVES[/** @type {MoveKey} */ (key)].item, 0);
+  for (const move of Object.values(MOVES)) player.startItemCooldown(move.item, 0);
   giveKit(player);
   toast(player, "jjk.toast.grade_up", [GRADES[picked].id], "epic");
   return undefined;

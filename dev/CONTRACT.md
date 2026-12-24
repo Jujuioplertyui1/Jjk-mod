@@ -1,108 +1,91 @@
-# v0.1 "First Exorcism" build contract
+# v0.2 build contract
 
-Fan-made JJK add-on, Minecraft Bedrock 26.60, must run well on an iPhone.
-The full design doc is private and not in this repo. Edit ONLY files you own.
-Tech: `@minecraft/server` 2.11.0 and `@minecraft/server-ui` 2.3.0, STABLE ONLY. Typings are in
-`dev/node_modules/@minecraft/*/index.d.ts`: grep them for every API you use, do not rely on memory.
-Plain JS ES modules with JSDoc. Never write player.json. Ids use the `jjk:` namespace. All numbers in `config.js`
-(owned by the lead: message the lead rather than editing). No assets copied from anywhere. No paid generators.
-Do not commit; the lead commits. Do not create extra docs.
+Fan-made JJK add-on for Minecraft Bedrock 26.60. It must run well on an iPhone, and only the lead commits.
+Edit ONLY files you own. Everybody works in the same tree at the same time, so write a file in one go (never leave broken JSON
+behind), and ignore validator or type errors that come from files you do not own.
 
-## Scope
-Limitless (Blue, Red, Infinity, Hollow Purple), CE, grades 4..Special with XP, Black Flash + the zone, dash,
-one curse (Flyhead), Handbook, HUD, particles, sounds, ambience. NOT in scope: skill tree, domains, RCT, guard,
-JSON UI, structures. Players unlock moves by grade: Blue G4, Red G3, Infinity G2, Hollow Purple G1.
-Canon names only.
+Tech: `@minecraft/server` 2.11.0 and `@minecraft/server-ui` 2.3.0, STABLE ONLY, no experiments. Typings are in
+`dev/node_modules/@minecraft/*/index.d.ts`: grep them for every API you use, do not rely on memory. Plain JS ES modules with JSDoc.
+Never write player.json. Ids use the `jjk:` namespace. All tunable numbers live in `config.js` (lead).
+Textures, models and sounds are our own, drawn by scripts in `dev/tools`. Nothing copied from the game or from other mods, no paid or AI
+generators. Mojang's samples are a format reference only. Canon names only.
+
+## What v0.2 adds (from the player's feedback on v0.1)
+1. Better particles, everywhere. 2. More models. 3. The Flyhead spits acid, with an animation. Its look is loved: do not change it.
+4. Black Flash is hard to land and looks far better. 5. Infinity slows arrows and mobs so that nothing reaches the player.
+6. More techniques: Shrine and Boogie Woogie next to Limitless; the player chooses one in the Handbook.
 
 ## Ownership
-- LEAD: manifests, config.js, docs/, dev/CONTRACT.md, package build script
-- SCRIPTING: BP/scripts/{main,state,abilities}.js
-- GAMEPLAY: BP/scripts/{combat,curses}.js, BP/entities, RP/entity, RP/models, RP/animations, RP/animation_controllers,
-  RP/render_controllers, RP/textures/entity (+ its generator dev/tools/make_entity_textures.py)
-- UI: BP/scripts/ui.js, BP/items, both texts/ folders, RP/font, RP/textures/items, RP/textures/item_texture.json,
-  both pack_icon.png (+ generator dev/tools/make_ui_art.py)
-- VFX: BP/scripts/{fx,ambience}.js, RP/particles, RP/textures/particle, RP/sounds, RP/sounds/sound_definitions.json,
-  RP/sounds.json (+ generators dev/tools/make_particles.py, dev/tools/make_sounds.py)
-- QA: dev/tests, dev/tools/validate.mjs, dev/package.json scripts
+| Who | Files |
+|---|---|
+| lead | manifests, `scripts/{config,fx,main,ambience}.js`, `RP/particles`, `RP/textures/particle`, `dev/tools/{make_particles,flipbooks,package}.py`, README, docs, this file |
+| acid | `scripts/acid.js`, everything named `flyhead*`, `acid_spit*`, `acid_puddle*` in both packs, `dev/tools/make_entity_textures.py` |
+| models | everything named `blue_orb*`, `fuga_arrow*`, `pebble*` (entities, not the item), `RP/attachables`, held-model files, `dev/tools/make_models.py` |
+| lurker | `scripts/curses.js`, everything named `lurker*` in both packs, `dev/tools/make_lurker.py` |
+| ui | `scripts/ui.js`, `BP/items`, both `texts/`, `RP/font`, `RP/textures/items`, `RP/textures/item_texture.json`, both `pack_icon.png`, `dev/tools/make_ui_art.py`, `docs/preview/ui.png` |
+| sound | `RP/sounds/**`, `RP/sounds.json`, `dev/tools/make_sounds.py` |
+| qa | `dev/tests/**`, `dev/tools/validate.mjs`, `dev/package.json`; may also fix bugs in `scripts/{infinity,shrine,boogie_woogie,limitless,combat,abilities,state,space,projectiles}.js` |
 
-## Player state (state.js), one object per online player
-{ id, ce:number, xp:number, gradeIndex:number, kills:number, blackFlashes:number, bestChain:number,
-  settings:{ particles:"low"|"medium"|"high", hud:boolean, ambience:boolean },
-  // runtime only, never saved:
-  infinity:boolean, zoneUntil:tick, chain:number, chainAt:tick, lastHitTick:tick,
-  cooldowns:{ [moveKey|"dash"]: readyAtTick }, casting: null | { key, startedAt, until } }
-exports: getState(player), dropState(playerId), saveState(player), maxCe(st), output(st), inZone(st, now),
-hasMove(st,key), spendCe(st,n):boolean, addXp(player,n) -> {gained, gradeUp:boolean} (calls nothing in ui/fx; caller reacts),
-setGrade(player,index), allStates():iterable. Persist as ONE JSON string dynamic property "jjk:save" with a schema version `v:1`;
-tolerate missing/corrupt data. Save on grade-up, settings change, leave, and at most every 60 s when dirty.
+## Entities other code relies on
+Pure effect entities carry family `inanimate`, so no technique can hit or swap them. Projectiles must NOT have `inanimate` or `mob`:
+Infinity looks for everything else that flies.
+| Id | What it is |
+|---|---|
+| `jjk:blue_orb` | A model only. `castBlue` spawns it at the point of the pull and removes it when the pull ends (24 ticks). Cleans itself up after 3 s if nobody does |
+| `jjk:fuga_arrow` | Projectile, gravity 0, flies straight at 2.4 blocks per tick. No damage of its own: the script reacts to the hit events. Trails `jjk:fuga_trail` and `jjk:fuga_trail_smoke` |
+| `jjk:pebble` | Projectile, light arc (gravity about 0.05), harmless. Stays where it lands until the script removes it (200 ticks) and must stay findable there. Trails `jjk:pebble_trail` |
+| `jjk:acid_spit` | Projectile, slow arc, trails `jjk:acid_trail` |
+| `jjk:acid_puddle` | Model on the floor that slows whoever stands in it |
+| `jjk:lurker` | Grade 3 curse, 12 XP |
 
-## abilities.js
-registerAbilities(): dash via playerButtonInput (Jump pressed while sneaking), and its own loops.
-castMove(player, key): checks grade, cooldown, CE, casting; denial -> ui.toast + fx.denied. Sneak+Use = variant
-(Blue: warp to a SAFE point, never inside blocks or into void; Purple/Red/Infinity: no variant).
-infinityBlocks(player, damageSource):boolean  (true = cancel; not for void, /kill (selfDestruct), starvation, suffocation, or override causes)
-giveKit(player): makes sure the handbook + unlocked move items exist once each; keepOnDeath, ItemLockMode.inventory;
-never touches other items; full inventory -> skip and tell the player via toast.
-Every delayed/repeating effect re-checks player.isValid, same dimension, alive; a cast is cancelled on death/leave/dimension change.
-main.js registers one item custom component "jjk:cast" (onUse → by itemStack.typeId → castMove or ui.openHandbook), playerSpawn,
-playerLeave, loops, calls registerAbilities(), registerCombat(), registerCurses(), registerAmbience(). On first join:
-a short welcome toast. One failing player/entity must not stop a loop for the others.
+## fx.js, the parts other people call (all safe at any time, never throw)
+`acidGulp(dim, mouth)` every 2-3 ticks of the wind-up, `acidGulpSound(dim, mouth)` once at its start, `acidSpit(dim, mouth, dir)`,
+`acidChoke(dim, mouth)`, `acidSplash(dim, loc)`, `acidSimmer(dim, loc)` about every 10 ticks per puddle, `acidBurn(dim, loc)` when somebody
+is hurt or slowed by one, `lurkerBurst(dim, loc)`, `curseSpawn(dim, loc, size)`, `exorcise(dim, loc, size)`. Size 1 = a Flyhead.
 
-## combat.js
-registerCombat(): the ONLY beforeEvents.entityHurt subscriber. It 1) cancels via infinityBlocks, 2) for a player's melee
-(cause entityAttack) scales damage by output, zone bonus, Black Flash 2.5x, then PvP cap min(0.5D,16).
-Black Flash rhythm: hit lands window[0]..window[1] ticks after the previous melee CONTACT. entityHitEntity (after event)
-records every contact so spam resets the rhythm; before-events run in read-only mode, so defer world edits via system.run.
-Costs 5 CE, fails to trigger without it. Rhythm measured per attacker, target may change. On success: chain, zone, fx.blackFlash, ui.toast.
-exports: techniqueDamage(attacker,target,base) (output, zone, PvP cap; applyDamage with a cause that does not re-enter the melee path),
-isValidTarget(attacker,entity), targetsNear(attacker,location,radius), push(entity, {x,z}, vertical) (safe knockback).
-Exorcism: on entityDie of a CURSES id credited to a player -> addXp, kills, fx.exorcise, ui.toast; grade-up -> giveKit, fx.gradeUp, ui.toast.
+Inside fx.js, `emit(dim, id, loc, vars)` sends an effect to each player on their own setting. Two options in `vars` are not for the particle:
+`share` scales the amount further, and `front` moves the effect that many blocks toward the viewer, so a flash is not hidden inside the
+body it hits.
 
-## curses.js
-registerCurses(): spawn director from SPAWN: near players only, in the dark, in air with room, not Peaceful, respects cap, skips unloaded chunks.
-All spawning by script; no spawn_rules JSON. Entity still needs a despawn component. jjk:flyhead: canon Flyhead, small flying curse, swarm,
-hover flight like a bee, 6 HP, weak bite 2 HP, burns NOT in daylight but despawns. Family "curse","monster","mob".
-Animate: wing flap, idle bob, bite, hurt/death squash, eyes that follow the target. Reacts to players: hesitates/scatters when a Black Flash lands nearby
-(tag/event `jjk:scatter`), buzzes faster when angry.
+## Sounds fx.js plays (`jjk.<id>`)
+Kept from v0.1: blue_cast, blue_collapse, red_charge, red_release, red_impact, purple_charge, purple_merge, purple_beam, purple_end,
+infinity_on, infinity_off, infinity_hum, infinity_block, black_flash, zone_beat, zone_end, dash, warp, hit, curse_spawn, exorcise, grade_up,
+denied, amb_*. New: slash, cut, cleave, spiderweb, fuga_charge, fuga_release, fuga_blast, clap, swap, pebble, acid_gulp, acid_spit,
+acid_splash, acid_sizzle, infinity_catch, infinity_fizzle, flash_near, lurker_burst. The server sends a sound at any distance; the client
+plays it within 16 blocks, times the volume when that is above 1.
 
-## fx.js (all: sound + particles; every function is safe to call, never throws)
-send(dim, particleId, loc, vars?) sends per VIEWER with player.spawnParticle, scaled by that player's PARTICLE_LEVELS (variable.amt).
-blueCast(player,point) blueTick(dim,point,ratio) blueCollapse(dim,point) redCharge(player) redRelease(player,dir) redImpact(dim,point)
-purpleCharge(player,ratio) purpleMerge(player) purpleBeam(dim,from,dir,length) infinityOn(player) infinityOff(player) infinityHum(player)
-infinityBlock(player,fromLoc) dash(player,dir) warp(dim,from,to) hit(dim,loc) blackFlash(attacker,loc,dir,chain) zoneAura(player) zoneEnd(player)
-curseSpawn(dim,loc) exorcise(dim,loc) gradeUp(player) denied(player)
-
-## ambience.js
-registerAmbience(): every LOOP.ambience ticks per player; honours settings.ambience and PARTICLE_LEVELS.ambience.
-
-## ui.js
-hud(player, st, now) (action bar, only re-sent when text changes or every 40 ticks), openHandbook(player),
-toast(player, langKey, with?:string[], tone?:"info"|"good"|"bad"|"epic").
-Toast keys used by others: jjk.toast.{welcome, no_ce, cooldown(%s seconds), locked(%s grade), busy, warp_blocked, inventory_full,
-exorcised(%s xp), black_flash(%s chain), zone_end, infinity_on, infinity_off, infinity_empty, grade_up(%s grade)}.
-Toasts must not fight the HUD for the action bar: compose them into the HUD string for ~2 s.
-Item icons: jjk_blue, jjk_red, jjk_infinity, jjk_hollow_purple, jjk_handbook. Items: jjk:blue, jjk:red, jjk:infinity, jjk:hollow_purple, jjk:handbook.
-Items have max_stack_size 1, custom component jjk:cast, and minecraft:cooldown category = item id with a tiny duration;
-script calls player.startItemCooldown(itemId, ticks) (next tick) for the real one.
+The curses' own sounds need no script: `sounds.json` ties them to events the game sends by itself (seen on a real server): `ambient`, `hurt`,
+`death`, `mob.warning` when it finds a target (flyhead_notice), `attack.strong` when a wind-up starts, 0.3 to 0.4 s before the hit
+(flyhead_snarl, lurker_reach), `attack` when the hit lands (flyhead_bite, lurker_attack).
 
 ## Colour script (from the Pixar research; binding for every visual)
-Principle: the eye goes to the highest contrast of value, then saturation, then warm-vs-cool. So spend them on ONE thing at a time.
+The eye goes to the highest contrast of value, then saturation, then warm against cool. Spend them on ONE thing at a time.
 1. The world and ambience stay quiet: saturation under 35%, mid values, low alpha.
-2. One focal point per effect: a near-white core, saturated ring, darker desaturated falloff. Keep neutrals rich, never muddy grey.
-3. Colour has one meaning everywhere (world, HUD, icons, text):
-   Cursed energy / Blue  #3FB8FF, core #E8FAFF, falloff #12305E
-   Red (repel)           #FF5A36, core #FFF0E0, falloff #5E1712
-   Hollow Purple         #A24BFF, core #F6E8FF, falloff #2C1152
-   Infinity              #BFE6F2 pale, nearly colourless: it is stillness
-   Curses                bruised olive #4B5240 / mauve #5A4456 bodies, ONE sickly accent #C8F04A (eyes)
-   Reward / tappable     gold #F2C14E on dark brown #1E1712; bronze #6B5236 when locked
-4. RESERVED: pure black #050308 with crimson #FF1232 appears ONLY for Black Flash and the zone (like the only green thing in WALL-E).
-5. Escalate saturation with emotion: idle is muted, casting saturated, Hollow Purple and Black Flash are the peak.
-6. Never colour alone: shape/icon/sound says the same thing. Effects must not hide the crosshair: no big opaque quads in first-person view.
+2. One focal point per effect: a near-white core, a saturated ring, a darker desaturated falloff. Neutrals are rich, never muddy grey.
+3. A colour has one meaning everywhere (world, HUD, icons, text):
+   - Cursed energy / Blue `#3FB8FF`, core `#E8FAFF`, falloff `#12305E`
+   - Red `#FF5A36`, core `#FFF0E0`, falloff `#5E1712`
+   - Hollow Purple `#A24BFF`, core `#F6E8FF`, falloff `#2C1152`
+   - Infinity `#BFE6F2`, pale, nearly colourless: it is stillness
+   - Shrine: bone white `#F4EDE4` with wine `#7A1F2B`; Fuga alone burns `#FFB23E`
+   - Boogie Woogie teal `#35E0C2`
+   - Curses: bruised olive `#4B5240` / mauve `#5A4456` bodies, ONE sickly accent `#C8F04A` (eyes, acid)
+   - Reward and tappable: gold `#F2C14E` on dark brown `#1E1712`; bronze `#6B5236` when locked
+4. RESERVED: pure black `#050308` with crimson `#FF1232` appears ONLY for Black Flash and the zone.
+5. Saturation rises with emotion: idle is muted, casting saturated, Hollow Purple, Fuga and Black Flash are the peaks.
+6. Never colour alone: shape, icon or sound says the same thing. Nothing big and opaque in front of the crosshair.
 
-## "Alive" rules (from Effective, Particular, AmbientSounds, Dynamic Surroundings)
-Anticipation → action → residue for every move. Ambience answers the player and place (dark, height, biome, a curse nearby, footsteps), at random intervals,
-with pitch/volume variation and long quiet gaps. Slow expensive scans (40 ticks), cheap per-event effects, a Low setting that drops
-secondary layers first and keeps gameplay-readable ones.
-Budget: per effect at most 40 live particles on high; ambience at most 12 live per player; no collision unless it matters;
-textures ≤ 64 px, shared atlas; total sounds under 1.5 MB, mono ogg.
+## "Alive" rules
+Anticipation, action, residue for every move and every creature. Ambience answers the player and the place, at random intervals, with long quiet
+gaps. Slow scans are expensive (40 ticks or more), per-event effects are cheap, and the Low setting drops decoration first.
+
+## Budgets
+- Per effect at most 40 live particles on High (a test counts them); ambience at most 12 per player.
+- Particle sheets at most 512x512 and drawn as flat cel art so they stay small; all particle textures under 300 KB. Entity textures at most
+  64x64 (128x128 for a big creature), item icons 32x32.
+- Models: at most about 60 cubes for a creature, 20 for an effect. No animation that needs a script.
+- Sounds: mono ogg, all of them under 1.5 MB.
+- Never scan the whole world. At most 10 curses near a player.
+
+## Emissive textures (`entity_emissive_alpha`)
+Alpha 255 = lit by the world, lower alpha = glows on its own, alpha 0 = cut out. Glow is how a model gets its one focal point.

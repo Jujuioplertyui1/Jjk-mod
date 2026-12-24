@@ -1,0 +1,283 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.held_pebble",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "held",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "binding": "query.item_slot_to_bone_name(context.item_slot)"
+        },
+        {
+          "name": "stone",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6.0,
+                20.0,
+                -5.0
+              ],
+              "size": [
+                12,
+                8,
+                10
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6.0,
+                    4.0
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6.0,
+                    4.0
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    5.0,
+                    4.0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    5.0,
+                    4.0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    4
+                  ],
+                  "uv_size": [
+                    6.0,
+                    5.0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    4
+                  ],
+                  "uv_size": [
+                    6.0,
+                    5.0
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -4.8,
+                25.4,
+                -3.6
+              ],
+              "size": [
+                8,
+                4,
+                8
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    4.0,
+                    2.0
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    4.0,
+                    2.0
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    4.0,
+                    2.0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    4.0,
+                    2.0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    5
+                  ],
+                  "uv_size": [
+                    4.0,
+                    4.0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    5
+                  ],
+                  "uv_size": [
+                    4.0,
+                    4.0
+                  ]
+                }
+              },
+              "pivot": [
+                -0.8,
+                27.4,
+                0.4
+              ],
+              "rotation": [
+                0,
+                24,
+                5
+              ]
+            },
+            {
+              "origin": [
+                -3.0,
+                18.8,
+                -3.0
+              ],
+              "size": [
+                8,
+                4,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    4.0,
+                    2.0
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    4.0,
+                    2.0
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    3.0,
+                    2.0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    6
+                  ],
+                  "uv_size": [
+                    3.0,
+                    2.0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    5
+                  ],
+                  "uv_size": [
+                    4.0,
+                    3.0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    5
+                  ],
+                  "uv_size": [
+                    4.0,
+                    3.0
+                  ]
+                }
+              },
+              "pivot": [
+                1.0,
+                20.8,
+                0
+              ],
+              "rotation": [
+                0,
+                -18,
+                4
+              ]
+            }
+          ],
+          "parent": "held"
+        }
+      ]
+    }
+  ]
+}

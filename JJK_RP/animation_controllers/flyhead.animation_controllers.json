@@ -73,6 +73,50 @@
           "blend_transition": 0.1
         }
       }
+    },
+    "controller.animation.jjk.flyhead.spit": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "spitting": "variable.mood == 4.0"
+            },
+            {
+              "choking": "variable.mood == 5.0"
+            }
+          ],
+          "blend_transition": 0.05
+        },
+        "spitting": {
+          "animations": [
+            "spit"
+          ],
+          "transitions": [
+            {
+              "choking": "variable.mood == 5.0"
+            },
+            {
+              "default": "variable.mood != 4.0"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "choking": {
+          "animations": [
+            "choke"
+          ],
+          "transitions": [
+            {
+              "spitting": "variable.mood == 4.0"
+            },
+            {
+              "default": "variable.mood != 5.0"
+            }
+          ],
+          "blend_transition": 0.12
+        }
+      }
     }
   }
 }

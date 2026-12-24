@@ -1,0 +1,89 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "jjk:red_wake",
+      "basic_render_parameters": {
+        "material": "particles_add",
+        "texture": "textures/particle/jjk_masks"
+      }
+    },
+    "curves": {
+      "variable.k": {
+        "type": "linear",
+        "input": "variable.particle_age",
+        "horizontal_range": "variable.particle_lifetime",
+        "nodes": [
+          1,
+          1,
+          0.7,
+          0.3,
+          0
+        ]
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "math.round(3 * (variable.amt ?? 1))"
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_box": {
+        "half_dimensions": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "direction": [
+          "-(variable.dx ?? 0) + (variable.particle_random_1 - 0.5) * 0.5",
+          "-(variable.dy ?? 1) + (variable.particle_random_2 - 0.5) * 0.5 + 0.0",
+          "-(variable.dz ?? 0) + (variable.particle_random_4 - 0.5) * 0.5"
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.22 + variable.particle_random_1 * 0.16"
+      },
+      "minecraft:particle_initial_speed": "3 + variable.particle_random_2 * 3",
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.5 * variable.k",
+          "0.05"
+        ],
+        "facing_camera_mode": "lookat_direction",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 128,
+          "uv": [
+            0,
+            16
+          ],
+          "uv_size": [
+            16,
+            16
+          ]
+        },
+        "direction": {
+          "mode": "derive_from_velocity",
+          "min_speed_threshold": 0.01
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": {
+          "interpolant": "(variable.particle_age / variable.particle_lifetime)",
+          "gradient": {
+            "0.00": "#E6FFB07A",
+            "0.40": "#CCFF5A36",
+            "1.00": "#005E1712"
+          }
+        }
+      }
+    }
+  }
+}

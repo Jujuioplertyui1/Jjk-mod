@@ -1,0 +1,148 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.acid_puddle.life": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 3.0,
+      "bones": {
+        "root": {
+          "scale": {
+            "0.0": [
+              0.15,
+              1,
+              0.15
+            ],
+            "0.1": [
+              1.16,
+              1,
+              1.16
+            ],
+            "0.2": [
+              0.93,
+              1,
+              0.93
+            ],
+            "0.3": [
+              1.03,
+              1,
+              1.03
+            ],
+            "0.4": [
+              1,
+              1,
+              1
+            ],
+            "2.35": [
+              1,
+              1,
+              1
+            ],
+            "2.9": [
+              0.42,
+              1,
+              0.42
+            ],
+            "3.0": [
+              0.3,
+              1,
+              0.3
+            ]
+          }
+        },
+        "pool": {
+          "scale": {
+            "0.0": [
+              0.3,
+              1,
+              0.3
+            ],
+            "0.16": [
+              1.12,
+              1,
+              1.12
+            ],
+            "0.3": [
+              1,
+              1,
+              1
+            ],
+            "2.0": [
+              1,
+              1,
+              1
+            ],
+            "2.6": [
+              0.35,
+              1,
+              0.35
+            ],
+            "2.7": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.jjk.acid_puddle.simmer": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": [
+            "query.property('jjk:size')",
+            1,
+            "query.property('jjk:size')"
+          ]
+        },
+        "base": {
+          "scale": [
+            "1.0 + math.sin(variable.t * 150 + 0) * 0.035",
+            1,
+            "1.0 + math.sin(variable.t * 150 + 180) * 0.035"
+          ]
+        },
+        "pool": {
+          "rotation": [
+            0,
+            "variable.t * 14",
+            0
+          ],
+          "scale": [
+            "1.0 + math.sin(variable.t * 210 + 60) * 0.07",
+            1,
+            "1.0 + math.sin(variable.t * 210 + 240) * 0.07"
+          ]
+        },
+        "bubble_a": {
+          "scale": [
+            "(math.mod(variable.t * 1.35 + 0.0, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 1.35 + 0.0, 1.0) * 2.2) : 0.0) * variable.wet",
+            "(math.mod(variable.t * 1.35 + 0.0, 1.0) < 0.82 ? math.mod(variable.t * 1.35 + 0.0, 1.0) * 1.5 : 0.0) * variable.wet",
+            "(math.mod(variable.t * 1.35 + 0.0, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 1.35 + 0.0, 1.0) * 2.2) : 0.0) * variable.wet"
+          ]
+        },
+        "bubble_b": {
+          "scale": [
+            "(math.mod(variable.t * 1.7 + 0.45, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 1.7 + 0.45, 1.0) * 2.2) : 0.0) * variable.wet",
+            "(math.mod(variable.t * 1.7 + 0.45, 1.0) < 0.82 ? math.mod(variable.t * 1.7 + 0.45, 1.0) * 1.5 : 0.0) * variable.wet",
+            "(math.mod(variable.t * 1.7 + 0.45, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 1.7 + 0.45, 1.0) * 2.2) : 0.0) * variable.wet"
+          ]
+        },
+        "bubble_c": {
+          "scale": [
+            "(math.mod(variable.t * 2.1 + 0.2, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 2.1 + 0.2, 1.0) * 2.2) : 0.0) * variable.wet",
+            "(math.mod(variable.t * 2.1 + 0.2, 1.0) < 0.82 ? math.mod(variable.t * 2.1 + 0.2, 1.0) * 1.5 : 0.0) * variable.wet",
+            "(math.mod(variable.t * 2.1 + 0.2, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 2.1 + 0.2, 1.0) * 2.2) : 0.0) * variable.wet"
+          ]
+        },
+        "bubble_d": {
+          "scale": [
+            "(math.mod(variable.t * 2.6 + 0.7, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 2.6 + 0.7, 1.0) * 2.2) : 0.0) * variable.wet",
+            "(math.mod(variable.t * 2.6 + 0.7, 1.0) < 0.82 ? math.mod(variable.t * 2.6 + 0.7, 1.0) * 1.5 : 0.0) * variable.wet",
+            "(math.mod(variable.t * 2.6 + 0.7, 1.0) < 0.82 ? math.min(1.0, math.mod(variable.t * 2.6 + 0.7, 1.0) * 2.2) : 0.0) * variable.wet"
+          ]
+        }
+      }
+    }
+  }
+}

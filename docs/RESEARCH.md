@@ -1,6 +1,6 @@
 # Research behind the look and feel
 
-Two questions, and what each finding turned into. The binding version of the rules is in `dev/CONTRACT.md`.
+Three questions, and what each finding turned into. The binding version of the rules is in `dev/CONTRACT.md`.
 
 ## 1. What makes the best mods feel alive
 
@@ -23,7 +23,17 @@ Two questions, and what each finding turned into. The binding version of the rul
 | Toy Story's colours get more intense as emotions do | [MoMA, John Lasseter](https://www.moma.org/audio/playlist/192/2581) | Saturation climbs from idle, to casting, to Hollow Purple |
 | A character can own a colour (Ellie is magenta in Up) | [Pixar in a Box: colour](https://www.khanacademy.org/humanities/hass-storytelling/storytelling-pixar-in-a-box/ah-piab-visual-language/v/color-visual) | Each technique owns one colour across world, icon, HUD and text |
 
+## 3. How game studios keep big effects readable (v0.2)
+
+| Finding | Source | Used here as |
+|---|---|---|
+| An effect should look as strong as it is | [Riot Games: League's VFX style guide](https://nexus.leagueoflegends.com/en-us/2017/10/dev-leagues-vfx-style-guide) | Dismantle is one thin line. Hollow Purple, Fuga and Black Flash get the size, the contrast and the camera shake |
+| Every effect needs a build-up and an ending, and the ending should be darker, duller and fainter than the peak | [Riot's guide, Timing](https://web.archive.org/web/20200312054129/https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf) | Charge, hit, then smoke, embers and cracks that fade |
+| Fast particles without a blur read as noise, and look like dropped frames | same guide, Shapes | Sparks, shards, droplets and Red's comet are drawn as streaks along their own flight |
+| Simple hand-painted shapes with a clear outline beat detail | same guide, Shapes | Hand-coded cel animation with four or five flat tones per colour, instead of many soft dots |
+| Mojang's own smoke, gust and sonic boom are single sprites with an animated picture | [bedrock-samples](https://github.com/Mojang/bedrock-samples/tree/main/resource_pack/particles) | One animated picture does the work of many particles, so v0.2 looks fuller on the same phone budget |
+
 ## For the map, later
 
-v0.1 has no custom map or structures; those are v0.5. The same rules carry over: keep building palettes muted, put the one
+The add-on has no map or structures of its own yet. The same rules carry over: keep building palettes muted, put the one
 warm or saturated light where the player should walk, and make each place own a colour (Jujutsu High warm, curse sites cool).

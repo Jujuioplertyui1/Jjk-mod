@@ -1,0 +1,33 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_dismantle.idle": {
+      "loop": true,
+      "bones": {
+        "main": {
+          "rotation": [
+            "math.sin(query.life_time * 40.0) * 38.0",
+            0,
+            0
+          ]
+        },
+        "echo0": {
+          "position": [
+            "math.mod(query.life_time * 9.0, 14.0) - 7.0",
+            0,
+            0
+          ],
+          "scale": "math.sin(math.mod(query.life_time * 9.0, 14.0) / 14.0 * 180.0)"
+        },
+        "echo1": {
+          "position": [
+            "7.0 - math.mod(query.life_time * 7.0, 14.0)",
+            0,
+            0
+          ],
+          "scale": "math.sin(math.mod(query.life_time * 7.0, 14.0) / 14.0 * 180.0)"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:fuga",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "jjk_fuga",
+      "minecraft:display_name": {
+        "value": "item.jjk:fuga"
+      },
+      "minecraft:hover_text_color": "gold",
+      "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "jjk:fuga",
+        "duration": 0.1
+      },
+      "minecraft:interact_button": "action.interact.jjk:shoot",
+      "jjk:cast": {}
+    }
+  }
+}

@@ -5,7 +5,7 @@
       "identifier": "jjk:curse_gather",
       "basic_render_parameters": {
         "material": "particles_blend",
-        "texture": "textures/particle/jjk_masks"
+        "texture": "textures/particle/jjk_fx_soft"
       }
     },
     "curves": {
@@ -51,28 +51,45 @@
       },
       "minecraft:particle_motion_parametric": {
         "relative_position": [
-          "(0.75 * (1 - (variable.particle_age / variable.particle_lifetime)) + 0.1) * math.cos((variable.particle_random_1 * 360 + 260 * (variable.particle_age / variable.particle_lifetime)))",
+          "(0.95 * (1 - (variable.particle_age / variable.particle_lifetime)) + 0.1) * (variable.s ?? 1) * math.cos((variable.particle_random_1 * 360 + 260 * (variable.particle_age / variable.particle_lifetime)))",
           "(variable.particle_random_3 - 0.5) * 0.7 + 0.35 * (variable.particle_age / variable.particle_lifetime)",
-          "(0.75 * (1 - (variable.particle_age / variable.particle_lifetime)) + 0.1) * math.sin((variable.particle_random_1 * 360 + 260 * (variable.particle_age / variable.particle_lifetime)))"
+          "(0.95 * (1 - (variable.particle_age / variable.particle_lifetime)) + 0.1) * (variable.s ?? 1) * math.sin((variable.particle_random_1 * 360 + 260 * (variable.particle_age / variable.particle_lifetime)))"
         ]
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.1 + 0.12 * variable.k",
-          "0.1 + 0.12 * variable.k"
+          "(0.22 + 0.2 * variable.k) * (variable.s ?? 1)",
+          "(0.22 + 0.2 * variable.k) * (variable.s ?? 1)"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
-          "texture_width": 64,
-          "texture_height": 64,
+          "texture_width": 512,
+          "texture_height": 512,
           "uv": [
-            16,
-            48
+            0,
+            0
           ],
           "uv_size": [
-            16,
-            16
-          ]
+            32,
+            32
+          ],
+          "flipbook": {
+            "base_UV": [
+              0,
+              64
+            ],
+            "size_UV": [
+              32,
+              32
+            ],
+            "step_UV": [
+              32,
+              0
+            ],
+            "max_frame": 8,
+            "frames_per_second": 8,
+            "stretch_to_lifetime": true
+          }
         }
       },
       "minecraft:particle_appearance_tinting": {
@@ -80,8 +97,8 @@
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
             "0.00": "#005A4456",
-            "0.40": "#B25A4456",
-            "0.80": "#BF33272F",
+            "0.40": "#BF5A4456",
+            "0.80": "#CC33272F",
             "1.00": "#00241B22"
           }
         }

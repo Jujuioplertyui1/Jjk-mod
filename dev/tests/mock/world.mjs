@@ -23,7 +23,7 @@ export async function boot(o = {}) {
   if (o.noCurses) mod.config.SPAWN.chance = 0; // the director is tested on its own
   o.config?.(mod.config);
   await import(url("main.js"));
-  for (const m of ["state", "abilities", "combat", "curses", "ui", "fx", "ambience"]) mod[m] = await import(url(`${m}.js`));
+  for (const m of ["state", "abilities", "combat", "curses", "ui", "fx", "ambience", "space", "infinity", "boogie_woogie"]) mod[m] = await import(url(`${m}.js`));
   mc.startup();
   const W = {
     $, mc, ...mod, lang, con,
@@ -45,11 +45,15 @@ export async function boot(o = {}) {
     changeDim(p, d, l = { x: .5, y: 64, z: .5 }) { p.teleport(l, { dimension: mc.dimRaw(d).$h }); mc.flush(); },
     st: (p) => mod.state.getState(p.$h),
     grade(p, i) { mod.state.setGrade(p.$h, i); W.st(p).ce = mod.config.GRADES[i].maxCe; },
+    /** Another technique with its items, at a grade that has every move unless told otherwise. */
+    technique(p, key, grade = 4) { mod.state.setTechnique(p.$h, key); W.grade(p, grade); mod.abilities.giveKit(p.$h); },
+    /** A projectile in flight. Like the real ones it has its speed and owner before any script hears of it. */
+    shoot(type, from, vel, owner, dim = "overworld") { const e = mc.raw(mc.dimRaw(dim).spawnEntity(type, from)); e.vel = { ...vel }; e.owner = owner; mc.flush(); return e; },
     look(p, yaw, pitch = 0) { p.rot = { x: pitch, y: yaw }; }, // yaw 0 = +Z
     ov: mc.dimRaw("overworld"), emitterCost,
     /** Everything that must be clean at the end of any test. */
     problems() { return [...$.errors.map((e) => e.text), ...$.console.filter(([k]) => k === "error" || k === "warn").map((c) => c.join(": ")), ...[...$.missing].map((m) => `mock lacks ${m}`), ...[...$.unknown].map((m) => `not in typings: ${m}`), ...new Set($.warnings)]; },
-    resetLogs() { for (const k of ["particles", "sounds", "commands", "actionbars", "titles", "messages", "damage", "blockEdits", "impulses", "teleports"]) $[k].length = 0; },
+    resetLogs() { for (const k of ["particles", "sounds", "commands", "actionbars", "titles", "messages", "damage", "blockEdits", "impulses", "teleports", "touched"]) $[k].length = 0; },
     since(k, t) { return $[k].filter((x) => x.tick >= t); },
   };
   return W;

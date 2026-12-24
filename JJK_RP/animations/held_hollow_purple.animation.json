@@ -1,0 +1,54 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_hollow_purple.idle": {
+      "loop": true,
+      "bones": {
+        "pair": {
+          "rotation": [
+            18,
+            24,
+            "query.life_time * -48.0"
+          ],
+          "scale": [
+            "1.0 + math.sin(query.life_time * 96.0) * 0.09",
+            1,
+            1
+          ]
+        },
+        "heart": {
+          "rotation": [
+            "query.life_time * 30.0",
+            "query.life_time * 41.0",
+            0
+          ],
+          "scale": "1.08 + math.sin(query.life_time * 96.0) * 0.08"
+        },
+        "spark0": {
+          "rotation": [
+            0,
+            0,
+            "0 - query.life_time * 70.0"
+          ],
+          "scale": "math.mod(query.life_time * 0.8 + 0.0, 1.0) * 1.2"
+        },
+        "spark1": {
+          "rotation": [
+            50,
+            0,
+            "120 - query.life_time * 70.0"
+          ],
+          "scale": "math.mod(query.life_time * 0.8 + 0.33, 1.0) * 1.2"
+        },
+        "spark2": {
+          "rotation": [
+            100,
+            0,
+            "240 - query.life_time * 70.0"
+          ],
+          "scale": "math.mod(query.life_time * 0.8 + 0.67, 1.0) * 1.2"
+        }
+      }
+    }
+  }
+}

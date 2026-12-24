@@ -26,6 +26,46 @@
       "textures": [
         "textures/items/jjk_handbook"
       ]
+    },
+    "jjk_dismantle": {
+      "textures": [
+        "textures/items/jjk_dismantle"
+      ]
+    },
+    "jjk_cleave": {
+      "textures": [
+        "textures/items/jjk_cleave"
+      ]
+    },
+    "jjk_spiderweb": {
+      "textures": [
+        "textures/items/jjk_spiderweb"
+      ]
+    },
+    "jjk_fuga": {
+      "textures": [
+        "textures/items/jjk_fuga"
+      ]
+    },
+    "jjk_clap": {
+      "textures": [
+        "textures/items/jjk_clap"
+      ]
+    },
+    "jjk_fake_clap": {
+      "textures": [
+        "textures/items/jjk_fake_clap"
+      ]
+    },
+    "jjk_partner_swap": {
+      "textures": [
+        "textures/items/jjk_partner_swap"
+      ]
+    },
+    "jjk_pebble": {
+      "textures": [
+        "textures/items/jjk_pebble"
+      ]
     }
   }
 }

@@ -1,53 +1,121 @@
 pack.name=Jujutsu Kaisen Add-On
-pack.description=v0.1 First Exorcism. Unofficial fan project, free, not affiliated with the creators or publishers of Jujutsu Kaisen.
+pack.description=v0.2 Three Techniques. Unofficial fan project, free, not affiliated with the creators or publishers of Jujutsu Kaisen.
 
 ## Items
 item.jjk:blue=Blue
 item.jjk:red=Red
 item.jjk:infinity=Infinity
 item.jjk:hollow_purple=Hollow Purple
+item.jjk:dismantle=Dismantle
+item.jjk:cleave=Cleave
+item.jjk:spiderweb=Spiderweb
+item.jjk:fuga=Fuga
+item.jjk:clap=Clap
+item.jjk:fake_clap=Fake Clap
+item.jjk:partner_swap=Partner Swap
+item.jjk:pebble=Pebble
 item.jjk:handbook=Sorcerer's Handbook
+
+## The button on the screen while an item is held. The "how" texts below name the same button
 action.interact.jjk:cast=Cast
 action.interact.jjk:infinity=On / off
+action.interact.jjk:slash=Slash
+action.interact.jjk:cut=Cut
+action.interact.jjk:split=Split
+action.interact.jjk:shoot=Shoot
+action.interact.jjk:clap=Clap
+action.interact.jjk:fake_clap=Fake Clap
+action.interact.jjk:swap=Swap
+action.interact.jjk:throw=Throw / swap
 action.interact.jjk:open=Open
 
-## Entities
+## Entities. The names also show up in death messages
 entity.jjk:flyhead.name=Flyhead
+entity.jjk:lurker.name=Lurker
+entity.jjk:acid_spit.name=Acid
+entity.jjk:acid_puddle.name=Acid
+entity.jjk:blue_orb.name=Blue
+entity.jjk:fuga_arrow.name=Fuga
+entity.jjk:pebble.name=Pebble
 item.spawn_egg.entity.jjk:flyhead.name=Flyhead Spawn Egg
+item.spawn_egg.entity.jjk:lurker.name=Lurker Spawn Egg
 
-## Grades and moves
+## Grades
 jjk.grade.4=Grade 4
 jjk.grade.3=Grade 3
 jjk.grade.2=Grade 2
 jjk.grade.1=Grade 1
 jjk.grade.special=Special grade
+
+## Techniques
+jjk.technique.limitless=Limitless
+jjk.technique.limitless.short=Pull, push and stop
+jjk.technique.limitless.what=You control the space around you. Pull enemies in, throw them back, and stop attacks before they reach you.
+jjk.technique.shrine=Shrine
+jjk.technique.shrine.short=Cut and burn
+jjk.technique.shrine.what=You cut what you aim at, near or far. The cuts are almost invisible. The last move is an arrow of fire.
+jjk.technique.boogie_woogie=Boogie Woogie
+jjk.technique.boogie_woogie.short=Clap to trade places
+jjk.technique.boogie_woogie.what=You clap, and two things trade places. These moves do no damage, so bring a weapon or use your fists. Black Flash is a little easier to land.
+
+## Moves
 jjk.move.blue.name=Blue
 jjk.move.blue.what=Drops a point that drags enemies in, then crushes them.
-jjk.move.blue.how=Hold the item, aim, then tap Cast. Sneak and cast to warp to where you aim instead.
+jjk.move.blue.how=Hold the item, aim, then tap Cast. Sneak and tap Cast to warp to where you aim instead.
 jjk.move.red.name=Red
 jjk.move.red.what=Fires a burst that hits hard and throws enemies back.
 jjk.move.red.how=Hold the item, aim at an enemy, then tap Cast.
 jjk.move.infinity.name=Infinity
-jjk.move.infinity.what=Stops attacks before they reach you and pushes enemies away. Drains cursed energy while it is on.
-jjk.move.infinity.how=Hold the item and tap to turn it on. Tap again to turn it off. It stays on when you switch items.
+jjk.move.infinity.what=The closer something gets to you, the slower it goes. Arrows hang in the air and enemies never arrive. Animals and villagers can still come close.
+jjk.move.infinity.how=Hold the item and tap On / off. It stays on when you switch items. It drains cursed energy until you turn it off.
 jjk.move.purple.name=Hollow Purple
 jjk.move.purple.what=Merges Blue and Red into one beam that goes through everything in its path. Your strongest move.
 jjk.move.purple.how=Hold the item and tap Cast. It charges for a moment, so keep aiming until it fires.
+jjk.move.dismantle.name=Dismantle
+jjk.move.dismantle.what=Sends a cut flying straight ahead. It goes through everyone in its path.
+jjk.move.dismantle.how=Hold the item, aim, then tap Slash. Sneak and tap Slash for a storm of small cuts at close range.
+jjk.move.cleave.name=Cleave
+jjk.move.cleave.what=Many cuts on one enemy right in front of you. The tougher the enemy, the deeper they go.
+jjk.move.cleave.how=Hold the item, get close to an enemy, aim at it, then tap Cut.
+jjk.move.spiderweb.name=Spiderweb
+jjk.move.spiderweb.what=The ground around you cracks like a spider's web. It cuts and slows everyone near you, animals too.
+jjk.move.spiderweb.how=Hold the item, stand on the ground, then tap Split. It does not work in the air.
+jjk.move.fuga.name=Fuga
+jjk.move.fuga.what=An arrow of fire that explodes where it hits. It burns everyone near it except you, but it never breaks blocks. Your strongest move.
+jjk.move.fuga.how=Hold the item and tap Shoot. You slow down while it charges. Keep aiming until it fires.
+jjk.move.clap.name=Clap
+jjk.move.clap.what=You trade places with the one you look at. An enemy needs a moment to find you again.
+jjk.move.clap.how=Hold the item, look at someone, then tap Clap. It works on enemies, animals and friends.
+jjk.move.fake_clap.name=Fake Clap
+jjk.move.fake_clap.what=You clap, but nobody moves. Enemies near you fall for it and turn around.
+jjk.move.fake_clap.how=Hold the item and tap Fake Clap when enemies are close. Then hit them from behind.
+jjk.move.partner_swap.name=Partner Swap
+jjk.move.partner_swap.what=Two others trade places: the one you look at, and the one closest to you. You stay where you are.
+jjk.move.partner_swap.how=Hold the item, look at someone, then tap Swap. You need two others nearby. They can be enemies, animals or friends.
+jjk.move.pebble.name=Pebble
+jjk.move.pebble.what=Throw a pebble, then trade places with it. You can swap while it is still in the air.
+jjk.move.pebble.how=Hold the item, aim, then tap Throw / swap. Tap it again to swap. If you wait too long, the pebble is gone.
 
 ## HUD
 jjk.hud.on=on
 jjk.hud.off=off
+jjk.hud.swap=Tap to swap
 jjk.hud.needs=needs %s
 jjk.hud.zone=Zone %s s
 jjk.hud.xp=%s / %s XP
 jjk.hud.xp_max=%s XP
 
 ## Toasts
-jjk.toast.welcome=You can use cursed energy. Open the Handbook.
+jjk.toast.welcome=Open the Handbook to pick a technique
 jjk.toast.no_ce=Not enough cursed energy
 jjk.toast.cooldown=Ready in %s s
 jjk.toast.locked=Unlocks at %s
+jjk.toast.other_technique=Not your technique
 jjk.toast.busy=Already casting
+jjk.toast.no_target=No target in reach
+jjk.toast.need_ground=Stand on the ground first
+jjk.toast.swap_blocked=No room to swap
+jjk.toast.no_partner=Nobody else to swap with
 jjk.toast.warp_blocked=No safe place to warp
 jjk.toast.inventory_full=Make room for your moves
 jjk.toast.exorcised=Exorcised. +%s XP
@@ -57,12 +125,15 @@ jjk.toast.infinity_on=Infinity on
 jjk.toast.infinity_off=Infinity off
 jjk.toast.infinity_empty=Infinity ended: out of energy
 jjk.toast.grade_up=You are now %s
+jjk.toast.technique=You now use %s
+jjk.toast.technique_busy=Not during a fight
 jjk.toast.saved=Settings saved
 
 ## Handbook
 jjk.book.title=Sorcerer's Handbook
 jjk.book.stats=Stats
 jjk.book.moves=Moves
+jjk.book.technique=Technique
 jjk.book.guide=Guide
 jjk.book.settings=Settings
 jjk.book.test=Test grade
@@ -78,19 +149,27 @@ jjk.moves.ready=Unlocked
 jjk.moves.locked=Unlocks at %s
 jjk.moves.cost=Cost: %s cursed energy
 jjk.moves.cost_per_second=Cost: %s cursed energy per second
+jjk.moves.cost_free=Cost: free
 jjk.moves.cooldown=Cooldown: %s s
+jjk.technique.body=Pick one. You keep your grade when you change. You cannot change during a fight.
+jjk.technique.current=Your technique
+jjk.technique.use=Use this technique
 jjk.guide.black_flash=Black Flash
-jjk.guide.black_flash.text=Hit an enemy, wait half a second, then hit again. A steady beat: hit, pause, hit. Tapping fast resets it. Costs %s cursed energy.
+jjk.guide.black_flash.text=Land two quick hits, hold your breath, then strike. Any extra tap spoils it. The right moment keeps moving, so nobody can do it on command. A small crackle means you were close. Costs %s cursed energy.
 jjk.guide.zone=The zone
-jjk.guide.zone.text=A Black Flash puts you in the zone for %s seconds. You hit harder and the next one is easier to time.
+jjk.guide.zone.text=A Black Flash puts you in the zone for %s seconds. Your hits are stronger. The next Black Flash is easier to find.
 jjk.guide.dash=Dash
-jjk.guide.dash.text=Sneak, then tap jump. Costs %s cursed energy.
+jjk.guide.dash.text=Sneak, then tap jump. You dash the way you are moving. Costs %s cursed energy.
 jjk.guide.sneak=Sneak and cast
-jjk.guide.sneak.text=Sneak while you cast Blue to warp to where you aim. It only takes you to safe ground.
-jjk.guide.flyheads=Finding Flyheads
-jjk.guide.flyheads.text=They gather in small swarms in the dark, at night and in caves. None appear on Peaceful. Exorcise them for XP.
+jjk.guide.sneak.text=Two moves change when you sneak. Blue warps you to where you aim, but only to safe ground. Dismantle becomes a storm of small cuts at close range.
+jjk.guide.technique=Techniques
+jjk.guide.technique.text=Pick a technique in this Handbook. Each one has four moves. You start with one and unlock the others at Grade 3, Grade 2 and Grade 1. When you change your technique, you keep your grade. You cannot change it during a fight.
+jjk.guide.flyheads=Flyheads
+jjk.guide.flyheads.text=They gather in small swarms in the dark, at night and in caves. Exorcise them for XP. They bite and spit acid. The acid is slow, so step aside. Hit one while it swells up, and it chokes on its own acid. Acid on the ground slows you down. None appear on Peaceful.
+jjk.guide.lurkers=Lurkers
+jjk.guide.lurkers.text=A Lurker is a Grade 3 curse. It hides near sorcerers from Grade 3 up. It lies flat in the dark like a heap of stone, and jumps when you come close. Watch for the one eye.
 jjk.guide.energy=Cursed energy
-jjk.guide.energy.text=It refills slowly on its own, but not while Infinity is on. When the bar breaks up and shows a warning mark, you are running low.
+jjk.guide.energy.text=Moves use cursed energy. It refills slowly on its own, but not while Infinity is on. When the bar breaks up and shows a warning mark, you are running low.
 jjk.settings.particles=Particles
 jjk.settings.particles.low=Low (fastest)
 jjk.settings.particles.medium=Medium

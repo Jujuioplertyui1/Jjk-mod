@@ -2,17 +2,19 @@
  * Per-player progress and runtime state. Saved as one JSON string on the player.
  */
 import { system } from "@minecraft/server";
-import { CE, DEFAULT_PARTICLES, GRADES, MOVES, PARTICLE_LEVELS } from "./config.js";
+import { BLACK_FLASH, CE, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"low" | "medium" | "high"} ParticleLevel */
 /** @typedef {keyof typeof MOVES} MoveKey */
+/** @typedef {keyof typeof TECHNIQUES} TechniqueKey */
 /**
  * @typedef {object} PlayerState
  * @property {string} id
  * @property {number} ce
  * @property {number} xp
  * @property {number} gradeIndex
+ * @property {TechniqueKey} technique
  * @property {number} kills
  * @property {number} blackFlashes
  * @property {number} bestChain
@@ -22,6 +24,9 @@ import { CE, DEFAULT_PARTICLES, GRADES, MOVES, PARTICLE_LEVELS } from "./config.
  * @property {number} chain
  * @property {number} chainAt
  * @property {number} lastHitTick
+ * @property {[number, number]} hitGaps ticks between the last three contacts, newest last
+ * @property {number} beat runtime only: where the Black Flash window opens right now
+ * @property {number} beatAt when that beat was picked
  * @property {Record<string, number>} cooldowns
  * @property {null | { key: string, startedAt: number, until: number }} casting
  * @property {boolean} freeCe runtime only: true in creative, where spendCe costs nothing
@@ -49,6 +54,20 @@ function count(value, fallback) {
 /** @param {number} index */
 function clampGrade(index) {
   return Math.max(0, Math.min(GRADES.length - 1, Math.floor(index)));
+}
+
+/** Where a Black Flash window opens: never the same place twice in a row. @param {number} [last] */
+function pickBeat(last) {
+  const [from, to] = BLACK_FLASH.beat;
+  const beats = [];
+  for (let beat = from; beat <= to; beat++) if (beat !== last) beats.push(beat);
+  return beats[Math.floor(Math.random() * beats.length)];
+}
+
+/** Moves the hidden beat somewhere else. @param {PlayerState} st @param {number} [now] */
+export function moveBeat(st, now = system.currentTick) {
+  st.beat = pickBeat(st.beat);
+  st.beatAt = now;
 }
 
 /** @param {Player} player @returns {string | undefined} */
@@ -79,6 +98,7 @@ function serialize(st) {
     ce: Math.round(st.ce * 10) / 10,
     xp: st.xp,
     gradeIndex: st.gradeIndex,
+    technique: st.technique,
     kills: st.kills,
     blackFlashes: st.blackFlashes,
     bestChain: st.bestChain,
@@ -103,6 +123,7 @@ export function getState(player) {
     ce: Math.min(max, count(data.ce, max)),
     xp: count(data.xp, GRADES[gradeIndex].xp),
     gradeIndex,
+    technique: /** @type {TechniqueKey} */ (Object.hasOwn(TECHNIQUES, data.technique) ? data.technique : DEFAULT_TECHNIQUE),
     kills: count(data.kills, 0),
     blackFlashes: count(data.blackFlashes, 0),
     bestChain: count(data.bestChain, 0),
@@ -118,6 +139,9 @@ export function getState(player) {
     chain: 0,
     chainAt: LONG_AGO,
     lastHitTick: LONG_AGO,
+    hitGaps: [-LONG_AGO, -LONG_AGO],
+    beat: pickBeat(),
+    beatAt: system.currentTick,
     cooldowns: {},
     casting: null,
     freeCe: false,
@@ -173,10 +197,15 @@ export function inZone(st, now = system.currentTick) {
   return now < st.zoneUntil;
 }
 
-/** @param {PlayerState} st @param {string} key */
+/** The four moves of the player's technique, in unlock order. @param {PlayerState} st @returns {MoveKey[]} */
+export function movesOf(st) {
+  return /** @type {MoveKey[]} */ (TECHNIQUES[st.technique]);
+}
+
+/** Part of the player's technique, and unlocked at their grade. @param {PlayerState} st @param {string} key */
 export function hasMove(st, key) {
-  const move = MOVES[/** @type {MoveKey} */ (key)];
-  return move !== undefined && st.gradeIndex >= move.gradeIndex;
+  const move = /** @type {MoveKey} */ (key);
+  return movesOf(st).includes(move) && st.gradeIndex >= MOVES[move].gradeIndex;
 }
 
 /** @param {PlayerState} st @param {number} n @returns {boolean} false (and nothing spent) when there is not enough */
@@ -214,6 +243,12 @@ export function setGrade(player, index) {
   st.gradeIndex = clampGrade(index);
   st.xp = GRADES[st.gradeIndex].xp;
   st.ce = Math.min(st.ce, maxCe(st));
+  saveState(player);
+}
+
+/** @param {Player} player @param {TechniqueKey} technique */
+export function setTechnique(player, technique) {
+  getState(player).technique = technique;
   saveState(player);
 }
 

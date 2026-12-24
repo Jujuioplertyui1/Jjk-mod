@@ -47,16 +47,16 @@
       "minecraft:particle_motion_dynamic": {},
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.03 * variable.k",
-          "0.03 * variable.k"
+          "0.035 * variable.k",
+          "0.035 * variable.k"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
           "texture_width": 64,
-          "texture_height": 64,
+          "texture_height": 128,
           "uv": [
             0,
-            32
+            0
           ],
           "uv_size": [
             16,
@@ -69,7 +69,7 @@
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
             "0.00": "#00BFE6F2",
-            "0.40": "#59BFE6F2",
+            "0.40": "#66BFE6F2",
             "1.00": "#00BFE6F2"
           }
         }

@@ -1,0 +1,131 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jjk.lurker.body": {
+      "initial_state": "hiding",
+      "states": {
+        "hiding": {
+          "animations": ["hide"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "awake": "variable.mood > 1.0" }
+          ],
+          "blend_transition": 0.05
+        },
+        "startled": {
+          "animations": ["startle"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "bursting": "variable.mood == 1.0" },
+            { "hiding": "variable.mood != 8.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "bursting": {
+          "animations": ["burst"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "leaping": "variable.mood == 3.0" },
+            { "awake": "variable.mood > 1.0 && query.all_animations_finished" }
+          ],
+          "blend_transition": 0.08
+        },
+        "awake": {
+          "animations": [{ "idle": "1.0 - variable.gait" }, { "crawl": "variable.gait" }],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "fading": "variable.mood == 7.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "coiling": "variable.mood == 2.0 && query.is_interested" },
+            { "clawing_left": "query.is_delayed_attacking && variable.side == 0.0" },
+            { "clawing_right": "query.is_delayed_attacking && variable.side == 1.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "hiding": "variable.mood == 0.0" }
+          ],
+          "blend_transition": 0.12
+        },
+        "creeping": {
+          "animations": [{ "idle": "1.0 - variable.gait" }, { "crawl": "variable.gait" }],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "fading": "variable.mood == 7.0" },
+            { "hiding": "variable.mood == 0.0" },
+            { "awake": "variable.mood != 6.0" }
+          ],
+          "blend_transition": 0.8
+        },
+        "coiling": {
+          "animations": ["coil"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "flinching": "variable.mood == 5.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "awake": "variable.mood != 2.0 || (!query.is_interested && query.all_animations_finished)" }
+          ],
+          "blend_transition": 0.06
+        },
+        "leaping": {
+          "animations": ["leap"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "flinching": "variable.mood == 5.0" },
+            { "landing": "query.all_animations_finished && (query.is_on_ground || variable.mood != 3.0)" }
+          ],
+          "blend_transition": 0.05
+        },
+        "landing": {
+          "animations": ["land"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "flinching": "variable.mood == 5.0" },
+            { "awake": "query.all_animations_finished" },
+            { "clawing_left": "query.is_delayed_attacking && variable.side == 0.0" },
+            { "clawing_right": "query.is_delayed_attacking && variable.side == 1.0" }
+          ],
+          "blend_transition": 0.1
+        },
+        "clawing_left": {
+          "animations": ["claw_l"],
+          "on_exit": ["variable.side = 1.0;"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "flinching": "variable.mood == 5.0" },
+            { "awake": "query.all_animations_finished" }
+          ],
+          "blend_transition": 0.1
+        },
+        "clawing_right": {
+          "animations": ["claw_r"],
+          "on_exit": ["variable.side = 0.0;"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "flinching": "variable.mood == 5.0" },
+            { "awake": "query.all_animations_finished" }
+          ],
+          "blend_transition": 0.1
+        },
+        "flinching": {
+          "animations": ["flinch"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "fading": "variable.mood == 7.0" },
+            { "awake": "variable.mood != 5.0" }
+          ],
+          "blend_transition": 0.12
+        },
+        "fading": {
+          "animations": ["fade"],
+          "transitions": [{ "dying": "!query.is_alive" }]
+        },
+        "dying": {
+          "animations": ["die"],
+          "transitions": [{ "awake": "query.is_alive" }]
+        }
+      }
+    }
+  }
+}

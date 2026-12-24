@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:spiderweb",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "jjk_spiderweb",
+      "minecraft:display_name": {
+        "value": "item.jjk:spiderweb"
+      },
+      "minecraft:hover_text_color": "material_quartz",
+      "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "jjk:spiderweb",
+        "duration": 0.1
+      },
+      "minecraft:interact_button": "action.interact.jjk:split",
+      "jjk:cast": {}
+    }
+  }
+}

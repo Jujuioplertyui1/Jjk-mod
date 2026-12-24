@@ -1,0 +1,257 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.held_dismantle",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "held",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "binding": "query.item_slot_to_bone_name(context.item_slot)"
+        },
+        {
+          "name": "cut",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            42
+          ],
+          "parent": "held"
+        },
+        {
+          "name": "main",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "cut",
+          "cubes": [
+            {
+              "origin": [
+                -15.0,
+                18.5,
+                -0.4
+              ],
+              "size": [
+                30,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    30,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    -30,
+                    11
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -15.0,
+                18.5,
+                0.4
+              ],
+              "size": [
+                30,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    30,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    -30,
+                    11
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -15.0,
+                18.5,
+                0.0
+              ],
+              "size": [
+                30,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    30,
+                    11
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    -30,
+                    11
+                  ]
+                }
+              },
+              "pivot": [
+                0,
+                24,
+                0
+              ],
+              "rotation": [
+                90,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "echo0",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "cut",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                28.5,
+                2.0
+              ],
+              "size": [
+                16,
+                4,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    4
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    46,
+                    0
+                  ],
+                  "uv_size": [
+                    -16,
+                    4
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "echo1",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "cut",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                15.5,
+                -2.0
+              ],
+              "size": [
+                16,
+                4,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    4
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    46,
+                    0
+                  ],
+                  "uv_size": [
+                    -16,
+                    4
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -19,11 +19,14 @@
         "hurt": "animation.jjk.flyhead.hurt",
         "emerge": "animation.jjk.flyhead.emerge",
         "bite": "animation.jjk.flyhead.bite",
+        "spit": "animation.jjk.flyhead.spit",
+        "choke": "animation.jjk.flyhead.choke",
         "panic": "animation.jjk.flyhead.panic",
         "fade": "animation.jjk.flyhead.fade",
         "die": "animation.jjk.flyhead.die",
         "life": "controller.animation.jjk.flyhead.life",
-        "attack": "controller.animation.jjk.flyhead.attack"
+        "attack": "controller.animation.jjk.flyhead.attack",
+        "acid": "controller.animation.jjk.flyhead.spit"
       },
       "scripts": {
         "initialize": [
@@ -38,7 +41,7 @@
         "pre_animation": [
           "variable.mood = query.property('jjk:mood');",
           "variable.t = query.life_time + variable.seed;",
-          "variable.heat = variable.heat + ((variable.mood == 1.0 || variable.mood == 2.0 ? 1.0 : 0.0) - variable.heat) * math.min(1.0, query.delta_time * 5.0);",
+          "variable.heat = variable.heat + ((variable.mood == 0.0 || variable.mood == 3.0 ? 0.0 : 1.0) - variable.heat) * math.min(1.0, query.delta_time * 5.0);",
           "variable.wing = math.mod(variable.wing + query.delta_time * (3240.0 + 1700.0 * variable.heat), 360.0);",
           "variable.lean = variable.lean + (math.clamp(query.modified_move_speed, 0.0, 1.0) - variable.lean) * math.min(1.0, query.delta_time * 6.0);",
           "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
@@ -59,6 +62,9 @@
           },
           {
             "attack": "query.is_alive"
+          },
+          {
+            "acid": "query.is_alive"
           },
           {
             "panic": "variable.mood == 2.0 && query.is_alive"

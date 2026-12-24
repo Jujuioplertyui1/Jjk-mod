@@ -1,0 +1,345 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:lurker",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "jjk:mood": { "type": "int", "range": [0, 9], "default": 0, "client_sync": true }
+      }
+    },
+    "component_groups": {
+      "jjk:hiding": {
+        "minecraft:collision_box": { "width": 0.9, "height": 0.5 },
+        "minecraft:movement": { "value": 0 },
+        "minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": true },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": true,
+          "scan_interval": 5,
+          "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "value": "player" }, "max_dist": 5.4 }]
+        }
+      },
+      "jjk:startled": {
+        "minecraft:timer": { "time": 0.8, "looping": false, "time_down_event": { "event": "jjk:settle", "target": "self" } }
+      },
+      "jjk:risen": {
+        "minecraft:collision_box": { "width": 0.9, "height": 0.9 },
+        "minecraft:movement": { "value": 0.3 },
+        "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": true,
+          "must_see_forget_duration": 3,
+          "scan_interval": 10,
+          "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "value": "player" }, "max_dist": 16 }]
+        },
+        "minecraft:behavior.look_at_target": { "priority": 6 }
+      },
+      "jjk:coiled": {
+        "minecraft:timer": { "time": 0.35, "looping": false, "time_down_event": { "event": "jjk:spring", "target": "self" } }
+      },
+      "jjk:spring_far": {
+        "minecraft:attack": { "damage": 5 },
+        "minecraft:timer": { "time": 1.2, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } },
+        "minecraft:behavior.stalk_and_pounce_on_target": {
+          "priority": 2, "stalk_speed": 2, "max_stalk_dist": 16, "pounce_max_dist": 4.6, "interest_time": 0,
+          "leap_dist": 1.08, "leap_height": 0.5, "strike_dist": 2.5, "stuck_time": 0
+        }
+      },
+      "jjk:spring_mid": {
+        "minecraft:attack": { "damage": 5 },
+        "minecraft:timer": { "time": 1.2, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } },
+        "minecraft:behavior.stalk_and_pounce_on_target": {
+          "priority": 2, "stalk_speed": 2, "max_stalk_dist": 16, "pounce_max_dist": 3.6, "interest_time": 0,
+          "leap_dist": 0.82, "leap_height": 0.46, "strike_dist": 2.5, "stuck_time": 0
+        }
+      },
+      "jjk:spring_near": {
+        "minecraft:attack": { "damage": 5 },
+        "minecraft:timer": { "time": 1.2, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } },
+        "minecraft:behavior.stalk_and_pounce_on_target": {
+          "priority": 2, "stalk_speed": 2, "max_stalk_dist": 16, "pounce_max_dist": 2.7, "interest_time": 0,
+          "leap_dist": 0.55, "leap_height": 0.46, "strike_dist": 2.5, "stuck_time": 0
+        }
+      },
+      "jjk:hunt_far": {
+        "minecraft:attack": { "damage": 5 },
+        "minecraft:timer": { "time": 4, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } },
+        "minecraft:behavior.stalk_and_pounce_on_target": {
+          "priority": 2, "stalk_speed": 1.1, "max_stalk_dist": 20, "pounce_max_dist": 5.4, "interest_time": 0.45,
+          "leap_dist": 1.2, "leap_height": 0.5, "strike_dist": 2.5, "stuck_time": 0
+        }
+      },
+      "jjk:hunt_near": {
+        "minecraft:attack": { "damage": 5 },
+        "minecraft:timer": { "time": 2.5, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } },
+        "minecraft:behavior.stalk_and_pounce_on_target": {
+          "priority": 2, "stalk_speed": 1.1, "max_stalk_dist": 20, "pounce_max_dist": 3.8, "interest_time": 0.45,
+          "leap_dist": 0.85, "leap_height": 0.46, "strike_dist": 2.5, "stuck_time": 0
+        }
+      },
+      "jjk:leaping": {
+        "minecraft:timer": { "time": 0.8, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } }
+      },
+      "jjk:clawing": {
+        "minecraft:attack": { "damage": 4 },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 2, "attack_duration": 0.75, "hit_delay_pct": 0.55, "reach_multiplier": 2, "speed_multiplier": 1.1,
+          "track_target": true, "x_max_rotation": 60, "y_max_head_rotation": 75
+        }
+      },
+      "jjk:staggered": {
+        "minecraft:timer": { "time": 0.8, "looping": false, "time_down_event": { "event": "jjk:close", "target": "self" } }
+      },
+      "jjk:searching": {
+        "minecraft:timer": { "time": 2, "looping": false, "time_down_event": { "event": "jjk:creep", "target": "self" } }
+      },
+      "jjk:creeping": {
+        "minecraft:collision_box": { "width": 0.9, "height": 0.9 },
+        "minecraft:movement": { "value": 0.3 },
+        "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+        "minecraft:timer": { "time": 4, "looping": true, "time_down_event": { "event": "jjk:hide", "target": "self" } },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": true,
+          "scan_interval": 10,
+          "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "value": "player" }, "max_dist": 5 }]
+        },
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 3, "max_dist": 24, "max_flee": 24, "walk_speed_multiplier": 0.75, "sprint_speed_multiplier": 0.75, "sprint_distance": 1,
+          "ignore_visibility": true,
+          "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "value": "player" }, "max_dist": 24 }]
+        },
+        "minecraft:behavior.random_stroll": { "priority": 5, "speed_multiplier": 0.75, "interval": 10, "xz_dist": 8 }
+      },
+      "jjk:fading": {
+        "minecraft:timer": { "time": 0.9, "looping": false, "time_down_event": { "event": "jjk:vanish", "target": "self" } }
+      },
+      "jjk:gone": { "minecraft:instant_despawn": {} }
+    },
+    "components": {
+      "minecraft:type_family": { "family": ["lurker", "curse", "monster", "mob"] },
+      "minecraft:health": { "value": 24, "max": 24 },
+      "minecraft:attack": { "damage": 4 },
+      "minecraft:collision_box": { "width": 0.9, "height": 0.9 },
+      "minecraft:custom_hit_test": { "hitboxes": [{ "width": 1.5, "height": 1, "pivot": [0, 0.5, 0] }] },
+      "minecraft:follow_range": { "value": 24, "max": 24 },
+      "minecraft:movement": { "value": 0.3 },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": { "can_path_over_water": false, "avoid_water": true, "avoid_damage_blocks": true, "can_pass_doors": true },
+      "minecraft:variable_max_auto_step": { "base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 0.5625 },
+      "minecraft:physics": {},
+      "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+      "minecraft:breathable": { "total_supply": 15, "suffocate_time": 0 },
+      "minecraft:nameable": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          { "cause": "fall", "deals_damage": "no" },
+          {
+            "on_damage": { "filters": { "test": "int_property", "domain": "jjk:mood", "value": 0 }, "event": "jjk:burst", "target": "self" }
+          }
+        ]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [{ "filters": { "test": "in_lava", "subject": "self", "value": true }, "cause": "lava", "damage_per_tick": 4 }]
+      },
+      "minecraft:experience_reward": { "on_death": "query.last_hit_by_player ? 5 : 0" },
+      "minecraft:despawn": { "despawn_from_distance": { "min_distance": 32, "max_distance": 56 } },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:ambient_sound_interval": { "value": 40, "range": 50, "event_name": "ambient" },
+      "minecraft:environment_sensor": {
+        "triggers": [
+          {
+            "filters": { "all_of": [{ "test": "int_property", "domain": "jjk:mood", "value": 0 }, { "test": "has_target" }] },
+            "event": "jjk:burst"
+          },
+          {
+            "filters": {
+              "all_of": [
+                { "test": "int_property", "domain": "jjk:mood", "value": 2 },
+                { "test": "on_ground", "value": false },
+                { "test": "target_distance", "operator": "<", "value": 6 }
+              ]
+            },
+            "event": "jjk:leap"
+          },
+          {
+            "filters": {
+              "all_of": [
+                { "test": "int_property", "domain": "jjk:mood", "value": 4 },
+                { "test": "has_target" },
+                { "test": "target_distance", "operator": ">", "value": 4.6 }
+              ]
+            },
+            "event": "jjk:hunt"
+          },
+          {
+            "filters": {
+              "all_of": [
+                { "test": "has_target", "value": false },
+                {
+                  "any_of": [
+                    { "test": "int_property", "domain": "jjk:mood", "value": 2 },
+                    { "test": "int_property", "domain": "jjk:mood", "value": 4 }
+                  ]
+                }
+              ]
+            },
+            "event": "jjk:search"
+          },
+          {
+            "filters": { "all_of": [{ "test": "int_property", "domain": "jjk:mood", "value": 9 }, { "test": "has_target" }] },
+            "event": "jjk:close"
+          },
+          {
+            "filters": {
+              "all_of": [
+                { "test": "in_water" },
+                { "test": "random_chance", "value": 60 },
+                {
+                  "any_of": [
+                    { "test": "int_property", "domain": "jjk:mood", "value": 2 },
+                    { "test": "int_property", "domain": "jjk:mood", "value": 4 }
+                  ]
+                }
+              ]
+            },
+            "event": "jjk:creep"
+          },
+          {
+            "filters": { "all_of": [{ "test": "int_property", "domain": "jjk:mood", "value": 6 }, { "test": "has_target" }, { "test": "in_water", "value": false }] },
+            "event": "jjk:close"
+          },
+          {
+            "filters": {
+              "all_of": [
+                { "test": "in_overworld" },
+                { "test": "is_daytime" },
+                { "test": "light_level", "operator": ">", "value": 11 },
+                { "test": "int_property", "domain": "jjk:mood", "operator": "!=", "value": 7 },
+                { "test": "random_chance", "value": 120 }
+              ]
+            },
+            "event": "jjk:fade"
+          },
+          {
+            "filters": {
+              "all_of": [
+                { "test": "is_difficulty", "value": "peaceful" },
+                { "test": "int_property", "domain": "jjk:mood", "operator": "!=", "value": 7 }
+              ]
+            },
+            "event": "jjk:fade"
+          }
+        ]
+      },
+      "minecraft:behavior.float": { "priority": 0 },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "operator": "!=", "value": "curse" }, "max_dist": 24 }]
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": { "add": { "component_groups": ["jjk:hiding"] } },
+      "jjk:burst": {
+        "remove": { "component_groups": ["jjk:hiding", "jjk:startled"] },
+        "add": { "component_groups": ["jjk:risen", "jjk:coiled"] },
+        "set_property": { "jjk:mood": 1 }
+      },
+      "jjk:spring": {
+        "sequence": [
+          { "remove": { "component_groups": ["jjk:coiled"] }, "set_property": { "jjk:mood": 2 } },
+          {
+            "first_valid": [
+              { "filters": { "test": "has_target", "value": false }, "trigger": "jjk:search" },
+              { "filters": { "test": "target_distance", "operator": ">", "value": 6 }, "trigger": "jjk:hunt" },
+              { "filters": { "test": "target_distance", "operator": ">", "value": 4.4 }, "add": { "component_groups": ["jjk:spring_far"] } },
+              { "filters": { "test": "target_distance", "operator": ">", "value": 3.3 }, "add": { "component_groups": ["jjk:spring_mid"] } },
+              { "filters": { "test": "target_distance", "operator": ">", "value": 2.3 }, "add": { "component_groups": ["jjk:spring_near"] } },
+              { "trigger": "jjk:close" }
+            ]
+          }
+        ]
+      },
+      "jjk:leap": { "add": { "component_groups": ["jjk:leaping"] }, "set_property": { "jjk:mood": 3 } },
+      "jjk:close": {
+        "sequence": [
+          {
+            "remove": { "component_groups": ["jjk:spring_far", "jjk:spring_mid", "jjk:spring_near", "jjk:hunt_far", "jjk:hunt_near", "jjk:leaping", "jjk:staggered", "jjk:searching", "jjk:creeping"] },
+            "add": { "component_groups": ["jjk:risen"] }
+          },
+          {
+            "first_valid": [
+              { "filters": { "test": "target_distance", "operator": ">", "value": 4.6 }, "trigger": "jjk:hunt" },
+              { "add": { "component_groups": ["jjk:clawing"] }, "set_property": { "jjk:mood": 4 } }
+            ]
+          }
+        ]
+      },
+      "jjk:hunt": {
+        "sequence": [
+          { "remove": { "component_groups": ["jjk:clawing"] }, "set_property": { "jjk:mood": 2 } },
+          {
+            "first_valid": [
+              { "filters": { "test": "target_distance", "operator": ">", "value": 6.5 }, "add": { "component_groups": ["jjk:hunt_far"] } },
+              { "add": { "component_groups": ["jjk:hunt_near"] } }
+            ]
+          }
+        ]
+      },
+      "jjk:flinch": {
+        "first_valid": [
+          {
+            "filters": { "test": "int_property", "domain": "jjk:mood", "value": 0 },
+            "add": { "component_groups": ["jjk:startled"] },
+            "set_property": { "jjk:mood": 8 }
+          },
+          {
+            "filters": {
+              "any_of": [
+                { "test": "int_property", "domain": "jjk:mood", "value": 2 },
+                { "test": "int_property", "domain": "jjk:mood", "value": 3 },
+                { "test": "int_property", "domain": "jjk:mood", "value": 4 },
+                { "test": "int_property", "domain": "jjk:mood", "value": 6 },
+                { "test": "int_property", "domain": "jjk:mood", "value": 9 }
+              ]
+            },
+            "remove": { "component_groups": ["jjk:spring_far", "jjk:spring_mid", "jjk:spring_near", "jjk:hunt_far", "jjk:hunt_near", "jjk:leaping", "jjk:clawing", "jjk:searching", "jjk:creeping"] },
+            "add": { "component_groups": ["jjk:risen", "jjk:staggered"] },
+            "set_property": { "jjk:mood": 5 }
+          }
+        ]
+      },
+      "jjk:settle": { "remove": { "component_groups": ["jjk:startled"] }, "set_property": { "jjk:mood": 0 } },
+      "jjk:search": {
+        "remove": { "component_groups": ["jjk:spring_far", "jjk:spring_mid", "jjk:spring_near", "jjk:hunt_far", "jjk:hunt_near", "jjk:clawing"] },
+        "add": { "component_groups": ["jjk:searching"] },
+        "set_property": { "jjk:mood": 9 }
+      },
+      "jjk:creep": {
+        "remove": { "component_groups": ["jjk:risen", "jjk:spring_far", "jjk:spring_mid", "jjk:spring_near", "jjk:hunt_far", "jjk:hunt_near", "jjk:leaping", "jjk:clawing", "jjk:staggered", "jjk:searching"] },
+        "add": { "component_groups": ["jjk:creeping"] },
+        "set_property": { "jjk:mood": 6 }
+      },
+      "jjk:hide": {
+        "first_valid": [
+          {
+            "filters": { "all_of": [{ "test": "on_ground" }, { "test": "in_water", "value": false }] },
+            "remove": { "component_groups": ["jjk:creeping"] },
+            "add": { "component_groups": ["jjk:hiding"] },
+            "set_property": { "jjk:mood": 0 }
+          }
+        ]
+      },
+      "jjk:fade": {
+        "remove": { "component_groups": ["jjk:hiding", "jjk:startled", "jjk:risen", "jjk:coiled", "jjk:spring_far", "jjk:spring_mid", "jjk:spring_near", "jjk:hunt_far", "jjk:hunt_near", "jjk:leaping", "jjk:clawing", "jjk:staggered", "jjk:searching", "jjk:creeping"] },
+        "add": { "component_groups": ["jjk:fading"] },
+        "set_property": { "jjk:mood": 7 }
+      },
+      "jjk:vanish": { "add": { "component_groups": ["jjk:gone"] } }
+    }
+  }
+}

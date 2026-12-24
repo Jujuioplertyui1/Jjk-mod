@@ -1,0 +1,176 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.acid_spit",
+        "texture_width": 32,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.15,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            2.4,
+            0
+          ],
+          "locators": {
+            "middle": [
+              0,
+              2.4,
+              0
+            ]
+          }
+        },
+        {
+          "name": "glob",
+          "parent": "root",
+          "pivot": [
+            0,
+            2.4,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                0.4,
+                -2
+              ],
+              "size": [
+                6,
+                4,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -2,
+                -0.6,
+                -2
+              ],
+              "size": [
+                4,
+                6,
+                4
+              ],
+              "uv": [
+                0,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -2,
+                0.4,
+                -3
+              ],
+              "size": [
+                4,
+                4,
+                6
+              ],
+              "uv": [
+                0,
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "root",
+          "pivot": [
+            0,
+            2.4,
+            3
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0.9,
+                3
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": [
+                20,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "drop_a",
+          "parent": "root",
+          "pivot": [
+            0,
+            2.4,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                1.4,
+                7
+              ],
+              "size": [
+                2,
+                2,
+                2
+              ],
+              "uv": [
+                20,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "name": "drop_b",
+          "parent": "root",
+          "pivot": [
+            0,
+            2.4,
+            10.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                1.9,
+                10
+              ],
+              "size": [
+                1,
+                1,
+                1
+              ],
+              "uv": [
+                20,
+                10
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

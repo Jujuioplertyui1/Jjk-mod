@@ -5,22 +5,10 @@
       "identifier": "jjk:amb_dust",
       "basic_render_parameters": {
         "material": "particles_blend",
-        "texture": "textures/particle/jjk_masks"
+        "texture": "textures/particle/jjk_fx_soft"
       }
     },
     "curves": {
-      "variable.k": {
-        "type": "linear",
-        "input": "variable.particle_age",
-        "horizontal_range": "variable.particle_lifetime",
-        "nodes": [
-          0,
-          0.62,
-          0.84,
-          0.95,
-          1
-        ]
-      },
       "variable.a": {
         "type": "linear",
         "input": "variable.particle_age",
@@ -71,31 +59,49 @@
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.06 + 0.1 * variable.k",
-          "0.06 + 0.1 * variable.k"
+          "0.12 + variable.particle_random_2 * 0.08",
+          "0.12 + variable.particle_random_2 * 0.08"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
-          "texture_width": 64,
-          "texture_height": 64,
+          "texture_width": 512,
+          "texture_height": 512,
           "uv": [
-            16,
-            48
+            0,
+            0
           ],
           "uv_size": [
-            16,
-            16
-          ]
+            32,
+            32
+          ],
+          "flipbook": {
+            "base_UV": [
+              0,
+              64
+            ],
+            "size_UV": [
+              32,
+              32
+            ],
+            "step_UV": [
+              32,
+              0
+            ],
+            "max_frame": 8,
+            "frames_per_second": 8,
+            "stretch_to_lifetime": true
+          }
         }
       },
       "minecraft:particle_appearance_tinting": {
         "color": [
-          "variable.r ?? 0.5",
-          "variable.g ?? 0.5",
-          "variable.b ?? 0.5",
-          "0.4 * variable.a"
+          "0.24 + 0.76 * (variable.r ?? 0.5)",
+          "0.24 + 0.76 * (variable.g ?? 0.5)",
+          "0.24 + 0.76 * (variable.b ?? 0.5)",
+          "0.5 * variable.a"
         ]
-      }
+      },
+      "minecraft:particle_appearance_lighting": {}
     }
   }
 }

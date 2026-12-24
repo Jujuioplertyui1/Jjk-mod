@@ -1,0 +1,22 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_pebble.idle": {
+      "loop": true,
+      "bones": {
+        "stone": {
+          "rotation": [
+            "14.0 + math.sin(query.life_time * 33.0) * 10.0",
+            "query.life_time * 45.0",
+            6
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time * 80.0) * 0.9",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

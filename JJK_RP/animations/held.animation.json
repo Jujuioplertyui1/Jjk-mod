@@ -1,0 +1,59 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held.first_person": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            -2.102,
+            -2.031,
+            -0.905
+          ],
+          "rotation": [
+            37.08,
+            -52.2,
+            -177.57
+          ],
+          "scale": 0.38
+        }
+      }
+    },
+    "animation.jjk.held.first_person_off_hand": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            -18.0,
+            4.9,
+            16.2
+          ],
+          "rotation": [
+            -14,
+            -30,
+            0
+          ],
+          "scale": 0.38
+        }
+      }
+    },
+    "animation.jjk.held.third_person": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            -0.5,
+            -4,
+            -2.5
+          ],
+          "rotation": [
+            18,
+            0,
+            0
+          ],
+          "scale": 0.4
+        }
+      }
+    }
+  }
+}

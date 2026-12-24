@@ -1,0 +1,23 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_red.idle": {
+      "loop": true,
+      "bones": {
+        "spin": {
+          "rotation": [
+            "20.0 + query.life_time * 22.0",
+            "query.life_time * 34.0",
+            0
+          ]
+        },
+        "rays": {
+          "scale": "0.86 + math.pow(math.abs(math.sin(query.life_time * 110.0)), 6.0) * 0.22"
+        },
+        "heart": {
+          "scale": "1.0 + math.pow(math.abs(math.sin(query.life_time * 110.0)), 6.0) * 0.3"
+        }
+      }
+    }
+  }
+}

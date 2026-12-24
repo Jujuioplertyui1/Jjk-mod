@@ -70,10 +70,10 @@
         "facing_camera_mode": "lookat_xyz",
         "uv": {
           "texture_width": 64,
-          "texture_height": 64,
+          "texture_height": 128,
           "uv": [
-            32,
-            48
+            16,
+            16
           ],
           "uv_size": [
             16,
@@ -88,7 +88,8 @@
           "variable.b ?? 0.5",
           "0.9 * variable.k"
         ]
-      }
+      },
+      "minecraft:particle_appearance_lighting": {}
     }
   }
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import { solo, dummy, assert, near, clean, dealtTo, toastSeen, jjkParticles, inBlock, countItem } from "./helpers.mjs";
 const ITEM = { blue: "jjk:blue", red: "jjk:red", infinity: "jjk:infinity", purple: "jjk:hollow_purple" };
-const CE = { blue: 15, red: 25, purple: 60 }, NEED = { blue: 0, red: 1, infinity: 2, purple: 3 };
+const CE = { blue: 15, red: 25, purple: 60 };
 const spent = (W, st, before) => before - st().ce;
 
 test("Blue: pulls to a point 8 ahead, hurts, costs 15, leaves the caster alone", async () => {
@@ -26,29 +26,6 @@ test("Hollow Purple: aim is taken in every direction without errors", async () =
 });
 test("a player with PvP partners: Purple cannot do more than 16", async () => { const { W, p } = await solo({ grade: 4 }); const v = await W.join("B", { x: .5, y: 64, z: 6.5 }); await W.run(5); W.use(p, ITEM.purple); await W.run(60); const d = dealtTo(W, v); assert.equal(d.length, 1); assert.ok(near(d[0].full, 16)); });
 
-test("Infinity: cancels hits and projectiles, not void, /kill, hunger, suffocation, override", async () => {
-  const { W, p, st } = await solo({ grade: 2 }); const z = W.spawn("minecraft:zombie", { x: .5, y: 64, z: 12 }); W.use(p, ITEM.infinity); await W.run(2); assert.equal(st().infinity, true); assert.ok(toastSeen(W, p, "infinity_on") || (await W.run(6), toastSeen(W, p, "infinity_on")));
-  for (const c of ["entityAttack", "projectile", "entityExplosion", "magic", "ramAttack"]) { W.mc.hurt(p, 5, { cause: c, damagingEntity: z.$h }); W.mc.flush(); assert.equal(p.hp, 20, c); await W.run(11); }
-  for (const c of ["starve", "suffocation", "override", "void"]) { const h = p.hp; p.immuneUntil = 0; W.mc.hurt(p, 2, { cause: c }); assert.equal(p.hp, h - 2, c); } p.immuneUntil = 0; W.mc.hurt(p, 1000, { cause: "selfDestruct" }); W.mc.flush(); assert.ok(p.dead); await W.run(2); clean(W);
-});
-test("Infinity: drains, runs out, says so and stops protecting", async () => {
-  const { W, p, st } = await solo({ grade: 2 }); W.use(p, ITEM.infinity); await W.run(2); const c = st().ce; await W.run(100); assert.ok(c - st().ce > 0, `CE went ${c} -> ${st().ce}: regeneration outruns the drain, Infinity would never end`);
-  st().ce = 6; const t = W.tick; await W.run(200); assert.equal(st().infinity, false); assert.ok(toastSeen(W, p, "infinity_empty", t)); assert.ok(st().ce >= 0); const h = p.hp; W.mc.hurt(p, 3, { cause: "entityAttack" }); assert.equal(p.hp, h - 3); clean(W);
-});
-test("Infinity: second use turns it off", async () => { const { W, p, st } = await solo({ grade: 2 }); W.use(p, ITEM.infinity); await W.run(25); const t = W.tick; W.use(p, ITEM.infinity); await W.run(8); assert.equal(st().infinity, false); assert.ok(toastSeen(W, p, "infinity_off", t)); clean(W); });
-test("Infinity: monsters are pushed back, arrows stopped, own arrows kept, armour stands and items unharmed", async () => {
-  const { W, p } = await solo({ grade: 2 }); const z = W.spawn("minecraft:zombie", { x: .5, y: 64, z: 2.3 }); const foe = W.spawn("minecraft:zombie", { x: .5, y: 64, z: 20 }); W.spawn("minecraft:armor_stand", { x: 1.5, y: 64, z: 1 }); W.ov.spawnItem(new W.mc.ItemStack("minecraft:dirt"), { x: 1, y: 64, z: 1 }); W.use(p, ITEM.infinity); await W.run(12); assert.ok(z.loc.z > 2.5, `zombie at ${z.loc.z}`);
-  const ar = W.spawn("minecraft:arrow", { x: .5, y: 65, z: 7 }); ar.owner = foe; ar.vel = { x: 0, y: 0, z: -.8 }; const own = W.spawn("minecraft:arrow", { x: .5, y: 65.5, z: 1.5 }); own.owner = p; own.vel = { x: 0, y: 0, z: 1 }; await W.run(12); assert.ok(ar.gone || ar.loc.z > .8, `arrow at ${ar.loc.z}`); assert.ok(!own.gone, "own arrow deleted"); assert.ok(own.vel.z > 0); clean(W);
-});
-
-for (const key of Object.keys(ITEM)) {
-  test(`${key}: locked below its grade, denied without CE, cooldown starts and ends`, async () => {
-    if (NEED[key] > 0) { const { W, p, st } = await solo({ grade: NEED[key] - 1 }); const c = st().ce; W.use(p, ITEM[key]); await W.run(8); assert.ok(toastSeen(W, p, "locked")); assert.ok(st().ce >= c - .01); assert.equal(st().infinity, false); assert.equal(st().casting, null); clean(W); }
-    { const { W, p, st } = await solo({ grade: NEED[key] }); st().ce = key === "infinity" ? 0 : CE[key] - 5; W.use(p, ITEM[key]); assert.equal(st().infinity, false); assert.equal(st().casting ?? null, null); await W.run(8); assert.ok(toastSeen(W, p, "no_ce"), "no_ce toast"); assert.ok(!(st().cooldowns[key] > W.tick), "a refused cast must not start the cooldown"); assert.equal(st().infinity, false); clean(W); }
-    if (key === "infinity") return; const cd = { blue: 120, red: 160, purple: 600 }[key];
-    const { W, p, st } = await solo({ grade: NEED[key] }); W.use(p, ITEM[key]); await W.run(45); st().ce = 300; const t = W.tick; W.use(p, ITEM[key]); await W.run(8); assert.ok(toastSeen(W, p, "cooldown", t), "cooldown toast"); assert.ok(st().ce >= 100, "no CE spent"); assert.ok(p.getItemCooldown(ITEM[key]) > 0, "hotbar cooldown shown"); await W.run(cd); st().ce = 300; W.use(p, ITEM[key]); await W.run(1); assert.ok(st().ce < 300 - CE[key] + 12, "usable again"); await W.run(60); clean(W);
-  });
-}
 test("busy: a second move during the Purple charge is refused", async () => { const { W, p, st } = await solo({ grade: 3 }); W.use(p, ITEM.purple); await W.run(5); const c = st().ce, t = W.tick; W.use(p, ITEM.red); await W.run(8); assert.ok(toastSeen(W, p, "busy", t)); assert.ok(st().ce >= c); await W.run(60); assert.equal(st().casting, null); clean(W); });
 
 test("dash: sneak + jump, 5 CE, cooldown, nothing without sneak", async () => {

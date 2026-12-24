@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.pebble.tumble": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "variable.turn",
+            "variable.turn * 0.4",
+            "variable.turn * 0.15"
+          ]
+        }
+      }
+    }
+  }
+}

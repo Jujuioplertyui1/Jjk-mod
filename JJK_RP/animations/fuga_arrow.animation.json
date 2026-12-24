@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.fuga_arrow.aim": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "-query.target_x_rotation",
+            "-query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.fuga_arrow.burn": {
+      "loop": true,
+      "bones": {
+        "flame0": {
+          "scale": "math.mod(math.floor(query.life_time * 14.0), 3) == 0"
+        },
+        "flame1": {
+          "scale": "math.mod(math.floor(query.life_time * 14.0), 3) == 1"
+        },
+        "flame2": {
+          "scale": "math.mod(math.floor(query.life_time * 14.0), 3) == 2"
+        },
+        "arrow": {
+          "rotation": [
+            0,
+            0,
+            "query.life_time * 540.0"
+          ]
+        }
+      }
+    }
+  }
+}

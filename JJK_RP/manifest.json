@@ -4,11 +4,11 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "20f726bb-5528-4a30-b1b5-c0471f4a994e",
-    "version": [0, 1, 0],
+    "version": [0, 2, 0],
     "min_engine_version": [1, 26, 60]
   },
   "modules": [
-    { "type": "resources", "uuid": "24a8729c-acad-41fb-a042-50973986b8dd", "version": [0, 1, 0] }
+    { "type": "resources", "uuid": "24a8729c-acad-41fb-a042-50973986b8dd", "version": [0, 2, 0] }
   ],
-  "dependencies": [{ "uuid": "b320658b-d572-40db-8f58-55d0f34fada7", "version": [0, 1, 0] }]
+  "dependencies": [{ "uuid": "b320658b-d572-40db-8f58-55d0f34fada7", "version": [0, 2, 0] }]
 }

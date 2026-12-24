@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:acid_puddle",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/acid_puddle"
+      },
+      "geometry": {
+        "default": "geometry.jjk.acid_puddle"
+      },
+      "animations": {
+        "life": "animation.jjk.acid_puddle.life",
+        "simmer": "animation.jjk.acid_puddle.simmer"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.seed = math.random(0.0, 10.0);",
+          "variable.t = 0.0;",
+          "variable.wet = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.t = query.life_time + variable.seed;",
+          "variable.wet = math.clamp(query.life_time * 5.0, 0.0, 1.0) * math.clamp((2.5 - query.life_time) * 2.5, 0.0, 1.0);"
+        ],
+        "animate": [
+          "life",
+          "simmer"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.acid_puddle"
+      ]
+    }
+  }
+}

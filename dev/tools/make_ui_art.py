@@ -25,6 +25,12 @@ BLUE = [rgb(c) for c in ("12305E", "1C5F9E", "3FB8FF", "93DAFF", "E8FAFF")]
 RED = [rgb(c) for c in ("5E1712", "A82A18", "FF5A36", "FFA57C", "FFF0E0")]
 PURPLE = [rgb(c) for c in ("2C1152", "5E27A3", "A24BFF", "CB97FF", "F6E8FF")]
 STILL = [rgb(c) for c in ("2A4450", "6F9BAA", "BFE6F2", "DDF3F9", "F8FDFF")]
+BONE = [rgb(c) for c in ("3A0E17", "7A1F2B", "C7A596", "F4EDE4", "FFFFFF")]  # Shrine: a white cut with a wine edge
+FIRE = [rgb(c) for c in ("4A1405", "C2470E", "FFB23E", "FFD98A", "FFF6DC")]
+TEAL = [rgb(c) for c in ("0A3B3A", "149185", "35E0C2", "A9FBEA", "F4FFFC")]
+STONE = [rgb(c) for c in ("1C2628", "43545A", "66797E", "8C9EA0", "C0CCCA")]
+WINE_HI, WINE_LO, FLAME = rgb("A33A48"), rgb("5A1420"), rgb("FF7A1E")
+HOLLOW, HOLLOW_HI = rgb("0E3433"), rgb("123F3D")  # inside a hand that is not really clapping
 GOLD, BROWN, BRONZE = rgb("F2C14E"), rgb("1E1712"), rgb("6B5236")
 GOLD_HI, GOLD_LO = rgb("FFE9A8"), rgb("A8782A")
 LEATHER, LEATHER_HI, LEATHER_LO = rgb("4A3222"), rgb("6A4A32"), rgb("33211A")
@@ -73,7 +79,70 @@ def orb(r, radius, ramp):
     return None
 
 
-# ---- item icons ----------------------------------------------------------------------------------------
+def art(rows, colours, ox=0, oy=0, n=16):
+    """Pixel art typed out as text; characters without a colour stay empty."""
+    im = canvas(n)
+    px = im.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in colours:
+                px[ox + x, oy + y] = colours[ch]
+    return im
+
+
+def stack(*layers):
+    im = layers[0].copy()
+    for layer in layers[1:]:
+        im.alpha_composite(layer)
+    return im
+
+
+def stroke(x, y, a, b, bulge=0.0):
+    """Where a point sits on a bowed line from a to b: share of the way along, and distance to its left."""
+    ux, uy, px, py = b[0] - a[0], b[1] - a[1], x - a[0], y - a[1]
+    n = math.hypot(ux, uy)
+    t = (px * ux + py * uy) / (n * n)
+    return t, (px * uy - py * ux) / n - bulge * (1 - (2 * t - 1) ** 2)
+
+
+def near(x, y, a, b):
+    """Distance to the straight line between a and b."""
+    ux, uy = b[0] - a[0], b[1] - a[1]
+    t = max(0, min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy)))
+    return math.hypot(x - a[0] - t * ux, y - a[1] - t * uy)
+
+
+def hard(im, colour, draw, k=4):
+    """Shapes with hard pixel edges: draw(d, k) paints k times larger, and a pixel counts when half of it is covered."""
+    big = Image.new("L", (im.width * k, im.height * k), 0)
+    draw(ImageDraw.Draw(big), k)
+    cover, px = big.resize(im.size, Image.BOX).load(), im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if cover[x, y] >= 128:
+                px[x, y] = colour
+    return im
+
+
+def polygon(im, points, colour):
+    return hard(im, colour, lambda d, k: d.polygon([(p[0] * k, p[1] * k) for p in points], fill=255))
+
+
+def curve(points, steps=6):
+    """A closed curve through the points; a point written (x, y, 1) stays a sharp tip."""
+    n, out = len(points), []
+    for i in range(n):
+        a, b, c, d = (points[(i + j) % n] for j in (-1, 0, 1, 2))
+        leave = (0, 0) if len(b) > 2 else ((c[0] - a[0]) / 2, (c[1] - a[1]) / 2)
+        arrive = (0, 0) if len(c) > 2 else ((d[0] - b[0]) / 2, (d[1] - b[1]) / 2)
+        for s in range(steps):
+            t = s / steps
+            h = (2 * t ** 3 - 3 * t ** 2 + 1, t ** 3 - 2 * t ** 2 + t, -2 * t ** 3 + 3 * t ** 2, t ** 3 - t ** 2)
+            out.append(tuple(h[0] * b[q] + h[1] * leave[q] + h[2] * c[q] + h[3] * arrive[q] for q in (0, 1)))
+    return out
+
+
+# ---- item icons: Limitless and the Handbook -------------------------------------------------------------
 
 def icon_blue(n=32):
     """Everything winds inward: thick arms that brighten as they reach the core."""
@@ -178,6 +247,254 @@ def icon_handbook():
     d.rectangle((20, 24, 22, 29), fill=GOLD)                # ribbon
     d.point((21, 29), fill=NONE)
     return outline(im, BROWN)
+
+
+# ---- item icons: Shrine --------------------------------------------------------------------------------
+
+def icon_dismantle():
+    """One long clean cut: the edge that arrives is white, wine follows behind it."""
+    def f(dx, dy):
+        t, d = stroke(dx + 16, dy + 16, (1.6, 29.4), (30.6, 2.0), 3.0)
+        if not 0 <= t <= 1:
+            return None
+        w = 2.7 * math.sin(math.pi * t) ** 0.9 + 0.12
+        if d > w * 0.55 + 0.3 or d < -w - 0.3:
+            return None
+        return BONE[4] if d > w * -0.3 else BONE[3] if d > w * -0.62 else BONE[1]
+    return outline(shade(f), BONE[0])
+
+
+def icon_cleave():
+    """Many cuts through one body. Each cut slides the pieces on its two sides apart."""
+    cuts = (((1.0, 18.5), (29.5, 6.5)), ((3.0, 28.0), (31.0, 16.0)), ((7.0, 3.0), (17.0, 31.0)), ((18.5, 1.0), (27.5, 28.5)))
+
+    def body(x, y):  # head and shoulders, the same person as in Partner Swap
+        if math.hypot(x, y + 7.2) < 4.6:
+            return True
+        k = max(0, 1 - (y + 1.6) / 4.6)
+        return -1.6 < y < 9.4 and abs(x) < 9.4 * math.sqrt(max(0, 1 - 0.86 * k * k))
+
+    def f(dx, dy):
+        ox = oy = 0
+        line, seam = None, False
+        for a, b in cuts:
+            t, d = stroke(dx + 16, dy + 16, a, b)
+            n = math.hypot(b[0] - a[0], b[1] - a[1])
+            ux, uy, side = (b[0] - a[0]) / n, (b[1] - a[1]) / n, 1 if d < 0 else -1
+            ox += side * (0.6 * ux - 0.68 * uy)
+            oy += side * (0.6 * uy + 0.68 * ux)
+            if 0 <= t <= 1:
+                w = 0.8 * math.sin(math.pi * t) ** 0.6 + 0.12
+                if abs(d) < w:
+                    line = BONE[4] if abs(d) < w * 0.72 or line == BONE[4] else BONE[3]
+                seam = seam or abs(d) < w + 0.7
+        x, y = dx - ox, dy - oy
+        if line or not body(x, y):
+            return line
+        return BONE[0] if seam else WINE_HI if x + y * 1.3 < -6 else BONE[1] if x + y < 8 else WINE_LO
+    return outline(shade(f), BONE[0])
+
+
+def icon_spiderweb():
+    """Cracks run out through the ground and join into a web. Squashed a little, because it lies flat."""
+    spokes = ((-70.4, 15.1, 0.7), (-10.5, 14.5, 0.7), (40.6, 15.0, 0.7), (100.8, 15.0, 0.7), (168.4, 14.9, 0.7), (227.4, 14.3, -0.7))
+    n, cx, cy = len(spokes), 16, 16.4
+
+    def at(i, share, side=0.0):
+        angle, reach, _ = spokes[i % n]
+        c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        return cx + share * reach * c - side * s, cy + (share * reach * s + side * c) * 0.84
+
+    def sag(p, q, k):
+        return cx + ((p[0] + q[0]) / 2 - cx) * k, cy + ((p[1] + q[1]) / 2 - cy) * k
+
+    def line(points, colour):
+        d.line([(round(x - 0.5), round(y - 0.5)) for x, y in points], fill=colour)
+
+    ground = [p for i in range(n) for p in (at(i, 0.94), sag(at(i, 0.94), at(i + 1, 0.94), 0.86))]
+    im = polygon(canvas(), ground, BONE[1])
+    d = ImageDraw.Draw(im)
+    for share, colour in ((0.42, BONE[3]), (0.78, BONE[2])):
+        for i in range(n):
+            p, q = at(i, share), at(i + 1, share)
+            line((p, sag(p, q, 0.84), q), colour)
+    for i, (_, _, side) in enumerate(spokes):
+        line(((cx, cy), at(i, 0.42, side), at(i, 0.72, -side), at(i, 1)), BONE[4])
+    core = shade(lambda dx, dy: BONE[4] if math.hypot(dx, (dy + 16 - cy) / 0.84) < 1.5 else None)
+    return outline(stack(im, core), BONE[0])
+
+
+def icon_fuga():
+    """A burning arrow: the flames stream back from its head."""
+    flame = ((29, 2.5, 1), (27.5, 12), (20, 18.5), (11, 24.5), (7, 25), (5.5, 21), (1.5, 18.5, 1), (8.5, 15.5), (6, 11.5),
+             (2.5, 7.5, 1), (10.5, 9), (12, 6), (10, 0.8, 1), (17, 3.5), (20, 0.5, 1), (23.5, 2))
+    fire = canvas()
+    for size, (cx, cy), colour in ((1, (0, 0), FIRE[1]), (0.82, (19, 12), FLAME), (0.56, (20.5, 11.5), FIRE[2])):
+        polygon(fire, curve([(cx + (p[0] - cx) * size, cy + (p[1] - cy) * size, *p[2:]) for p in flame]), colour)
+    arrow = canvas()
+    d = ImageDraw.Draw(arrow)
+    for i in range(24):
+        d.point((4 + i, 27 - i), fill=FIRE[4])
+        d.point((5 + i, 27 - i), fill=FIRE[3])
+    for k in (0, 3):  # fletching
+        d.line((4 + k, 27 - k, 1 + k, 27 - k), fill=FIRE[3])
+        d.line((4 + k, 27 - k, 4 + k, 30 - k), fill=FIRE[3])
+    polygon(arrow, ((30.2, 1.8), (18.6, 5.6), (22.2, 9.8), (26.4, 13.4)), FIRE[3])
+    polygon(arrow, ((30.2, 1.8), (18.6, 5.6), (22.2, 9.8)), FIRE[4])
+    return outline(stack(fire, outline(arrow, FIRE[0])), FIRE[0])
+
+
+# ---- item icons: Boogie Woogie -------------------------------------------------------------------------
+
+FINGERS = ((-4.2, 1.6, -10, 6.4), (-1.45, 2.6, -3, 8.6), (1.45, 2.6, 3, 8.2), (4.1, 1.8, 10, 6.2))  # side, root, spread, length
+
+
+def hand(x0, y0, angle, flip, scale, main, cuff, gap, lit=None):
+    """An open hand that points along `angle`. The dark gaps between the fingers are what make it read as a hand."""
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    spread = [((root - 3, side), (root + size * math.cos(math.radians(a)), side + size * math.sin(math.radians(a))))
+              for side, root, a, size in FINGERS]
+
+    def f(dx, dy):
+        x, y = (dx + 16 - x0) / scale, (dy + 16 - y0) / scale
+        u, v = x * c + y * s, (y * c - x * s) * flip
+        skin = lit if lit and v < -2.2 and u < 9 else main
+        first, second = sorted(near(u, v, a, b) for a, b in spread)[:2]
+        if u > 1.8 and first < 1.18:
+            return skin
+        if u > 1.8 and second < 2.05:
+            return gap
+        if near(u, v, (-2.6, 3.6), (3.2, 8.0)) < 1.35:  # thumb
+            return main
+        if -4.6 < u <= 2.6 and abs(v) < 5.3 + min(0, 0.35 * (u + 1)) or -7.4 < u <= -4.6 and abs(v) < 3.4:
+            return skin
+        return cuff if -11 < u <= -7.4 and abs(v) < 4.3 else None
+    return shade(f)
+
+
+def icon_clap():
+    """Two hands meet, and the sound flies off."""
+    rays = canvas()
+    d = ImageDraw.Draw(rays)
+    for a, near_end, far_end in ((-90, 8.6, 14.2), (-122, 10.2, 15.4), (-58, 10.2, 15.4)):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        rays = stack(rays, shade(lambda dx, dy: TEAL[4] if near_end <= dx * c + (dy + 1) * s <= far_end
+                                 and abs((dy + 1) * c - dx * s) < 0.85 else None))
+    back = hand(12, 20.5, -50, -1, 0.92, TEAL[2], rgb("0F6B63"), TEAL[0])
+    front = hand(20, 20.5, 230, 1, 0.92, TEAL[3], TEAL[1], TEAL[0], TEAL[4])
+    return stack(outline(rays, TEAL[1]), outline(back, TEAL[0]), outline(front, TEAL[0]))
+
+
+def icon_fake_clap():
+    """The same hands with nothing in them; the ring of sound around them is broken."""
+    gaps = ((270, 8), (322, 12), (218, 12), (12, 18), (168, 18), (90, 44))
+
+    def ring(dx, dy):
+        a = math.degrees(math.atan2(dy, dx)) % 360
+        broken = any(abs((a - at + 180) % 360 - 180) < half for at, half in gaps)
+        return TEAL[3] if 13.2 < math.hypot(dx, dy) < 14.7 and not broken else None
+    back = hand(12, 21, -50, -1, 0.86, HOLLOW, rgb("0A3030"), TEAL[2])
+    front = hand(20, 21, 230, 1, 0.86, HOLLOW_HI, HOLLOW, TEAL[3])
+    return stack(outline(shade(ring), TEAL[0]), outline(outline(back, TEAL[2]), TEAL[0]), outline(outline(front, TEAL[3]), TEAL[0]))
+
+
+def icon_partner_swap():
+    """Two people, and two arrows that send each to the other's place."""
+    person = ("...lll...", "..lmmmm..", "..mmmmd..", "..mmmmd..", "...mdd...", ".........", "..lmmmm..", ".lmmmmmd.",
+              "lmmmmmmmd", "mmmmmmmdd", "mmmmmmddd")
+    arrows = canvas()
+    for cy, turn in ((11.6, 0), (20.9, 180)):
+        path = [(16 + 8.6 * math.cos(math.radians(a)), cy + 8 * math.sin(math.radians(a)))
+                for a in (turn + 205 + 113 * i / 24 for i in range(25))]
+        (x0, y0), (x1, y1) = path[-3], path[-1]
+        n = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / n, (y1 - y0) / n
+        x, y = x1 - ux * 0.4, y1 - uy * 0.4
+        head = ((x + ux * 4, y + uy * 4), (x - uy * 3.6, y + ux * 3.6), (x + uy * 3.6, y - ux * 3.6))
+
+        def draw(d, k, path=path, head=head):
+            d.line([(px * k, py * k) for px, py in path], fill=255, width=int(2.1 * k), joint="curve")
+            d.polygon([(px * k, py * k) for px, py in head], fill=255)
+        hard(arrows, TEAL[3], draw)
+    one = art(person, {"l": TEAL[3], "m": TEAL[2], "d": TEAL[1]}, 1, 11, 32)
+    other = art(person, {"l": TEAL[4], "m": rgb("D5F3EC"), "d": rgb("8FC4BB")}, 22, 11, 32)
+    return stack(*(outline(im, TEAL[0]) for im in (arrows, one, other)))
+
+
+def icon_pebble():
+    """An ordinary stone with cursed energy in its crack."""
+    im = polygon(canvas(), ((4.2, 20.3), (6.4, 13), (12, 8.6), (19.8, 7.7), (26.4, 11.9), (28.6, 18.6), (25.3, 25.3), (17, 28.1), (8.7, 27)), STONE[2])
+    polygon(im, ((4.2, 20.3), (6.4, 13), (12, 8.6), (19.8, 7.7), (22.5, 11.3), (14.2, 13), (9.8, 18.6)), STONE[3])
+    polygon(im, ((6.4, 13), (12, 8.6), (19.8, 7.7), (18, 10.1), (12, 11.4), (8.7, 14.8)), STONE[4])
+    polygon(im, ((28.6, 18.6), (25.3, 25.3), (17, 28.1), (8.7, 27), (14.8, 24.8), (22.5, 22), (26, 14.1)), STONE[1])
+    crack, branch = [(5, 21), (10, 20), (12, 22), (17, 16), (20, 17), (26, 11)], [(12, 22), (14, 25), (17, 27)]
+    glow = canvas()
+    d = ImageDraw.Draw(glow)
+    d.line(crack, fill=TEAL[1], width=3)
+    d.line(branch, fill=TEAL[1], width=2)
+    d.line([(x, y + 1) for x, y in crack[1:-1]], fill=TEAL[2])
+    d.line(branch, fill=TEAL[2])
+    d.line(crack, fill=TEAL[4])
+    rock, px, light = im.copy().load(), im.load(), glow.load()
+    for y in range(32):
+        for x in range(32):
+            if rock[x, y][3] and light[x, y][3]:
+                px[x, y] = light[x, y]
+    im = outline(im, STONE[0])
+    d = ImageDraw.Draw(im)
+    for x, y, c in ((8, 6, TEAL[2]), (23, 4, TEAL[3]), (15, 3, TEAL[1])):
+        d.point((x, y), fill=c)
+    return im
+
+
+# ---- technique crests ----------------------------------------------------------------------------------
+# One gold frame for all three, so a technique never looks like a move. The field is the technique's darkest tone.
+
+def crest(field, *figures):
+    def f(dx, dy):
+        r = max(abs(dx), abs(dy), (abs(dx) + abs(dy)) * 0.735)
+        if r < 13:
+            return field
+        return None if r >= 15 else GOLD_HI if dx + dy < -15.5 else GOLD if dx + dy < 9 else GOLD_LO
+    return stack(outline(shade(f), BROWN), *figures)
+
+
+def crest_limitless():
+    """Blue and Red on one endless loop; purple where they meet."""
+    pts = []
+    for i in range(720):
+        t = math.tau * i / 720
+        d = 1 + math.sin(t) ** 2
+        pts.append((10.4 * math.cos(t) / d, 14.6 * math.sin(t) * math.cos(t) / d))
+
+    def f(dx, dy):
+        r = math.hypot(dx, dy)
+        if r < 3.1:
+            return PURPLE[4] if r < 1.6 else PURPLE[3] if r < 2.4 else PURPLE[2]
+        d, ramp = min(math.hypot(dx - x, dy - y) for x, y in pts), BLUE if dx < 0 else RED
+        return ramp[3] if d < 0.75 else ramp[2] if d < 2.1 else None
+    return crest(rgb("14122C"), outline(shade(f), rgb("0A0918")))
+
+
+def crest_shrine():
+    """A shrine gate in bone and wine."""
+    gate = canvas()
+    d = ImageDraw.Draw(gate)
+    for x in (9, 20):
+        d.rectangle((x, 11, x + 2, 24), fill=BONE[3])
+        d.line((x + 2, 11, x + 2, 24), fill=BONE[2])
+    d.rectangle((15, 11, 16, 14), fill=BONE[3])
+    for x0, x1, y, c in ((4, 5, 7, 4), (26, 27, 7, 4), (5, 8, 8, 4), (23, 26, 8, 4), (6, 25, 9, 4), (8, 23, 10, 3), (7, 24, 11, 1),
+                         (8, 23, 15, 4), (8, 23, 16, 1), (8, 12, 24, 1), (19, 23, 24, 1), (8, 12, 25, 1), (19, 23, 25, 1)):
+        d.line((x0, y, x1, y), fill=BONE[c])
+    return crest(rgb("2E0B13"), gate)
+
+
+def crest_boogie_woogie():
+    """Two open hands, just before the clap."""
+    hands = [outline(hand(16 + side * 5.4, 17.5, -90, side, 0.62, TEAL[2 if side < 0 else 3], TEAL[1], TEAL[0]), TEAL[0])
+             for side in (-1, 1)]
+    return crest(rgb("0B2E2D"), *hands)
 
 
 # ---- form-only icons -----------------------------------------------------------------------------------
@@ -305,16 +622,6 @@ def bar_zone(level, tip):
     if tip and level:
         for y in range(4, 12):
             px[level * 2 - 1, y] = rgb("FFE3E6")
-    return im
-
-
-def art(rows, colours, ox=0, oy=0):
-    im = canvas(16)
-    px = im.load()
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch in colours:
-                px[ox + x, oy + y] = colours[ch]
     return im
 
 
@@ -459,6 +766,60 @@ def small_book():
     return outline(art(rows, {"s": GOLD_LO, "l": LEATHER_HI, "g": GOLD, "p": CREAM}, 1, 3), BROWN)
 
 
+def small_dismantle():
+    rows = ["............ww", ".........wwww.", ".......wwwwv..", ".....wwwwvv...", "....wwwwv.....", "...wwwwv......",
+            "..wwwwv.......", "..wwwv........", ".wwwv.........", ".wwv..........", "wwv...........", "wv............"]
+    return outline(art(rows, {"w": BONE[4], "v": BONE[1]}, 1, 2), BONE[0])
+
+
+def small_cleave():
+    rows = ["....w....w....", "....wvvvvw....", "....wvvvvw..ww", "...vwvvvwwww..", "...vwwwwvwv...", "wwwwwvvvvwvv..",
+            "..vvwvvvvwvv..", "..vvwvvvvwvvww", "..vvwvvwwwww..", "..vwwwwvvwvv..", "wwwvwvvvvwvv..", "....w....w....",
+            "....w....w...."]
+    return outline(art(rows, {"w": BONE[4], "v": BONE[1]}, 1, 2), BONE[0])
+
+
+def small_spiderweb():
+    rows = ["......w......", ".w..bbwbb..w.", "..wbvvwvvbw..", "..bwvvwvvwb..", ".bvvwwwwwvvb.", ".bvvwvwvwvvb.", "wwwwwwwwwwwww"]
+    return outline(art(rows + rows[-2::-1], {"w": BONE[4], "v": BONE[1], "b": BONE[2]}, 1, 2), BONE[0])
+
+
+def small_fuga():
+    rows = [".....f...wwwww", "..f..ff...wwww", "..ffffaa..wwww", "...ffaaaawwwww", "f..faaaaww.www", "ff.faaaww...ww",
+            ".fffaawwaaa.ww", "..ffawwaaaf..w", "..ffwwaaff....", "w..wwaff......", "ww.wwf........", "wwww..........",
+            ".www.........."]
+    return outline(art(rows, {"w": FIRE[4], "a": FIRE[2], "f": FLAME}, 1, 2), FIRE[0])
+
+
+def small_clap():
+    rays = art(["..r....r....r", "...r...r...r."], {"r": TEAL[4]}, 0, 1)
+    rows = ["..tt.ww.ww...", ".ttkww.ww.ww.", ".tttkww.ww.w.", ".ttWkwwwwwww.", ".tttWwwwwwww.", ".ttttWwwwwww.",
+            "tttttkWwwwwcc", "ccttk.kWwwccc", ".cck....wccc.", "..c.......c.."]
+    hands = art(rows, {"w": TEAL[3], "W": TEAL[4], "t": TEAL[2], "c": TEAL[1], "k": TEAL[0]}, 1, 5)
+    return stack(outline(rays, TEAL[1]), outline(hands, TEAL[0]))
+
+
+def small_fake_clap():
+    sound = art(["...rr...rr...", "..r.......r.."], {"r": TEAL[2]}, 1, 1)
+    rows = ["..tt.oo.oo...", ".txxo.xo.oo..", ".txxxoxxxxxo.", ".txooxxxxxxo.", ".txoxxxxxxxo.", ".txxoxxxxxxo.",
+            "txxxxoxxxxxxo", "txxt..oxxxxxo", ".tt....ooxxo.", ".........oo.."]
+    hands = art(rows, {"t": TEAL[1], "o": TEAL[3], "x": HOLLOW}, 1, 5)
+    return stack(outline(sound, TEAL[0]), outline(hands, TEAL[0]))
+
+
+def small_partner_swap():
+    rows = [".ttt..wwww....", "ttttt.....w...", "ttttt.....w...", "ttttt...wwwww.", ".ttt.....www..", "..........w...",
+            "..............", "...t..........", "..ttt.....www.", ".ttttt...wwwww", "...t.....wwwww", "...t.....wwwww",
+            "....tttt..www."]
+    return outline(art(rows, {"w": TEAL[4], "t": TEAL[2]}, 1, 2), TEAL[0])
+
+
+def small_pebble():
+    rows = ["....hhhhh....", "..hhhhmmmmm..", ".hhhmmmmmmgg.", "hhhmmmmgmgglm", "hhmmmmggggllm", "ggmmmggglllmm",
+            "mgggggllmllll", "mmlgglmmllll.", ".llllgmlllll.", "...lllgll...."]
+    return outline(art(rows, {"h": rgb("A9B8B8"), "m": rgb("7A8C90"), "l": STONE[1], "g": TEAL[3]}, 1, 3), STONE[0])
+
+
 def glyph_cells():
     cells = {}
     for row, (fill, emblem, style) in enumerate(((bar_calm, emblem_calm, "calm"), (bar_low, emblem_low, "low"),
@@ -470,7 +831,9 @@ def glyph_cells():
         cells[row * 16 + 11] = cap(style)
     for i, ch in enumerate("4321S"):
         cells[0x30 + i] = badge(ch)
-    for i, f in enumerate((small_blue, small_red, small_infinity, small_purple, small_lock, small_clock, small_book)):
+    for i, f in enumerate((small_blue, small_red, small_infinity, small_purple, small_lock, small_clock, small_book,
+                           small_dismantle, small_cleave, small_spiderweb, small_fuga,
+                           small_clap, small_fake_clap, small_partner_swap, small_pebble)):
         cells[0x40 + i] = f()
     return cells
 
@@ -543,23 +906,8 @@ def bar_parts(style, share, cells=5):
 
 
 def preview(icons, cells, sheet, pack):
-    W, H = 1500, 1330
-    im = Image.new("RGBA", (W, H), rgb("16151A"))
-    d = ImageDraw.Draw(im)
-    d.rectangle((W // 2, 0, W, 560), fill=rgb("D8D4C8"))
-    names = list(icons)
-    for half in (0, 1):
-        for i, name in enumerate(names):
-            x, y = half * W // 2 + 20 + (i % 5) * 145, 16 + (i // 5) * 175
-            im.alpha_composite(icons[name].resize((128, 128), Image.NEAREST), (x, y))
-            im.alpha_composite(icons[name], (x, y + 134))
-    im.alpha_composite(pack.resize((170, 170), Image.NEAREST), (20, 375))
-    im.alpha_composite(pack.resize((64, 64), Image.BOX), (210, 480))
-    used = sheet.crop((0, 0, 192, 80))
-    im.alpha_composite(used.resize((192 * 2, 160), Image.NEAREST), (330, 385))
-    im.alpha_composite(used.resize((192 * 2, 160), Image.NEAREST), (W // 2 + 150, 372))
-    white, grey, gold = "FFFFFF", "AAAAAA", "FFAA00"
-    sp = (" ", white)
+    """Every picture on a dark and a light ground, large and at the size it has in the game."""
+    white, grey, gold, sp = "FFFFFF", "AAAAAA", "FFAA00", (" ", "FFFFFF")
     lines = [
         [0x30, sp, *bar_parts(0, 0.87), (" 87  ", white), 0x40, (" Blue", white)],
         [0x31, sp, *bar_parts(0, 0.5), (" 75  ", white), 0x41, (" Red ", grey), 0x45, (" 6", white)],
@@ -567,17 +915,38 @@ def preview(icons, cells, sheet, pack):
         [0x32, sp, *bar_parts(0, 0.7), (" 157  ", white), 0x42, (" Infinity on", white)],
         [0x33, sp, *bar_parts(2, 0.62), (" 201  ", white), 0x43, (" Hollow Purple", white)],
         [0x34, sp, *bar_parts(0, 1), (" 450  ", white), ("Exorcised. +5 XP", gold)],
+        [0x30, sp, *bar_parts(0, 0.92), (" 92  ", white), 0x47, (" Dismantle", white)],
+        [0x31, sp, *bar_parts(0, 0.6), (" 90  ", white), 0x48, (" Cleave ", grey), 0x45, (" 4", white)],
+        [0x32, sp, *bar_parts(0, 0.8), (" 180  ", white), 0x49, (" Spiderweb", white)],
+        [0x33, sp, *bar_parts(1, 0.12), (" 39  ", white), 0x4A, (" Fuga ", grey), ("needs 50", white)],
+        [0x30, sp, *bar_parts(0, 1), (" 100  ", white), 0x4B, (" Clap", white)],
+        [0x31, sp, *bar_parts(2, 0.75), (" 112  ", white), 0x4C, (" Fake Clap", white)],
+        [0x32, sp, *bar_parts(0, 0.44), (" 99  ", white), 0x4D, (" Partner Swap", white)],
+        [0x33, sp, *bar_parts(0, 0.95), (" 308  ", white), 0x4E, (" Tap to swap", white)],
     ]
-    for i, parts in enumerate(lines):
-        y = 610 + i * 116
-        for half, bg in ((0, "2C3A2A"), (1, "BFD9E8")):
-            d.rectangle((half * W // 2, y - 14, (half + 1) * W // 2, y + 92), fill=rgb(bg))
-            big = hud_line(cells, parts)
-            plate = Image.new("RGBA", (big.width + 24, big.height + 4), (0, 0, 0, 110))
-            im.alpha_composite(plate, (half * W // 2 + 8, y - 6))
-            im.alpha_composite(big, (half * W // 2 + 20, y - 4))
-            small = hud_line(cells, parts, 1)
-            im.alpha_composite(small, (half * W // 2 + 20, y + 60))
+    top, pitch = 660, 92
+    W, H = 1500, top + pitch * ((len(lines) + 1) // 2) * 2 + 10
+    im = Image.new("RGBA", (W, H), rgb("16151A"))
+    d = ImageDraw.Draw(im)
+    d.rectangle((W // 2, 0, W, top - 20), fill=rgb("D8D4C8"))
+    for half in (0, 1):
+        for i, icon in enumerate(icons.values()):
+            x, y = half * W // 2 + 14 + (i % 7) * 104, 12 + (i // 7) * 146
+            im.alpha_composite(icon.resize((96, 96), Image.NEAREST), (x, y))
+            im.alpha_composite(icon, (x, y + 102))
+        used = sheet.crop((0, 0, 240, 80))
+        im.alpha_composite(used.resize((480, 160), Image.NEAREST), (half * W // 2 + 250, 462))
+    im.alpha_composite(pack.resize((160, 160), Image.NEAREST), (14, 462))
+    im.alpha_composite(pack.resize((56, 56), Image.BOX), (184, 566))
+    # each HUD line once in a dark place and once under a bright sky
+    for i, parts in enumerate(lines * 2):
+        n = len(lines)
+        x, y = (i % 2) * W // 2, top + pitch * (i // 2)
+        d.rectangle((x, y, x + W // 2, y + pitch), fill=rgb("2C3A2A" if i < n else "BFD9E8"))
+        big = hud_line(cells, parts)
+        im.alpha_composite(Image.new("RGBA", (big.width + 24, big.height + 4), (0, 0, 0, 110)), (x + 8, y + 6))
+        im.alpha_composite(big, (x + 20, y + 8))
+        im.alpha_composite(hud_line(cells, parts, 1), (x + 20, y + 68))
     return im.convert("RGB")
 
 
@@ -588,10 +957,15 @@ def save(im, *path):
 
 
 def main():
-    icons = {"jjk_blue": icon_blue(), "jjk_red": icon_red(), "jjk_infinity": icon_infinity(),
-             "jjk_hollow_purple": icon_purple(), "jjk_handbook": icon_handbook(), "jjk_ui_locked": icon_locked(),
-             "jjk_ui_stats": icon_stats(), "jjk_ui_guide": icon_guide(), "jjk_ui_settings": icon_settings(),
-             "jjk_ui_test": icon_test()}
+    icons = {
+        "jjk_ui_limitless": crest_limitless(), "jjk_blue": icon_blue(), "jjk_red": icon_red(), "jjk_infinity": icon_infinity(),
+        "jjk_hollow_purple": icon_purple(), "jjk_handbook": icon_handbook(), "jjk_ui_locked": icon_locked(),
+        "jjk_ui_shrine": crest_shrine(), "jjk_dismantle": icon_dismantle(), "jjk_cleave": icon_cleave(),
+        "jjk_spiderweb": icon_spiderweb(), "jjk_fuga": icon_fuga(), "jjk_ui_stats": icon_stats(), "jjk_ui_guide": icon_guide(),
+        "jjk_ui_boogie_woogie": crest_boogie_woogie(), "jjk_clap": icon_clap(), "jjk_fake_clap": icon_fake_clap(),
+        "jjk_partner_swap": icon_partner_swap(), "jjk_pebble": icon_pebble(), "jjk_ui_settings": icon_settings(),
+        "jjk_ui_test": icon_test(),
+    }
     for name, im in icons.items():
         save(im, ITEMS, name + ".png")
     cells = glyph_cells()

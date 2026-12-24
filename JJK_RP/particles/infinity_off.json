@@ -4,13 +4,13 @@
     "description": {
       "identifier": "jjk:infinity_off",
       "basic_render_parameters": {
-        "material": "particles_add",
-        "texture": "textures/particle/jjk_ring"
+        "material": "particles_blend",
+        "texture": "textures/particle/jjk_fx_soft"
       }
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "math.max(1, math.round(1 * (variable.amt ?? 1)))"
+        "num_particles": 1
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -34,16 +34,16 @@
       "minecraft:particle_motion_dynamic": {},
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.2 + 1.4 * math.pow(1 - (variable.particle_age / variable.particle_lifetime), 1.5)",
-          "0.2 + 1.4 * math.pow(1 - (variable.particle_age / variable.particle_lifetime), 1.5)"
+          "0.2 + 1.6 * math.pow(1 - (variable.particle_age / variable.particle_lifetime), 1.5)",
+          "0.2 + 1.6 * math.pow(1 - (variable.particle_age / variable.particle_lifetime), 1.5)"
         ],
         "facing_camera_mode": "emitter_transform_xz",
         "uv": {
-          "texture_width": 64,
-          "texture_height": 64,
+          "texture_width": 512,
+          "texture_height": 512,
           "uv": [
-            0,
-            0
+            "(6) * 64",
+            96
           ],
           "uv_size": [
             64,
@@ -55,9 +55,10 @@
         "color": {
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
-            "0.00": "#00BFE6F2",
-            "0.40": "#4CBFE6F2",
-            "1.00": "#00BFE6F2"
+            "0.00": "#00FFFFFF",
+            "0.33": "#CCFFFFFF",
+            "0.67": "#99FFFFFF",
+            "1.00": "#00FFFFFF"
           }
         }
       }

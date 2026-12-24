@@ -4,8 +4,8 @@
     "description": {
       "identifier": "jjk:grade_ring",
       "basic_render_parameters": {
-        "material": "particles_add",
-        "texture": "textures/particle/jjk_ring"
+        "material": "particles_blend",
+        "texture": "textures/particle/jjk_fx_soft"
       }
     },
     "curves": {
@@ -24,7 +24,7 @@
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "math.max(1, math.round(1 * (variable.amt ?? 1)))"
+        "num_particles": 1
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -48,13 +48,13 @@
       "minecraft:particle_motion_dynamic": {},
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.3 + 1.5 * variable.k",
-          "0.3 + 1.5 * variable.k"
+          "0.3 + 1.9 * variable.k",
+          "0.3 + 1.9 * variable.k"
         ],
         "facing_camera_mode": "emitter_transform_xz",
         "uv": {
-          "texture_width": 64,
-          "texture_height": 64,
+          "texture_width": 512,
+          "texture_height": 512,
           "uv": [
             0,
             0
@@ -62,16 +62,23 @@
           "uv_size": [
             64,
             64
-          ]
-        }
-      },
-      "minecraft:particle_appearance_tinting": {
-        "color": {
-          "interpolant": "(variable.particle_age / variable.particle_lifetime)",
-          "gradient": {
-            "0.00": "#FFFFF4D0",
-            "0.40": "#CCF2C14E",
-            "1.00": "#006B5236"
+          ],
+          "flipbook": {
+            "base_UV": [
+              0,
+              320
+            ],
+            "size_UV": [
+              64,
+              64
+            ],
+            "step_UV": [
+              64,
+              0
+            ],
+            "max_frame": 8,
+            "frames_per_second": 8,
+            "stretch_to_lifetime": true
           }
         }
       }

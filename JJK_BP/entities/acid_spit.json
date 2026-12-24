@@ -1,0 +1,72 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:acid_spit",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "runtime_identifier": "minecraft:snowball"
+    },
+    "component_groups": {
+      "jjk:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "projectile",
+          "acid_spit"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.3,
+        "height": 0.3
+      },
+      "minecraft:physics": {},
+      "minecraft:projectile": {
+        "anchor": "eye_height",
+        "power": 0.85,
+        "gravity": 0.05,
+        "inertia": 1,
+        "liquid_inertia": 0.6,
+        "uncertainty_base": 0,
+        "uncertainty_multiplier": 0,
+        "on_hit": {
+          "impact_damage": {
+            "damage": 2,
+            "knockback": false
+          }
+        }
+      },
+      "minecraft:transient": {},
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:timer": {
+        "time": 12,
+        "looping": false,
+        "time_down_event": {
+          "event": "jjk:expire",
+          "target": "self"
+        }
+      },
+      "minecraft:conditional_bandwidth_optimization": {
+        "default_values": {
+          "max_optimized_distance": 80,
+          "max_dropped_ticks": 7,
+          "use_motion_prediction_hints": true
+        }
+      }
+    },
+    "events": {
+      "jjk:expire": {
+        "add": {
+          "component_groups": [
+            "jjk:gone"
+          ]
+        }
+      }
+    }
+  }
+}

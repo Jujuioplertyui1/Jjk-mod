@@ -5,7 +5,7 @@
       "identifier": "jjk:red_point",
       "basic_render_parameters": {
         "material": "particles_blend",
-        "texture": "textures/particle/jjk_orbs"
+        "texture": "textures/particle/jjk_fx_red"
       }
     },
     "curves": {
@@ -15,7 +15,7 @@
         "horizontal_range": "variable.particle_lifetime",
         "nodes": [
           0.3,
-          1.25,
+          1.3,
           1,
           0.7,
           0.5
@@ -24,7 +24,7 @@
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "math.max(1, math.round(1 * (variable.amt ?? 1)))"
+        "num_particles": 1
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -48,21 +48,38 @@
       "minecraft:particle_motion_dynamic": {},
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.2 * variable.k",
-          "0.2 * variable.k"
+          "0.3 * variable.k",
+          "0.3 * variable.k"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
-          "texture_width": 64,
-          "texture_height": 64,
+          "texture_width": 512,
+          "texture_height": 512,
           "uv": [
-            32,
+            0,
             0
           ],
           "uv_size": [
-            32,
-            32
-          ]
+            64,
+            64
+          ],
+          "flipbook": {
+            "base_UV": [
+              0,
+              192
+            ],
+            "size_UV": [
+              64,
+              64
+            ],
+            "step_UV": [
+              64,
+              0
+            ],
+            "max_frame": 8,
+            "frames_per_second": 26,
+            "loop": true
+          }
         }
       }
     }

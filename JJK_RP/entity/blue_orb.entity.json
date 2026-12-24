@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:blue_orb",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/blue_orb"
+      },
+      "geometry": {
+        "default": "geometry.jjk.blue_orb"
+      },
+      "animations": {
+        "live": "animation.jjk.blue_orb.live"
+      },
+      "scripts": {
+        "animate": [
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.blue_orb"
+      ]
+    }
+  }
+}

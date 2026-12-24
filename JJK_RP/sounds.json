@@ -16,6 +16,30 @@
               1.2
             ]
           },
+          "mob.warning": {
+            "sound": "jjk.flyhead_notice",
+            "volume": 0.7,
+            "pitch": [
+              0.92,
+              1.15
+            ]
+          },
+          "attack.strong": {
+            "sound": "jjk.flyhead_snarl",
+            "volume": 0.65,
+            "pitch": [
+              0.95,
+              1.15
+            ]
+          },
+          "attack": {
+            "sound": "jjk.flyhead_bite",
+            "volume": 0.65,
+            "pitch": [
+              0.9,
+              1.15
+            ]
+          },
           "hurt": {
             "sound": "jjk.flyhead_hurt",
             "volume": 0.8,
@@ -30,6 +54,55 @@
             "pitch": [
               0.9,
               1.1
+            ]
+          }
+        }
+      },
+      "jjk:lurker": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "ambient": {
+            "sound": "jjk.lurker_ambient",
+            "volume": 0.6,
+            "pitch": [
+              0.85,
+              1.1
+            ]
+          },
+          "attack.strong": {
+            "sound": "jjk.lurker_reach",
+            "volume": 0.8,
+            "pitch": [
+              0.95,
+              1.1
+            ]
+          },
+          "attack": {
+            "sound": "jjk.lurker_attack",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          },
+          "hurt": {
+            "sound": "jjk.lurker_hurt",
+            "volume": 0.85,
+            "pitch": [
+              0.9,
+              1.12
+            ]
+          },
+          "death": {
+            "sound": "jjk.lurker_death",
+            "volume": 1,
+            "pitch": [
+              0.92,
+              1.05
             ]
           }
         }

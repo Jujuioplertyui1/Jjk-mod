@@ -25,7 +25,7 @@
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "math.max(1, math.round(1 * (variable.amt ?? 1)))"
+        "num_particles": 1
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -43,7 +43,7 @@
         ]
       },
       "minecraft:particle_lifetime_expression": {
-        "max_lifetime": "0.75"
+        "max_lifetime": "0.7"
       },
       "minecraft:particle_initial_speed": 0.9,
       "minecraft:particle_motion_dynamic": {
@@ -51,16 +51,16 @@
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.17 * variable.k",
-          "0.17 * variable.k"
+          "0.3 * (variable.s ?? 1) * variable.k",
+          "0.3 * (variable.s ?? 1) * variable.k"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
           "texture_width": 64,
-          "texture_height": 64,
+          "texture_height": 128,
           "uv": [
             16,
-            32
+            0
           ],
           "uv_size": [
             16,

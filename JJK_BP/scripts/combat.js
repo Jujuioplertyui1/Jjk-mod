@@ -5,11 +5,12 @@
  * The before-event judges a hit against the LAST contact, then the after-event records the new one.
  */
 import { EntityDamageCause, EntitySwingSource, GameMode, Player, system, world } from "@minecraft/server";
-import { giveKit, infinityBlocks } from "./abilities.js";
+import { giveKit } from "./abilities.js";
 import { BLACK_FLASH, CURSES, GRADES, LOOP, PVP } from "./config.js";
 import { scatterCurses } from "./curses.js";
 import * as fx from "./fx.js";
-import { addXp, getState, inZone, output, spendCe } from "./state.js";
+import { infinityBlocks } from "./infinity.js";
+import { addXp, getState, inZone, moveBeat, output, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -135,25 +136,42 @@ export function push(entity, force, vertical) {
 
 // ---------------------------------------------------------------- Black Flash
 
+/** First and last tick of the breath that counts, for this player right now. @param {import("./state.js").PlayerState} st @param {number} now @returns {[number, number]} */
+export function flashWindow(st, now) {
+  const { width, zoneWidth, boogieWidth, pingLeniency, beatTicks } = BLACK_FLASH;
+  if (now - st.beatAt > beatTicks) moveBeat(st, now);
+  const open = (inZone(st, now) ? zoneWidth : width) + (st.technique === "boogie_woogie" ? boogieWidth : 0);
+  return [st.beat - pingLeniency, st.beat + open - 1 + pingLeniency];
+}
+
 /**
- * The rhythm test. Exported so it can be tested without a world.
- * Contacts alone are not enough: a spammer whose taps miss in between would look patient, so any other tap in the gap fails it.
+ * The rhythm test: two quick hits, a held breath, then the blow. Exported so it can be tested without a world.
+ * Contacts alone are not enough: a spammer whose taps miss in between would look patient, so any other tap in the breath fails it.
+ * @param {readonly [number, number]} gaps ticks between the three contacts before this one, newest last
  * @param {number} lastContact @param {number} now @param {readonly number[]} window @param {readonly number[]} swingTicks
+ * @returns {"flash" | "near" | "no"}
  */
-export function isRhythm(lastContact, now, window, swingTicks) {
-  const gap = now - lastContact;
-  if (gap < window[0] - BLACK_FLASH.pingLeniency || gap > window[1] + BLACK_FLASH.pingLeniency) return false;
-  return !swingTicks.some((tick) => tick > lastContact + SWING_SLOP && tick < now - SWING_SLOP);
+export function rhythm([before, quickGap], lastContact, now, window, swingTicks) {
+  const { quick, near } = BLACK_FLASH;
+  const breath = now - lastContact;
+  if (quickGap < quick[0] || quickGap > quick[1] || before <= quick[1]) return "no";
+  if (breath < window[0] - near || breath > window[1] + near) return "no";
+  if (swingTicks.some((tick) => tick > lastContact + SWING_SLOP && tick < now - SWING_SLOP)) return "no";
+  return breath >= window[0] && breath <= window[1] ? "flash" : "near";
 }
 
 /** Judges a melee hit; read-only. @param {Player} attacker @param {Entity} target @param {number} now */
 function judgeFlash(attacker, target, now) {
   const st = getState(attacker);
-  const window = inZone(st, now) ? BLACK_FLASH.zoneWindow : BLACK_FLASH.window;
-  if (!isRhythm(st.lastHitTick, now, window, swings.get(attacker.id) ?? [])) return false;
+  const verdict = rhythm(st.hitGaps, st.lastHitTick, now, flashWindow(st, now), swings.get(attacker.id) ?? []);
+  if (verdict === "no") return false;
   if (!st.freeCe && st.ce < BLACK_FLASH.ce) return false;
   if (pending.get(attacker.id)?.tick === now) return false; // one per swing, even if it hits several
   if (!isValidTarget(attacker, target)) return false;
+  if (verdict === "near") {
+    fx.flashNear(attacker, middleOf(target));
+    return false;
+  }
   pending.set(attacker.id, {
     target: target.id,
     tick: now,
@@ -164,8 +182,18 @@ function judgeFlash(attacker, target, now) {
   return true;
 }
 
-/** The damage landed, so the Black Flash is real. @param {Player} attacker @param {string} targetId */
-function commitFlash(attacker, targetId) {
+/** The blow lands, the world holds its breath, then the target flies. @param {Entity} target @param {Vector3} dir */
+function launch(target, dir) {
+  if (!target.isValid) return;
+  if (!(target instanceof Player)) target.clearVelocity();
+  const flat = Math.hypot(dir.x, dir.z) || 1;
+  system.runTimeout(() => {
+    push(target, { x: (dir.x / flat) * BLACK_FLASH.knockback, z: (dir.z / flat) * BLACK_FLASH.knockback }, BLACK_FLASH.lift);
+  }, BLACK_FLASH.holdTicks);
+}
+
+/** The damage landed, so the Black Flash is real. @param {Player} attacker @param {string} targetId @param {Entity} [survivor] */
+function commitFlash(attacker, targetId, survivor) {
   const flash = pending.get(attacker.id);
   if (!flash || flash.target !== targetId) return;
   pending.delete(attacker.id);
@@ -179,9 +207,11 @@ function commitFlash(attacker, targetId) {
   st.bestChain = Math.max(st.bestChain, st.chain);
   st.blackFlashes++;
   st.zoneUntil = now + BLACK_FLASH.zoneTicks;
+  moveBeat(st, now);
   zone.set(attacker.id, attacker);
 
-  fx.blackFlash(attacker, flash.loc, flash.dir, st.chain);
+  fx.blackFlash(attacker, flash.loc, flash.dir, st.chain, survivor);
+  if (survivor) launch(survivor, flash.dir);
   toast(attacker, "jjk.toast.black_flash", [String(st.chain)], "epic");
   scatterCurses(world.getDimension(flash.dimension), flash.loc, SCATTER_RADIUS, targetId);
 }
@@ -224,7 +254,7 @@ function onDeath({ deadEntity, damageSource }) {
   const typeId = deadEntity.typeId;
   if (!Object.hasOwn(CURSES, typeId)) return;
   const curse = CURSES[/** @type {keyof typeof CURSES} */ (typeId)];
-  attempt("exorcise", () => fx.exorcise(deadEntity.dimension, deadEntity.location));
+  attempt("exorcise", () => fx.exorcise(deadEntity.dimension, deadEntity.location, curse.size));
 
   const last = credits.get(deadEntity.id);
   credits.delete(deadEntity.id);
@@ -269,13 +299,18 @@ export function registerCombat() {
   world.afterEvents.entityHurt.subscribe(({ damageSource, hurtEntity }) => {
     const attacker = damageSource.damagingEntity;
     if (attacker instanceof Player && damageSource.cause === EntityDamageCause.entityAttack) {
-      attempt("black flash", () => commitFlash(attacker, hurtEntity.id));
+      attempt("black flash", () => commitFlash(attacker, hurtEntity.id, hurtEntity));
     }
   });
 
   // Every contact counts, including ones hurt immunity swallowed: that is what makes spam reset the rhythm.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
-    if (damagingEntity instanceof Player) getState(damagingEntity).lastHitTick = system.currentTick;
+    if (!(damagingEntity instanceof Player)) return;
+    const st = getState(damagingEntity);
+    const now = system.currentTick;
+    if (now === st.lastHitTick) return; // one swing, two targets
+    st.hitGaps = [st.hitGaps[1], now - st.lastHitTick];
+    st.lastHitTick = now;
   });
 
   world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => {

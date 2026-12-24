@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:pebble",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/pebble"
+      },
+      "geometry": {
+        "default": "geometry.jjk.pebble"
+      },
+      "animations": {
+        "tumble": "animation.jjk.pebble.tumble",
+        "trail": "controller.animation.jjk.pebble.trail"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.turn = 0.0;",
+          "variable.fly = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.fly = math.abs(query.position_delta(0)) + math.abs(query.position_delta(1)) + math.abs(query.position_delta(2)) > 0.02;",
+          "variable.turn = variable.turn + variable.fly * query.delta_time * 900.0;"
+        ],
+        "animate": [
+          "tumble",
+          "trail"
+        ]
+      },
+      "particle_effects": {
+        "trail": "jjk:pebble_trail"
+      },
+      "render_controllers": [
+        "controller.render.jjk.pebble"
+      ]
+    }
+  }
+}

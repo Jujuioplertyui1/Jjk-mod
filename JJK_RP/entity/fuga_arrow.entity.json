@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:fuga_arrow",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/fuga_arrow"
+      },
+      "geometry": {
+        "default": "geometry.jjk.fuga_arrow"
+      },
+      "animations": {
+        "aim": "animation.jjk.fuga_arrow.aim",
+        "burn": "animation.jjk.fuga_arrow.burn",
+        "trail": "controller.animation.jjk.fuga_arrow.trail"
+      },
+      "scripts": {
+        "animate": [
+          "aim",
+          "burn",
+          "trail"
+        ]
+      },
+      "particle_effects": {
+        "fire": "jjk:fuga_trail",
+        "smoke": "jjk:fuga_trail_smoke"
+      },
+      "render_controllers": [
+        "controller.render.jjk.fuga_arrow"
+      ]
+    }
+  }
+}

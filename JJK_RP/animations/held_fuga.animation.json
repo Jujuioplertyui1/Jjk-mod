@@ -1,0 +1,26 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_fuga.idle": {
+      "loop": true,
+      "bones": {
+        "up": {
+          "position": [
+            0,
+            "math.sin(query.life_time * 70.0) * 0.8",
+            0
+          ]
+        },
+        "flame0": {
+          "scale": "math.mod(math.floor(query.life_time * 14.0), 3) == 0"
+        },
+        "flame1": {
+          "scale": "math.mod(math.floor(query.life_time * 14.0), 3) == 1"
+        },
+        "flame2": {
+          "scale": "math.mod(math.floor(query.life_time * 14.0), 3) == 2"
+        }
+      }
+    }
+  }
+}

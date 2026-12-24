@@ -14,7 +14,7 @@ const T = parseTypings(pathJoin(here, "../../node_modules/@minecraft/server/inde
 /** @type {any} */
 export const $ = {
   mode: "early", inEvent: false, tick: 0, errors: [], unknown: new Set(), missing: new Set(), warnings: [],
-  particles: [], sounds: [], commands: [], actionbars: [], titles: [], messages: [], shakes: [], damage: [], blockEdits: [], impulses: [], teleports: [],
+  particles: [], sounds: [], commands: [], actionbars: [], titles: [], messages: [], shakes: [], damage: [], blockEdits: [], impulses: [], teleports: [], touched: [],
   entities: new Map(), players: new Map(), saved: new Map(), worldProps: new Map(), difficulty: "Normal", timeOfDay: 18000,
   record: true, counts: { particles: 0, sounds: 0, actionbars: 0, spawns: 0, queries: 0 },
   ASSUMPTIONS: {
@@ -91,6 +91,8 @@ function api(name, impl, validOf) {
 const bkey = (x, y, z) => `${x},${y},${z}`;
 const NONSOLID = /air$|water|lava|grass_block_plant|short_grass|tall_grass|torch|flower|rail|vine|web|sign|carpet|snow_layer|fire$/;
 const solid = (id) => !NONSOLID.test(id);
+/** You stand on these, but getBlockBelow and getBlockAbove look past them unless passable blocks are asked for (measured on 1.26.62). */
+const OVERLOOKED = /(?<!double_\w*)slab|stairs|glass|leaves|farmland|grass_path|fence/;
 
 export class BlockType { constructor(id) { this.id = id; } }
 export class BlockPermutation {
@@ -108,6 +110,7 @@ export class Block {
   get isAir() { return this.typeId === "minecraft:air"; }
   get isLiquid() { return /water|lava/.test(this.typeId); }
   get isWaterlogged() { this.#load; return false; }
+  isLiquidBlocking(type) { chkStr(type, "liquidType"); return solid(this.typeId); }
   getLightLevel() { return this.$d.lightAt(this); } getSkyLightLevel() { return this.$d.skyAt(this); }
   above(n = 1) { return this.offset({ x: 0, y: n, z: 0 }); } below(n = 1) { return this.above(-n); }
   north(n = 1) { return this.offset({ x: 0, y: 0, z: -n }); } south(n = 1) { return this.north(-n); }
@@ -139,23 +142,35 @@ export class Dimension {
   getLightLevel(v) { this.#chk(v); return this.lightAt(v); } getSkyLightLevel(v) { this.#chk(v); return this.skyAt(v); }
   getBiome(v) { this.#chk(v); const id = this.biome; return { id, getTags: () => ["overworld"], hasTags: (t) => t.every((x) => x === "overworld") }; }
   isChunkLoaded(v) { return this.loaded(v.x, v.z); }
-  #scan(v, dir, max) { for (let y = Math.min(Math.floor(v.y), this.max - 1); y >= this.min && y < this.max && max-- > 0; y += dir) if (solid(this.blockId(Math.floor(v.x), y, Math.floor(v.z)))) return new Block(this, Math.floor(v.x), y, Math.floor(v.z)); }
+  #scan(v, dir, max, found = solid) { for (let y = Math.min(Math.floor(v.y), this.max - 1); y >= this.min && y < this.max && max-- > 0; y += dir) if (found(this.blockId(Math.floor(v.x), y, Math.floor(v.z)))) return new Block(this, Math.floor(v.x), y, Math.floor(v.z)); }
+  #seek(v, dir, o = {}) { this.#chk(v); return this.#scan(v, dir, o.maxDistance ?? 999, (id) => id !== "minecraft:air" && (o.includePassableBlocks || (/water|lava/.test(id) ? !!o.includeLiquidBlocks : solid(id) && !OVERLOOKED.test(id)))); }
   getTopmostBlock(v, minH) { if (!this.loaded(v.x, v.z)) throw new E.LocationInUnloadedChunkError(); return this.#scan({ x: v.x, y: Math.min(minH ?? this.max - 1, this.max - 1), z: v.z }, -1, 999); }
-  getBlockBelow(v, o) { this.#chk(v); return this.#scan(v, -1, o?.maxDistance ?? 999); } getBlockAbove(v, o) { this.#chk(v); return this.#scan(v, 1, o?.maxDistance ?? 999); }
+  getBlockBelow(v, o) { return this.#seek(v, -1, o); } getBlockAbove(v, o) { return this.#seek(v, 1, o); }
+  /**
+   * Walks from cell to cell. Three things measured on the real server are kept: maxDistance is cut down to whole blocks,
+   * the top, east and south face report 0 instead of 1, and a ray does not see the block it starts in.
+   */
   getBlockFromRay(v, d, o = {}) {
     chkVec(v); chkVec(d, "direction"); const L = Math.hypot(d.x, d.y, d.z); if (!L) throw new E.InvalidArgumentError("zero direction");
-    const max = Math.min(o.maxDistance ?? 256, 256); let prev = null;
-    for (let t = 0; t <= max; t += 0.05) {
-      const p = { x: v.x + d.x / L * t, y: v.y + d.y / L * t, z: v.z + d.z / L * t };
-      if (p.y < this.min || p.y >= this.max || !this.loaded(p.x, p.z)) return undefined;
-      const b = { x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) };
-      const id = this.blockId(b.x, b.y, b.z);
-      if (id !== "minecraft:air" && (solid(id) || (o.includePassableBlocks !== false && !/water|lava/.test(id)) || (o.includeLiquidBlocks && /water|lava/.test(id)))) {
-        const q = prev ?? b; const face = q.y > b.y ? "Up" : q.y < b.y ? "Down" : q.x > b.x ? "East" : q.x < b.x ? "West" : q.z > b.z ? "South" : "North";
-        return { block: new Block(this, b.x, b.y, b.z), face, faceLocation: { x: p.x - b.x, y: p.y - b.y, z: p.z - b.z } };
-      }
-      prev = b;
+    const max = Math.min(Math.floor(o.maxDistance ?? 256), 256); const dir = { x: d.x / L, y: d.y / L, z: d.z / L };
+    const cell = { x: Math.floor(v.x), y: Math.floor(v.y), z: Math.floor(v.z) }; const next = {}, step = {};
+    for (const k of ["x", "y", "z"]) { step[k] = Math.abs(1 / dir[k]); next[k] = dir[k] > 0 ? (cell[k] + 1 - v[k]) * step[k] : dir[k] < 0 ? (v[k] - cell[k]) * step[k] : Infinity; }
+    for (;;) {
+      const k = next.x <= next.y && next.x <= next.z ? "x" : next.y <= next.z ? "y" : "z"; const t = next[k]; if (!(t <= max)) return undefined;
+      cell[k] += Math.sign(dir[k]); next[k] += step[k];
+      if (cell.y < this.min || cell.y >= this.max || !this.loaded(cell.x, cell.z)) return undefined;
+      const id = this.blockId(cell.x, cell.y, cell.z), liquid = /water|lava/.test(id);
+      if (id === "minecraft:air" || !(solid(id) || (liquid ? o.includeLiquidBlocks : o.includePassableBlocks !== false))) continue;
+      const face = { x: dir.x > 0 ? "West" : "East", y: dir.y > 0 ? "Down" : "Up", z: dir.z > 0 ? "North" : "South" }[k];
+      const at = (a) => (a === k ? 0 : v[a] + dir[a] * t - cell[a]);
+      return { block: new Block(this, cell.x, cell.y, cell.z), face, faceLocation: { x: at("x"), y: at("y"), z: at("z") } };
     }
+  }
+  /** No solid block touches a body of this size with its feet at `l`. */
+  fits(l, w, h) {
+    const lo = (c) => Math.floor(c - w / 2 + .01), hi = (c) => Math.floor(c + w / 2 - .01);
+    for (let x = lo(l.x); x <= hi(l.x); x++) for (let z = lo(l.z); z <= hi(l.z); z++) for (let y = Math.floor(l.y + .01); y <= Math.floor(l.y + h - .01); y++) if (solid(this.blockId(x, y, z))) return false;
+    return true;
   }
   getEntities(o = {}) { $.counts.queries++; return query([...$.entities.values()].filter((e) => e.dim === this && !e.gone), o).map((e) => e.$h); }
   getPlayers(o = {}) { $.counts.queries++; return query([...$.players.values()].filter((e) => e.dim === this && !e.gone), o).map((e) => e.$h); }
@@ -275,7 +290,11 @@ Object.defineProperty(Container.prototype, RAW, { get() { return this; } });
 
 // ---------------------------------------------------------------- entities
 let nextId = 1;
-const VAN = { "minecraft:zombie": [20, ["zombie", "undead", "monster", "mob"]], "minecraft:husk": [20, ["monster", "mob"]], "minecraft:cow": [10, ["cow", "mob"]], "minecraft:villager_v2": [20, ["villager", "mob"]], "minecraft:iron_golem": [100, ["irongolem", "mob"]], "minecraft:wolf": [40, ["wolf", "mob"]], "minecraft:player": [20, ["player"]], "minecraft:armor_stand": [6, ["armor_stand", "inanimate", "mob"]] };
+const VAN = { "minecraft:zombie": [20, ["zombie", "undead", "monster", "mob"]], "minecraft:husk": [20, ["monster", "mob"]], "minecraft:cow": [10, ["cow", "mob"]], "minecraft:villager_v2": [20, ["villager", "mob"]], "minecraft:iron_golem": [100, ["irongolem", "mob"]], "minecraft:wolf": [40, ["wolf", "mob"]], "minecraft:player": [20, ["player"]], "minecraft:armor_stand": [6, ["armor_stand", "inanimate", "mob"]],
+  // [health, families, width, height]
+  "minecraft:creeper": [20, ["creeper", "monster", "mob"], .6, 1.8], "minecraft:skeleton": [20, ["skeleton", "monster", "mob"], .6, 1.9], "minecraft:ravager": [100, ["ravager", "monster", "mob"], 1.95, 2.2], "minecraft:silverfish": [8, ["monster", "mob"], .4, .3], "minecraft:blaze": [20, ["blaze", "monster", "mob"], .5, 1.8] };
+/** Gravity of the vanilla projectiles; the add-on's own come from the pack. */
+const SHOTS = { "minecraft:arrow": .05, "minecraft:thrown_trident": .1, "minecraft:snowball": .03, "minecraft:splash_potion": .05, "minecraft:shulker_bullet": .05, "minecraft:small_fireball": 0, "minecraft:fireball": 0, "minecraft:wither_skull": 0 };
 const PROJ = /arrow|snowball|fireball|trident|egg|potion|wither_skull|shulker_bullet|llama_spit|dragon_fireball|breeze_wind/;
 const INERT = /minecraft:(item|xp_orb|lightning_bolt|painting|falling_block|tnt|boat|minecart)/;
 export class Entity {
@@ -286,18 +305,18 @@ export class Player extends Entity {}
 class Ent {
   constructor(typeId, dim, loc, id) {
     this.isEnt = true; this.typeId = typeId; this.id = id ?? String(-4294967296 + nextId++); this.dim = dim; this.loc = { ...loc }; this.vel = { x: 0, y: 0, z: 0 }; this.rot = { x: 0, y: 0 };
-    this.tags = new Set(); this.dyn = new Map(); this.props = new Map(); this.effects = new Map(); this.gone = false; this.dead = false; this.immuneUntil = -1; this.lastDmg = 0; this.nameTag = ""; this.name = ""; this.gameMode = "Survival"; this.groups = [];
+    this.tags = new Set(); this.dyn = new Map(); this.props = new Map(); this.effects = new Map(); this.gone = false; this.dead = false; this.born = $.tick; this.immuneUntil = -1; this.lastDmg = 0; this.nameTag = ""; this.name = ""; this.gameMode = "Survival"; this.groups = [];
     this.isSneaking = false; this.nameplateDepthTested = false; this.nameplateRenderDistance = 64; this.sprint = false; this.fly = false; this.jump = false; this.events = [];
-    this.def = pack.entities.get(typeId); this.isProj = PROJ.test(typeId);
+    this.def = pack.entities.get(typeId); const own = this.def?.components["minecraft:projectile"]; this.isProj = !!own || PROJ.test(typeId); this.gravity = own?.gravity ?? SHOTS[typeId] ?? .05; this.fire = 0;
     for (const [k, p] of Object.entries(this.def?.description?.properties ?? {})) this.props.set(k, typeof p.default === "string" ? (p.type === "enum" ? p.default : 0) : p.default ?? (p.type === "bool" ? false : p.type === "enum" ? p.values[0] : p.range?.[0] ?? 0));
-    const c = this.comps(); const v = VAN[typeId] ?? [10, ["mob"]];
+    const c = this.comps(); const v = VAN[typeId] ?? [10, ["mob"], .6, 1.8];
     const hc = c["minecraft:health"]; const mh = this.isProj || INERT.test(typeId) ? null : this.def ? (hc?.max ?? (typeof hc?.value === "number" ? hc.value : 20)) : v[0];
     this.maxHp = mh; this.hp = this.def ? (typeof hc?.value === "number" ? hc.value : mh) : mh;
-    const col = c["minecraft:collision_box"]; this.w = col?.width ?? (this.isProj ? .25 : .6); this.hgt = col?.height ?? (this.isProj ? .25 : 1.8);
+    const col = c["minecraft:collision_box"]; this.w = col?.width ?? (this.isProj ? .25 : v[2] ?? .6); this.hgt = col?.height ?? (this.isProj ? .25 : v[3] ?? 1.8);
     this.$h = api(typeId === "minecraft:player" ? "Player" : "Entity", this, () => !this.gone); this[RAW] = this; this.compCache = new Map();
   }
   comps() { const o = { ...this.def?.components }; for (const g of this.groups) Object.assign(o, this.def.component_groups?.[g]); return o; }
-  get fam() { const f = this.comps()["minecraft:type_family"]?.family; return new Set(f ?? VAN[this.typeId]?.[1] ?? ["mob"]); }
+  get fam() { const f = this.comps()["minecraft:type_family"]?.family; return new Set(f ?? VAN[this.typeId]?.[1] ?? [this.isProj ? "projectile" : "mob"]); }
   box() { return { min: { x: this.loc.x - this.w / 2, y: this.loc.y, z: this.loc.z - this.w / 2 }, max: { x: this.loc.x + this.w / 2, y: this.loc.y + this.hgt, z: this.loc.z + this.w / 2 } }; }
   // --- API
   get isValid() { return !this.gone; } get dimension() { return this.dim.$h; } get location() { return { ...this.loc }; }
@@ -327,12 +346,12 @@ class Ent {
   }
   triggerEvent(n) { chkStr(n, "event"); this.event(n); }
   getComponent(n) {
-    const id = n.includes(":") ? n : `minecraft:${n}`; if (this.compCache.has(id)) return this.compCache.get(id);
+    const id = n.includes(":") ? n : `minecraft:${n}`; if (id === "minecraft:riding") return this.mount ? api("EntityRidingComponent", { typeId: id, entity: this.$h, isValid: true, entityRidingOn: this.mount.$h }) : undefined; if (this.compCache.has(id)) return this.compCache.get(id);
     const self = this; const mk = (cls, o) => { const h = api(cls, Object.assign(o, { typeId: id, entity: self.$h }), () => !self.gone); return h; }; let c;
     if (id === "minecraft:health" && this.maxHp !== null) c = mk("EntityHealthComponent", { get isValid() { return !self.gone; }, get currentValue() { return self.hp; }, defaultValue: this.maxHp, effectiveMax: this.maxHp, effectiveMin: 0, setCurrentValue(v) { chkNum(v, "health"); self.hp = Math.max(0, Math.min(v, self.maxHp)); if (self.hp <= 0) die(self, { cause: "none" }); return true; }, resetToMaxValue() { self.hp = self.maxHp; }, resetToDefaultValue() { self.hp = self.maxHp; }, resetToMinValue() { this.setCurrentValue(0); } });
     else if (id === "minecraft:inventory" && this.inv) c = mk("EntityInventoryComponent", { container: this.inv.$h, inventorySize: 36, isValid: true, containerType: "inventory" });
     else if (id === "minecraft:equippable" && this.inv) c = mk("EntityEquippableComponent", { isValid: true, totalArmor: 0, totalToughness: 0, getEquipment: (s) => s === "Mainhand" ? self.inv.getItem(self.selectedSlotIndex) : self.equip?.[s], setEquipment: (s, i) => { if (s === "Mainhand") self.inv.setItem(self.selectedSlotIndex, i); else (self.equip ??= {})[s] = i; return true; } });
-    else if (id === "minecraft:projectile" && this.isProj) c = mk("EntityProjectileComponent", { owner: this.owner?.$h, isValid: true, gravity: .05, shoot: (v) => { self.vel = { ...v }; } });
+    else if (id === "minecraft:projectile" && this.isProj) c = mk("EntityProjectileComponent", { isValid: true, get owner() { return self.owner?.$h; }, set owner(h) { self.owner = raw(h); }, get gravity() { return self.gravity; }, set gravity(v) { chkNum(v, "gravity"); self.gravity = v; }, shoot(v) { chkVec(v, "velocity"); self.vel = { ...v }; } });
     else if (id === "minecraft:item" && this.item) c = mk("EntityItemComponent", { itemStack: this.item, isValid: true });
     else if (id === "minecraft:type_family") c = mk("EntityTypeFamilyComponent", { isValid: true, hasTypeFamily: (f) => self.fam.has(f), getTypeFamilies: () => [...self.fam] });
     else if (id === "minecraft:movement") { let cur = .1; c = mk("EntityMovementComponent", { isValid: true, currentValue: cur, defaultValue: .1, effectiveMax: 3e38, effectiveMin: 0, setCurrentValue() { return true; }, resetToDefaultValue() {} }); }
@@ -341,13 +360,18 @@ class Ent {
   }
   hasComponent(n) { return !!this.getComponent(n) || (n.includes(":") ? n : `minecraft:${n}`) in this.comps(); } getComponents() { return []; }
   addEffect(t, d, o) { chkNum(d, "duration"); if (d < 1 || d > 2e7) throw new E.ArgumentOutOfBoundsError("duration"); this.effects.set(t, { typeId: t, duration: d, amplifier: o?.amplifier ?? 0 }); return this.effects.get(t); } getEffect(t) { return this.effects.get(t); } getEffects() { return [...this.effects.values()]; } removeEffect(t) { return this.effects.delete(t); }
-  setOnFire() { return true; } extinguishFire() { return true; } lookAt() {} playAnimation(n) { chkStr(n, "animation"); }
+  setOnFire(seconds) { chkNum(seconds, "seconds"); this.fire = seconds; return true; } extinguishFire() { return true; } lookAt() {} playAnimation(n) { chkStr(n, "animation"); }
   matches(o) { return query([this], o).length === 1; }
   applyImpulse(v) { chkVec(v); for (const a of ["x", "y", "z"]) this.vel[a] += v[a]; vlog("impulses", { id: this.id, kind: "impulse", v }); }
   applyKnockback(h, v) { if (typeof h !== "object" || typeof h.x !== "number" || typeof h.z !== "number") throw new TypeError("applyKnockback wants (VectorXZ, number)"); chkNum(h.x, "x"); chkNum(h.z, "z"); chkNum(v, "vertical"); if (this.isProj || INERT.test(this.typeId)) throw new E.UnsupportedFunctionalityError("knockback on a non-mob"); this.vel = { x: h.x, y: v, z: h.z }; vlog("impulses", { id: this.id, kind: "knockback", v: { x: h.x, y: v, z: h.z } }); }
   clearVelocity() { this.vel = { x: 0, y: 0, z: 0 }; }
-  teleport(l, o = {}) { chkVec(l); const d = o.dimension ? raw(o.dimension) : this.dim; if (l.y < d.min - 64 || l.y > d.max + 512) throw new Error("teleport out of world"); vlog("teleports", { id: this.id, from: { ...this.loc }, to: { ...l } }); moveTo(this, d, l); if (o.rotation) this.rot = { ...o.rotation }; if (!o.keepVelocity) this.vel = { x: 0, y: 0, z: 0 }; }
-  tryTeleport(l, o = {}) { chkVec(l); const d = o.dimension ? raw(o.dimension) : this.dim; if (!d.loaded(l.x, l.z) && d === this.dim) return false; if (o.checkForBlocks && [0, .9, 1.7].some((h) => d.solidAt({ x: l.x, y: l.y + h, z: l.z }))) return false; this.teleport(l, o); return true; }
+  teleport(l, o = {}) { chkVec(l); if (this.isPlayer && o.keepVelocity) throw new E.UnsupportedFunctionalityError("keepVelocity is not supported for player teleportation"); const d = o.dimension ? raw(o.dimension) : this.dim; if (l.y < d.min - 64 || l.y > d.max + 512) throw new Error("teleport out of world"); vlog("teleports", { id: this.id, from: { ...this.loc }, to: { ...l } }); moveTo(this, d, l); if (o.rotation) this.rot = { ...o.rotation }; if (o.facingLocation) { chkVec(o.facingLocation, "facingLocation"); const h = this.getHeadLocation(), f = o.facingLocation; this.rot = { x: -Math.atan2(f.y - h.y, Math.hypot(f.x - h.x, f.z - h.z)) * 180 / Math.PI, y: -Math.atan2(f.x - h.x, f.z - h.z) * 180 / Math.PI }; } if (!o.keepVelocity) this.vel = { x: 0, y: 0, z: 0 }; }
+  /** Measured: a mob is refused when it does not fit, a player never is, and players cannot keep their velocity. */
+  tryTeleport(l, o = {}) {
+    chkVec(l); const d = o.dimension ? raw(o.dimension) : this.dim; if (!d.loaded(l.x, l.z) && d === this.dim) return false;
+    if (!this.isPlayer && o.checkForBlocks && !d.fits(l, this.w, this.hgt)) return false;
+    this.teleport(l, o); return true;
+  }
   applyDamage(n, o) { chkNum(n, "amount"); if (o && !o.damagingProjectile && !Object.values(EntityDamageCause).includes(o.cause)) throw new TypeError(`bad cause ${o.cause}`); return hurt(this, n, { cause: o?.cause ?? (o?.damagingProjectile ? "projectile" : "none"), damagingEntity: o?.damagingEntity, damagingProjectile: o?.damagingProjectile }); }
   kill() { if (this.dead) return true; die(this, { cause: "selfDestruct" }); return true; }
   remove() { if (this.typeId === "minecraft:player") throw new E.UnsupportedFunctionalityError("cannot remove players"); gone(this); }
@@ -442,7 +466,7 @@ function signals(cls, kind) {
 const passes = (o, ev) => {
   if (!o) return true;
   const ent = ev.hurtEntity ?? ev.deadEntity ?? ev.damagingEntity ?? ev.entity, tid = (h) => raw(h)?.typeId;
-  if (o.entityTypes && !o.entityTypes.includes(tid(ent))) return false; if (o.entities && !o.entities.includes(ent)) return false;
+  if (o.entityTypes && !o.entityTypes.includes(tid(ent))) return false; if (o.eventTypes && !o.eventTypes.includes(ev.eventId)) return false; if (o.entities && !o.entities.includes(ent)) return false;
   if (o.buttons && !o.buttons.includes(ev.button)) return false; if (o.state && ev.newButtonState !== o.state) return false;
   if (o.entityFilter && !query([raw(ent)], o.entityFilter).length) return false;
   if (o.allowedDamageCauses && !o.allowedDamageCauses.includes(ev.damageSource?.cause)) return false;
@@ -520,15 +544,50 @@ export function useItem(p, h) {
   for (const n of names) { const c = itemComponents.get(n); if (c?.onUse) call((e) => c.onUse(e, { params: comps[n] ?? {} }), { itemStack: h, source: p.$h }, `component ${n}`, "normal"); }
   fire("itemUse", () => ({ itemStack: h, source: p.$h }));
 }
+/**
+ * One tick of flight, however fast it is. A block stops it. A vanilla shot ends in the first body it meets.
+ * One of ours flies on through bodies unless its entity file or a script ends it, and on the real server
+ * (1.26.62, measured) it reports the body again on every tick it is inside.
+ */
+function fly(e) {
+  const v = e.vel, far = Math.hypot(v.x, v.y, v.z); if (e.stuck || (!far && !e.gravity)) return;
+  if (far) {
+    const bodies = [...$.entities.values()].filter((o) => o !== e && !o.isProj && !o.gone && !o.dead && o !== e.owner && !INERT.test(o.typeId));
+    const hit = e.dim.getEntitiesFromRay(e.loc, v, { maxDistance: far + .1 }).map((h) => ({ body: raw(h.entity), distance: h.distance })).find((h) => bodies.includes(h.body));
+    const wall = e.dim.wallDist(e.loc, v, far); const landed = (t) => ({ x: e.loc.x + v.x / far * t, y: e.loc.y + v.y / far * t, z: e.loc.z + v.z / far * t });
+    const base = (at) => ({ dimension: e.dim.$h, hitVector: { ...v }, location: at, projectile: e.$h, source: e.owner?.$h });
+    if (hit && hit.distance <= wall) {
+      const at = landed(hit.distance); $.touched.push({ tick: $.tick, id: hit.body.id, by: e.typeId });
+      fire("projectileHitEntity", () => ({ ...base(at), getEntityHit: () => ({ entity: hit.body.gone ? undefined : hit.body.$h }) }));
+      const onHit = e.def?.components["minecraft:projectile"]?.on_hit ?? {}, power = e.def ? onHit.impact_damage?.damage ?? 0 : 4;
+      if (power) hurt(hit.body, power, { cause: "projectile", damagingProjectile: e.$h, damagingEntity: e.owner?.$h });
+      if (!e.def || onHit.remove_on_hit) { gone(e); return; } if (onHit.stick_in_ground) { e.stuck = true; return; }
+    }
+    if (wall <= far) {
+      const inside = landed(wall), at = landed(Math.max(0, wall - .11)); const block = new Block(e.dim, Math.floor(inside.x), Math.floor(inside.y), Math.floor(inside.z)); e.loc = at; e.vel = { x: 0, y: 0, z: 0 }; e.stuck = true;
+      const face = Math.floor(at.y) > block.y ? "Up" : Math.floor(at.y) < block.y ? "Down" : Math.floor(at.x) > block.x ? "East" : Math.floor(at.x) < block.x ? "West" : Math.floor(at.z) > block.z ? "South" : "North";
+      fire("projectileHitBlock", () => ({ ...base(at), getBlockHit: () => ({ block, face, faceLocation: { x: 0, y: 0, z: 0 } }) })); return;
+    }
+    e.loc = landed(far);
+  }
+  v.y -= e.gravity; if (e.loc.y < e.dim.min - 10) gone(e);
+}
+/** Told to go, or an effect whose own timer ran out (12 s took 241 ticks on the real server). The timers of creatures are not played. */
+function expired(e) {
+  if (e.comps()["minecraft:instant_despawn"]) return true; const t = e.def.components["minecraft:timer"]; if (!t || $.tick - e.born <= t.time * 20) return false;
+  return [e.def.events?.[t.time_down_event?.event]?.add?.component_groups ?? []].flat().some((g) => e.def.component_groups?.[g]?.["minecraft:instant_despawn"]);
+}
 export function physics() {
   for (const e of [...$.entities.values()]) {
     if (e.dead && !e.isPlayer && $.tick - e.deadAt >= 20) { gone(e); continue; }
-    if (e.dead) continue; const v = e.vel; if (!v.x && !v.y && !v.z && (e.def || e.isProj || e.isOnGround)) continue;
-    if (!e.isProj && !e.def && !e.isOnGround) v.y -= .08;
+    if (e.def && expired(e)) { gone(e); continue; }
+    if (e.dead) continue; if (e.isProj) { fly(e); continue; }
+    const v = e.vel; if (!v.x && !v.y && !v.z && (e.def || e.isOnGround)) continue;
+    if (!e.def && !e.isOnGround) v.y -= .08;
     const n = { x: e.loc.x + v.x, y: e.loc.y + v.y, z: e.loc.z + v.z };
     if (!e.dim.solidAt({ x: n.x, y: e.loc.y + .1, z: e.loc.z })) e.loc.x = n.x; else v.x = 0; if (!e.dim.solidAt({ x: e.loc.x, y: e.loc.y + .1, z: n.z })) e.loc.z = n.z; else v.z = 0;
-    if (!e.dim.solidAt({ x: e.loc.x, y: n.y, z: e.loc.z })) e.loc.y = n.y; else { if (v.y < 0) e.loc.y = Math.floor(e.loc.y + 1e-6); v.y = 0; if (e.isProj) { v.x = v.z = 0; } }
-    if (!e.isProj) { const f = e.isOnGround ? .6 : .91; v.x *= f; v.z *= f; v.y *= .98; for (const a of ["x", "y", "z"]) if (Math.abs(v[a]) < .003) v[a] = 0; }
+    if (!e.dim.solidAt({ x: e.loc.x, y: n.y, z: e.loc.z })) e.loc.y = n.y; else { if (v.y < 0) e.loc.y = Math.floor(e.loc.y + 1e-6); v.y = 0; }
+    const f = e.isOnGround ? .6 : .91; v.x *= f; v.z *= f; v.y *= .98; for (const a of ["x", "y", "z"]) if (Math.abs(v[a]) < .003) v[a] = 0;
     if (e.loc.y < e.dim.min - 10 && !e.isPlayer) gone(e);
   }
 }

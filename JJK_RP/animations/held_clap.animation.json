@@ -1,0 +1,27 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_clap.idle": {
+      "loop": true,
+      "bones": {
+        "left": {
+          "rotation": [
+            0,
+            0,
+            "math.pow(math.abs(math.cos(query.life_time * 75.0)), 0.6) * -20.0"
+          ]
+        },
+        "right": {
+          "rotation": [
+            0,
+            0,
+            "math.pow(math.abs(math.cos(query.life_time * 75.0)), 0.6) * 20.0"
+          ]
+        },
+        "rays": {
+          "scale": "math.max(0.0, 1.0 - math.pow(math.abs(math.cos(query.life_time * 75.0)), 0.6) * 3.0)"
+        }
+      }
+    }
+  }
+}

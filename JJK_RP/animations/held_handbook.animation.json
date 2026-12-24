@@ -1,0 +1,22 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_handbook.idle": {
+      "loop": true,
+      "bones": {
+        "book": {
+          "rotation": [
+            "math.sin(query.life_time * 37.0) * 3.0",
+            "math.sin(query.life_time * 24.0) * 12.0",
+            4
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time * 60.0) * 0.5",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

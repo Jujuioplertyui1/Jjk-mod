@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:acid_spit",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/acid_spit"
+      },
+      "geometry": {
+        "default": "geometry.jjk.acid_spit"
+      },
+      "animations": {
+        "aim": "animation.jjk.acid_spit.aim",
+        "launch": "animation.jjk.acid_spit.launch",
+        "wobble": "animation.jjk.acid_spit.wobble",
+        "trail": "controller.animation.jjk.acid_spit.trail"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.seed = math.random(0.0, 10.0);",
+          "variable.t = 0.0;",
+          "variable.fly = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.t = query.life_time + variable.seed;",
+          "variable.fly = math.abs(query.position_delta(0)) + math.abs(query.position_delta(1)) + math.abs(query.position_delta(2)) > 0.02;"
+        ],
+        "animate": [
+          "aim",
+          "launch",
+          "wobble",
+          "trail"
+        ]
+      },
+      "particle_effects": {
+        "trail": "jjk:acid_trail"
+      },
+      "render_controllers": [
+        "controller.render.jjk.acid_spit"
+      ]
+    }
+  }
+}

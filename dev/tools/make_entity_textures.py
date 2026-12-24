@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Paints JJK_RP/textures/entity/*.png. Deterministic, original art, no random noise.
 
-Colour script: bruised olive back, mauve belly, one sickly accent (#C8F04A) that exists only in the eyes.
+Colour script: bruised olive back, mauve belly, one sickly accent (#C8F04A) that exists only in the eyes and the acid.
 Material is entity_emissive_alpha, so ALPHA MEANS GLOW: 255 = lit normally, low = glows in the dark, 0 = cut out.
 Never use alpha 0 with colour, and never use partial alpha for transparency.
-UV layout matches JJK_RP/models/entity/flyhead.geo.json (box UV: right, front, left, back; top/bottom above).
+UV layout matches JJK_RP/models/entity/*.geo.json (box UV: right, front, left, back; top/bottom above).
 Run:  python3 dev/tools/make_entity_textures.py
 """
+import math
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "JJK_RP" / "textures" / "entity" / "flyhead.png"
+OUT = ROOT / "JJK_RP" / "textures" / "entity"
 
 PAL = {
     # olive ramp, dark to light: shadows lean cool-mauve, lights lean warm
@@ -25,7 +26,7 @@ PAL = {
     # pupils
     "p": "#15160f", "q": "#2a2f17",
 }
-# eye ramp: (colour, alpha). Lower alpha glows more.
+# eye and acid ramp: (colour, alpha). Lower alpha glows more.
 EYE = {
     "r": ("#39451a", 230), "e": ("#7d9a2b", 130), "E": ("#a6cb38", 70), "g": ("#C8F04A", 40), "G": ("#EDFFB4", 26),
 }
@@ -44,6 +45,38 @@ def stamp(img, x, y, rows):
         for dx, ch in enumerate(row):
             if ch != ".":
                 img.putpixel((x + dx, y + dy), COLOURS[ch])
+
+
+def box(img, u, v, origin, size, letter):
+    """Paint a box-UV cube by a rule: letter(x, y, z) is asked for every pixel, in model space, so patterns run on across the edges."""
+    (x0, y0, z0), (w, h, d) = origin, size
+
+    def put(x, y, ch):
+        if ch != ".":
+            img.putpixel((x, y), COLOURS[ch])
+
+    for j in range(d):
+        for i in range(w):
+            put(u + d + i, v + j, letter(x0 + i + 0.5, y0 + h, z0 + d - j - 0.5))  # top
+            put(u + d + w + i, v + j, letter(x0 + i + 0.5, y0, z0 + j + 0.5))  # bottom
+    for j in range(h):
+        y = y0 + h - j - 0.5
+        for i in range(d):
+            put(u + i, v + d + j, letter(x0, y, z0 + d - i - 0.5))  # right side
+            put(u + d + w + i, v + d + j, letter(x0 + w, y, z0 + i + 0.5))  # left side
+        for i in range(w):
+            put(u + d + i, v + d + j, letter(x0 + i + 0.5, y, z0))  # front
+            put(u + 2 * d + w + i, v + d + j, letter(x0 + w - i - 0.5, y, z0 + d))  # back
+
+
+def angle(a, b):
+    """Degrees between two directions."""
+    return math.degrees(math.acos(max(-1, min(1, sum(p * q for p, q in zip(a, b)) / math.hypot(*a) / math.hypot(*b)))))
+
+
+def ramp(letters, k):
+    """The letter at position k (0..1) of a ramp."""
+    return letters[max(0, min(len(letters) - 1, int(k * len(letters))))]
 
 
 def flyhead():
@@ -175,10 +208,72 @@ def flyhead():
     ])
     stamp(img, 0, 41, [".vvvvvv.", "vwWwvwWv", "vvvwwvwv", ".vvxvvv."])
     stamp(img, 9, 41, [".vvvvv..", "vwWwvwv.", "vvvwwvwv", ".vv.vvv."])
+
+    # --- throat sac, a ball of three boxes: hidden inside the head until it spits. The skin is stretched so thin that the acid
+    #     shines through, most where it hangs lowest; dark veins run down from the throat ---
+    def sac(x, y, z):
+        down = angle((x, y - 9.2, z + 0.5), (0.3, -0.9, -0.35))
+        vein = (math.degrees(math.atan2(x, z + 0.5)) + down * 0.5) % 72 < 17 and down > 26
+        return ramp("GgEer211", down / 150 + (0.16 if vein else 0) + (0.07 if (int(x + 9) + int(y) * 2 + int(z + 9)) % 3 == 0 else 0))
+
+    box(img, 0, 46, (-3, 7.2, -2.5), (6, 4, 4), sac)
+    box(img, 20, 46, (-2, 6.2, -2.5), (4, 6, 4), sac)
+    box(img, 36, 46, (-2, 7.2, -3.5), (4, 4, 6), sac)
+
+    # --- gob 4x3x4 at (0,56): what glows between the teeth before it leaves. Drip 1x1x1 at (16,56) ---
+    box(img, 0, 56, (-2, 6, -3.8), (4, 3, 4), lambda x, y, z: ramp("GgEe", angle((x, y - 7.5, z + 1.8), (-0.3, 0.5, -1)) / 160))
+    box(img, 16, 56, (0, 0, 0), (1, 1, 1), lambda x, y, z: "G" if y < 0.4 else "g")
+    return img
+
+
+def acid_spit():
+    """The glob in the air: near-white where it flies to, a saturated ring around that, dark at the back. Three boxes make the ball."""
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+
+    def ball(x, y, z):
+        off = angle((x, y - 2.4, z), (0.25, 0.4, -1))
+        swirl = (math.degrees(math.atan2(y - 2.4, x)) + z * 24) % 90 < 26 and off > 28
+        return ramp("GggEEeer", off / 172 + (0.14 if swirl else 0))
+
+    box(img, 0, 0, (-3, 0.4, -2), (6, 4, 4), ball)
+    box(img, 0, 8, (-2, -0.6, -2), (4, 6, 4), ball)
+    box(img, 0, 18, (-2, 0.4, -3), (4, 4, 6), ball)
+    # drops that trail behind, 3, 2 and 1 pixels wide
+    box(img, 20, 0, (-1.5, 0.9, 3), (3, 3, 3), lambda x, y, z: ramp("gEEe", (z - 3) / 3.2 - (y - 2.4) * 0.12))
+    box(img, 20, 6, (-1, 1.4, 7), (2, 2, 2), lambda x, y, z: ramp("gE", (z - 7) / 2.2 - (y - 2.4) * 0.2))
+    box(img, 20, 10, (-0.5, 1.9, 10), (1, 1, 1), lambda x, y, z: "g")
+    return img
+
+
+def acid_puddle():
+    """Two flat sheets and three sizes of bubble. The outline is a wobbly circle, cut out; the bright pools lie in the upper sheet."""
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+
+    def edge(a, phase):
+        return 1 + 0.10 * math.sin(3 * a + phase) + 0.07 * math.sin(5 * a + 2.1 * phase) + 0.05 * math.sin(8 * a + 0.7)
+
+    for j in range(24):
+        for i in range(24):
+            x, y = i - 11.5, j - 11.5
+            d = math.hypot(x, y) / (10.2 * edge(math.atan2(y, x), 1.0))
+            if d < 1:
+                ch = "r" if d > 0.88 else "e" if d > 0.7 else ramp("EEe", (math.sin(x * 0.75 + math.sin(y * 0.6) * 1.4) + 1) / 2)
+                img.putpixel((i, j), COLOURS[ch])
+    for j in range(16):
+        for i in range(16):
+            x, y = i - 7.5, j - 7.5
+            d = math.hypot(x, y) / (6.8 * edge(math.atan2(y, x), 2.6))
+            ring = math.sin(x * 0.9 + 1.3) * math.cos(y * 0.8 - 0.4)
+            if d < 1 and (d < 0.45 or ring > -0.25):
+                img.putpixel((24 + i, j), COLOURS["G" if d < 0.24 else "g" if d < 0.72 else "E"])
+    for u, v, size in ((0, 24, (3, 2, 3)), (12, 24, (2, 2, 2)), (20, 24, (2, 1, 2)), (28, 24, (1, 1, 1))):
+        box(img, u, v, (0, 0, 0), size, lambda x, y, z: ramp("GgE", 1 - (y + (0.8 if x < 1 else 0)) / 2.4))
     return img
 
 
 if __name__ == "__main__":
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    flyhead().save(OUT, optimize=True)
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for paint in (flyhead, acid_spit, acid_puddle):
+        path = OUT / f"{paint.__name__}.png"
+        paint().save(path, optimize=True)
+        print(f"wrote {path.relative_to(ROOT)}")

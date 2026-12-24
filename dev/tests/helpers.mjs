@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { boot as rawBoot } from "./mock/world.mjs";
 import { render, lang } from "./mock/packdata.mjs";
 export { assert, render, lang };
-export const ALL = ["blue", "red", "infinity", "purple"];
+/** Every move, and the technique it belongs to. */
+export const TECHNIQUE_OF = {
+  blue: "limitless", red: "limitless", infinity: "limitless", purple: "limitless",
+  dismantle: "shrine", cleave: "shrine", spiderweb: "shrine", fuga: "shrine",
+  clap: "boogie_woogie", fake_clap: "boogie_woogie", partner_swap: "boogie_woogie", pebble: "boogie_woogie",
+};
 
 /** One player at 0,64,0 facing +Z on flat ground, natural spawns off, start-up noise gone. */
 export async function solo(o = {}) {
@@ -30,3 +35,19 @@ export const jjkParticles = (W, from = 0, viewer) => W.$.particles.filter((x) =>
 export const countItem = (p, id) => p.inv.slots.filter((s) => s?.typeId === id).reduce((n, s) => n + s.amount, 0);
 /** Feet, middle and head at all four corners of the hitbox. */
 export const inBlock = (W, p) => [0.05, .9, 1.7].some((h) => [-.29, .29].some((dx) => [-.29, .29].some((dz) => p.dim.solidAt({ x: p.loc.x + dx, y: p.loc.y + h, z: p.loc.z + dz }))));
+
+/**
+ * What a player does for a Black Flash: two quick hits that stand alone, a held breath, the blow.
+ * `breath` is how long they wait (by default exactly right), `misses` are taps into thin air after the second hit.
+ * Returns the damage of the blow before armour, what it cost, and the tick it landed.
+ */
+export async function combo({ W, p, st }, target, { quick = 6, breath, misses = [], last = target, damage = 2 } = {}) {
+  W.attack(p, target, damage); await W.run(quick); W.attack(p, target, damage);
+  const wait = breath ?? W.combat.flashWindow(st(), W.tick)[0];
+  for (let i = 1; i <= wait; i++) { await W.run(1); if (misses.includes(i)) { W.mc.swing(p); W.mc.flush(); } }
+  const ce = st().ce, t = W.tick; W.attack(p, last, damage);
+  const full = dealtTo(W, last, t)[0]?.full ?? 0; await W.run(1);
+  return { full, paid: ce - st().ce, t };
+}
+/** Long enough for the next pair to stand alone again. */
+export const rest = (W) => W.run(30);

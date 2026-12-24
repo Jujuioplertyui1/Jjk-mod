@@ -3,10 +3,15 @@
  */
 import { GameMode, system, world } from "@minecraft/server";
 import { cancelEffects, castMove, giveKit, registerAbilities } from "./abilities.js";
+import { registerAcid } from "./acid.js";
 import { registerAmbience } from "./ambience.js";
+import { registerBoogieWoogie } from "./boogie_woogie.js";
 import { registerCombat } from "./combat.js";
 import { HANDBOOK_ITEM, LOOP, MOVES } from "./config.js";
 import { registerCurses } from "./curses.js";
+import { registerInfinity } from "./infinity.js";
+import { registerProjectiles } from "./projectiles.js";
+import { registerShrine } from "./shrine.js";
 import { autoSave, dropState, getState, regenCe, saveState } from "./state.js";
 import { hud, openHandbook, toast } from "./ui.js";
 
@@ -92,6 +97,11 @@ system.runInterval(() => {
 }, LOOP.regen);
 
 attempt("abilities", registerAbilities);
+attempt("infinity", registerInfinity);
+attempt("shrine", registerShrine);
+attempt("boogie woogie", registerBoogieWoogie);
 attempt("combat", registerCombat);
+attempt("projectiles", registerProjectiles);
 attempt("curses", registerCurses);
+attempt("acid", registerAcid);
 attempt("ambience", registerAmbience);
