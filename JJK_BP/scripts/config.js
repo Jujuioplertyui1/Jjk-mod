@@ -107,11 +107,24 @@ export const BLACK_FLASH = {
 
 export const PVP = { scale: 0.5, cap: 16 };
 
+/**
+ * size scales the effects around it: 1 = a Flyhead. weight = how much of SPAWN.capNearPlayer one takes up.
+ * grip = how much of a pull or a push gets through to it: 1 all of it, 0 nothing.
+ */
 export const CURSES = {
-  // size scales the effects around it: 1 = a Flyhead
-  "jjk:flyhead": { gradeId: "4", xp: 5, size: 1 },
-  "jjk:lurker": { gradeId: "3", xp: 12, size: 1.7 },
+  "jjk:flyhead": { gradeId: "4", xp: 5, size: 1, weight: 1, grip: 1 },
+  "jjk:lurker": { gradeId: "3", xp: 12, size: 1.7, weight: 1, grip: 1 },
+  "jjk:mimic": { gradeId: "2", xp: 30, size: 1.6, weight: 2, grip: 0.8 },
+  "jjk:slit_woman": { gradeId: "1", xp: 80, size: 2, weight: 5, grip: 0.7 },
+  "jjk:latchkey": { gradeId: "1", xp: 80, size: 2.8, weight: 5, grip: 0.35 },
+  "jjk:ganesha": { gradeId: "special", xp: 250, size: 4, weight: 10, grip: 0.1 },
 };
+
+/**
+ * Parts of a curse that stand on their own and can be hit: decoys, seals, hands. Their family is curse_part instead of curse:
+ * moves hit them, but they count for no cap, no journal and no XP, and nothing can push them around.
+ */
+export const CURSE_PARTS = ["jjk:mimic_shell", "jjk:ganesha_seal"];
 
 /** Flyhead spit. How often it spits is in entities/flyhead.json. */
 export const ACID = {
@@ -127,6 +140,37 @@ export const ACID = {
   chokeDamage: 2, // hit it while it gulps and it swallows its own acid
 };
 
+// <flyhead>
+/** The swarm: how Flyheads take turns. */
+export const FLYHEAD = {};
+// </flyhead>
+
+// <lurker>
+/** The pack: how Lurkers share the work. */
+export const LURKER = {};
+// </lurker>
+
+// <mimic>
+export const MIMIC = {};
+// </mimic>
+
+// <slit_woman>
+export const SLIT_WOMAN = {};
+// </slit_woman>
+
+// <latchkey>
+export const LATCHKEY = {};
+// </latchkey>
+
+// <ganesha>
+export const GANESHA = {};
+// </ganesha>
+
+// <tools>
+/** Cursed tools: what the stronger curses leave behind. They need no technique and never break. */
+export const TOOLS = {};
+// </tools>
+
 /** Spawn director: keeps the dark reliably dangerous without flooding a phone. */
 export const SPAWN = {
   checkEvery: 100,
@@ -139,9 +183,18 @@ export const SPAWN = {
   chance: 0.35,
   attempts: 6,
   spawnRules: "director", // script only; no spawn_rules JSON, so one cap covers everything
-  lurkerChance: 0.3, // share of swarms that are one Lurker instead
-  lurkerGrade: 1, // only near players of this gradeIndex or higher
-  lurkerCap: 2,
+  /**
+   * Curses that come alone in place of a swarm, tried in this order. chance = share of the gatherings, grade = only near
+   * players of this gradeIndex or higher, cap = how many near one player, rest = ticks before the next one comes to that player.
+   * A gathering happens about every 15 seconds in the dark, while there is room.
+   */
+  kinds: {
+    "jjk:ganesha": { chance: 0.02, grade: 3, cap: 1, rest: 24000 },
+    "jjk:slit_woman": { chance: 0.06, grade: 2, cap: 1, rest: 8000 },
+    "jjk:latchkey": { chance: 0.06, grade: 2, cap: 1, rest: 8000 },
+    "jjk:mimic": { chance: 0.12, grade: 1, cap: 1, rest: 3000 },
+    "jjk:lurker": { chance: 0.3, grade: 1, cap: 3, rest: 0 },
+  },
 };
 
 /** Particle multiplier per player setting; `view` = how far effects are sent to that player. */

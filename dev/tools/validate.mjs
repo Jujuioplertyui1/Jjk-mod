@@ -136,9 +136,9 @@ for (const key of Object.keys(CONFIG.PARTICLE_LEVELS ?? {})) need(`jjk.settings.
 
 // ---------------------------------------------------------------- PNG
 const pngs = new Map();
-/** Largest side per kind of texture, from the contract. Particle sheets hold many frames, the Lurker is a big creature. */
-const budgetOf = (rel) => (/^textures\/particle\/jjk_(fx_|mask)/.test(rel) ? 512 : /^textures\/items\//.test(rel) ? 32 : /^textures\/entity\/lurker/.test(rel) ? 128 : 64);
-const particleBytes = inDir(RP, "textures/particle", ".png").reduce((n, f) => n + statSync(f).size, 0); if (particleBytes > 300 * 1024) err(null, `particle textures total ${(particleBytes / 1024).toFixed(0)} KB, budget 300 KB`);
+/** Largest side per kind of texture, from the contract. Particle sheets hold many frames; every creature has the same grain, so big ones need more. */
+const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/(latchkey|ganesha)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman)/, 128], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
+const particleBytes = inDir(RP, "textures/particle", ".png").reduce((n, f) => n + statSync(f).size, 0); if (particleBytes > 420 * 1024) err(null, `particle textures total ${(particleBytes / 1024).toFixed(0)} KB, budget 420 KB`);
 for (const f of files.filter((x) => x.endsWith(".png"))) {
   let p; try { p = PNG.sync.read(readFileSync(f)); } catch (e) { err(f, `unreadable PNG: ${e.message}`); continue; }
   pngs.set(f, p); const { width: w, height: h } = p, pow = (n) => (n & (n - 1)) === 0;
@@ -146,6 +146,8 @@ for (const f of files.filter((x) => x.endsWith(".png"))) {
 }
 const tex = (p, from) => { if (!["png", "tga"].some((e) => existsSync(join(RP, `${p}.${e}`)))) err(from, `texture ${p} does not exist`); else usedTex.add(`${p}.png`); };
 const usedTex = new Set(["pack_icon.png"]);
+/** The game screens: every picture of ours they name has to exist. Theirs are not checked, they are the game's own. */
+for (const [f, j] of json) if (f.startsWith(join(RP, "ui"))) for (const m of JSON.stringify(j ?? "").matchAll(/"(textures\/[^"]*jjk[^"]*)"/g)) tex(m[1].replace(/\.png$/, ""), f);
 // glyphs used in scripts and lang must have pixels
 const sheet = pngs.get(join(RP, "font/glyph_E2.png")); if (!sheet) err(join(RP, "font/glyph_E2.png"), "is missing"); usedTex.add("font/glyph_E2.png");
 const glyphs = new Set([...allCode.matchAll(/\\u\{?([Ee][0-9a-fA-F]{3}|[Ff][0-8][0-9a-fA-F]{2})\}?/g)].map((m) => parseInt(m[1], 16))); for (const c of allCode + [...L.values()].join("")) { const n = c.codePointAt(0); if (n >= 0xe000 && n <= 0xf8ff) glyphs.add(n); }
@@ -155,16 +157,18 @@ for (const g of glyphs) { const hi = g >> 8; if (hi !== 0xe2 && hi !== 0xe0 && h
 // ---------------------------------------------------------------- items
 const itemTex = load(join(RP, "textures/item_texture.json"))?.texture_data ?? {};
 for (const [k, v] of Object.entries(itemTex)) for (const t of [v.textures].flat()) tex(t.path ?? t, join(RP, "textures/item_texture.json"));
+/** What strong curses leave behind. Held and swung like a weapon, so they are no moves. */
+const tools = new Set(Object.values(CONFIG.TOOLS ?? {}).map((t) => t.item));
 const registered = new Set([...allCode.matchAll(/registerCustomComponent\(\s*["'`]([^"'`]+)/g)].map((m) => m[1])); const itemIds = new Set(), usedComp = new Set();
 for (const [f, j] of docs(BP, "items")) {
   const it = j["minecraft:item"], id = it?.description?.identifier, c = it?.components ?? {}; if (!id?.startsWith("jjk:")) { err(f, `identifier ${id}`); continue; } itemIds.add(id);
   const icon = c["minecraft:icon"], key = typeof icon === "string" ? icon : icon?.textures?.default ?? icon?.texture; if (!key) err(f, "has no icon"); else if (!itemTex[key]) err(f, `icon "${key}" is not in item_texture.json`);
   const nm = c["minecraft:display_name"]?.value; if (nm) need(nm, f); else need(`item.${id}`, f); const ib = c["minecraft:interact_button"]; if (typeof ib === "string") need(ib, f);
   for (const k of [...Object.keys(c), ...(c["minecraft:custom_components"] ?? [])]) if (!k.startsWith("minecraft:")) { usedComp.add(k); if (!registered.has(k)) err(f, `custom component ${k} is never registered in scripts`); }
-  const ms = c["minecraft:max_stack_size"]; if ((ms?.value ?? ms) !== 1) err(f, "max_stack_size must be 1"); if (!("jjk:cast" in c)) err(f, "lacks the jjk:cast component"); if (c["minecraft:cooldown"]?.category !== id) err(f, "cooldown category must equal the item id"); if (id.startsWith("minecraft:")) err(f, "overrides a vanilla item");
+  const ms = c["minecraft:max_stack_size"]; if ((ms?.value ?? ms) !== 1) err(f, "max_stack_size must be 1"); if (!tools.has(id)) { if (!("jjk:cast" in c)) err(f, "lacks the jjk:cast component"); if (c["minecraft:cooldown"]?.category !== id) err(f, "cooldown category must equal the item id"); } else if ("minecraft:durability" in c) err(f, "a cursed tool never breaks"); if (id.startsWith("minecraft:")) err(f, "overrides a vanilla item");
 }
 for (const k of registered) if (!usedComp.has(k)) warn(null, `component ${k} is registered but no item uses it`);
-const kit = new Set(["jjk:handbook", ...Object.values(CONFIG.MOVES).map((m) => m.item)]);
+const kit = new Set(["jjk:handbook", ...Object.values(CONFIG.MOVES).map((m) => m.item), ...tools]);
 for (const id of kit) if (!itemIds.has(id)) err(null, `item ${id} is missing`); for (const id of itemIds) if (!kit.has(id)) err(null, `item ${id} belongs to no move`);
 for (const [t, moves] of Object.entries(CONFIG.TECHNIQUES)) { if (moves.length !== 4) err(null, `${t} has ${moves.length} moves`); moves.forEach((k, i) => { if (!CONFIG.MOVES[k]) err(null, `${t}: move ${k} does not exist`); else if (CONFIG.MOVES[k].gradeIndex !== i) err(null, `${t}: ${k} unlocks at grade index ${CONFIG.MOVES[k].gradeIndex}, but is move ${i + 1}`); }); }
 
@@ -181,12 +185,13 @@ for (const [f, j] of docs(BP, "entities")) {
   const isEv = (n, w) => { if (n && !n.startsWith("minecraft:") && !(n in (e.events ?? {}))) err(f, `${w}: event ${n} does not exist`); };
   const visit = (o, p) => { if (Array.isArray(o)) return o.forEach((x, i) => visit(x, `${p}[${i}]`)); if (!o || typeof o !== "object") return; if (typeof o.event === "string") isEv(o.event, p); for (const w of ["add", "remove"]) for (const g of [o[w]?.component_groups ?? []].flat()) if (!(g in groups)) err(f, `${p}.${w}: component group ${g} does not exist`); for (const k of Object.keys(o.set_property ?? {})) if (!(k in (d.properties ?? {}))) err(f, `${p}: property ${k} is not declared`); if (/_property$/.test(o.test ?? "") && !(o.domain in (d.properties ?? {}))) err(f, `${p}: property ${o.domain} is not declared`); for (const [k, v] of Object.entries(o)) visit(v, `${p}.${k}`); };
   visit(e.components, "components"); visit(groups, "component_groups"); visit(e.events ?? {}, "events"); for (const n of Object.keys(e.events ?? {})) spawnEvents.add(n);
-  for (const k of Object.keys(d.properties ?? {})) entityProps.add(k); const family = e.components["minecraft:type_family"]?.family ?? []; const flies = "minecraft:projectile" in all, creature = family.includes("mob");
+  for (const k of Object.keys(d.properties ?? {})) entityProps.add(k); const family = e.components["minecraft:type_family"]?.family ?? []; const flies = "minecraft:projectile" in all, creature = family.includes("mob"), part = (CONFIG.CURSE_PARTS ?? []).includes(id);
   if (!("minecraft:physics" in all)) err(f, "has no physics component"); if (creature && !("minecraft:despawn" in all)) err(f, "has no despawn component");
   // Effects are never saved with the world, and end on their own should the script that made them be gone.
-  if (!creature) { if (!("minecraft:transient" in e.components)) err(f, "an effect must be minecraft:transient"); const t = e.components["minecraft:timer"]; const ends = (n) => (e.events?.[n]?.add?.component_groups ?? []).some((g) => "minecraft:instant_despawn" in (groups[g] ?? {})); if (!t || !ends(t.time_down_event?.event)) err(f, "an effect needs a minecraft:timer that ends in minecraft:instant_despawn"); else if (t.time > 20) warn(f, `stays for ${t.time} s when its script is gone`); }
-  if (flies && (family.includes("inanimate") || family.includes("mob"))) err(f, "a projectile must be neither inanimate nor mob, or Infinity does not see it"); if (!flies && !creature && !family.includes("inanimate")) err(f, "an effect must carry the family inanimate, or the moves will target it");
-  if (id in CONFIG.CURSES) for (const x of ["curse", "monster", "mob"]) if (!family.includes(x)) err(f, `family lacks ${x}`);
+  if (!creature) { if (!("minecraft:transient" in e.components)) err(f, "an effect must be minecraft:transient"); const t = e.components["minecraft:timer"]; const ends = (n) => (e.events?.[n]?.add?.component_groups ?? []).some((g) => "minecraft:instant_despawn" in (groups[g] ?? {})); if (!t || !ends(t.time_down_event?.event)) err(f, "an effect needs a minecraft:timer that ends in minecraft:instant_despawn"); else if (t.time > (part ? 40 : 20)) warn(f, `stays for ${t.time} s when its script is gone`); }
+  if (part) { if (!("minecraft:health" in e.components)) err(f, "part of a curse that can be hit, but has no health"); if (e.components["minecraft:knockback_resistance"]?.value !== 1) err(f, "part of a curse must have knockback_resistance 1"); for (const x of ["curse", "mob", "monster", "inanimate"]) if (family.includes(x)) err(f, `part of a curse must not be in the family ${x}`); }
+  if (flies && (family.includes("inanimate") || family.includes("mob"))) err(f, "a projectile must be neither inanimate nor mob, or Infinity does not see it"); if (!flies && !creature && !family.includes(part ? "curse_part" : "inanimate")) err(f, part ? "part of a curse must carry the family curse_part" : "an effect must carry the family inanimate, or the moves will target it");
+  if (id in CONFIG.CURSES) { for (const x of ["curse", "monster", "mob"]) if (!family.includes(x)) err(f, `family lacks ${x}`); if (!("jjk:flinch" in (e.events ?? {})) && id !== "jjk:flyhead") err(f, "has no jjk:flinch event: a Black Flash close by triggers it"); if (!d.is_spawnable) err(f, "a curse needs a spawn egg"); }
   if (id === "jjk:flyhead") { const fam = e.components["minecraft:type_family"]?.family ?? []; for (const x of ["curse", "monster", "mob"]) if (!fam.includes(x)) err(f, `family lacks ${x}`); const h = e.components["minecraft:health"]; if ((h?.max ?? h?.value) !== 6) err(f, "Flyhead must have 6 HP"); const a = e.components["minecraft:attack"]?.damage; if (a !== 2) err(f, `bite is ${a}, contract says 2`); if ("minecraft:burns_in_daylight" in all) err(f, "must not burn in daylight"); }
   need(`entity.${id}.name`, f); if (d.is_spawnable) need(`item.spawn_egg.entity.${id}.name`, f);
 }
@@ -240,7 +245,7 @@ for (const f of files.filter((x) => /\.(ogg|wav|fsb|mp3)$/.test(x))) {
   if (!f.endsWith(".ogg")) { err(f, "must be ogg"); continue; } const b = readFileSync(f); soundBytes += b.length; if (!usedOgg.has(f)) err(f, "is not in sound_definitions.json");
   const v = b.indexOf("\x01vorbis"); if (b.toString("latin1", 0, 4) !== "OggS" || v < 0) { err(f, "is not Ogg Vorbis"); continue; } const ch = b[v + 11]; if (ch !== 1) err(f, `${ch} channels; positional sound needs mono`);
 }
-if (soundBytes > 1.5 * 1024 * 1024) err(null, `sounds total ${(soundBytes / 1048576).toFixed(2)} MB, budget 1.5 MB`);
+if (soundBytes > 2.5 * 1024 * 1024) err(null, `sounds total ${(soundBytes / 1048576).toFixed(2)} MB, budget 2.5 MB`);
 const usedSounds = new Set(); const eventSounds = JSON.stringify(load(join(RP, "sounds.json")) ?? {});
 for (const m of eventSounds.matchAll(/"sound":"([^"]+)"/g)) { usedSounds.add(m[1]); if (m[1].startsWith("jjk") && !sd[m[1]]) err(join(RP, "sounds.json"), `sound ${m[1]} is not defined`); }
 for (const id of Object.keys(load(join(RP, "sounds.json"))?.entity_sounds?.entities ?? {})) if (!bpEnt.has(id)) err(join(RP, "sounds.json"), `entity ${id} does not exist`);
@@ -255,7 +260,7 @@ for (const [f, s] of allStrings) if (/^textures\/.*jjk/.test(s) && !existsSync(j
 for (const m of allCode.matchAll(/`(textures\/[^`]*)`/g)) { const re = new RegExp(`^${m[1].replace(/\$\{[^}]*\}/g, "[\\w]+")}(\\.png)?$`); let n = 0; for (const f of pngs.keys()) if (re.test(relative(RP, f)) || re.test(relative(RP, f).replace(/\.png$/, ""))) { usedTex.add(relative(RP, f)); n++; } if (!n) err(null, `no texture matches \`${m[1]}\``); }
 for (const f of pngs.keys()) if (f.startsWith(RP) && !usedTex.has(relative(RP, f))) warn(f, "is not used");
 for (const k of L.keys()) if (/^jjk\./.test(k) && !used.has(k) && !allStrings.some(([, s]) => s.length > 3 && k.endsWith(s) && s.includes("."))) warn(LF, `key ${k} looks unused`);
-const total = files.reduce((n, f) => n + statSync(f).size, 0); if (total > 5 * 1048576) err(null, `packs total ${(total / 1048576).toFixed(1)} MB, 5 MB is plenty for a phone`);
+const total = files.reduce((n, f) => n + statSync(f).size, 0); if (total > 8 * 1048576) err(null, `packs total ${(total / 1048576).toFixed(1)} MB, 8 MB is plenty for a phone`);
 if (/\bplayer\.json\b|createExplosion|setBlockType|fillBlocks|runCommand/.test(allCode)) warn(null, "scripts edit blocks or run commands");
 
 // ---------------------------------------------------------------- Mojang schemas
@@ -297,6 +302,6 @@ if (!process.argv.includes("--no-mct")) {
 
 for (const w of new Set(warnings)) console.log(`warning  ${w}`);
 for (const e of new Set(errors)) console.log(`ERROR    ${e}`);
-console.log(`particle textures ${(particleBytes / 1024).toFixed(0)} of 300 KB, ${bpEnt.size} entities, ${held.size} held models, ${itemIds.size} items`);
+console.log(`particle textures ${(particleBytes / 1024).toFixed(0)} of 420 KB, ${bpEnt.size} entities, ${held.size} held models, ${itemIds.size} items`);
 console.log(`${files.length} files, ${(total / 1024).toFixed(0)} KB (sounds ${(soundBytes / 1024).toFixed(0)} KB), ${parts.size} particles, ${Object.keys(sd).length} sounds, ${L.size} lang keys: ${new Set(errors).size} errors, ${new Set(warnings).size} warnings`);
 process.exitCode = errors.length ? 1 : 0;

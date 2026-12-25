@@ -10,7 +10,7 @@ test("save: a player from v0.1 keeps grade, XP, records and settings, and starts
   const old = '{"v":1,"ce":87.5,"xp":420,"gradeIndex":2,"kills":61,"blackFlashes":19,"bestChain":4,"settings":{"particles":"high","hud":false,"ambience":false}}';
   const slots = Array(36).fill(undefined), saved = new Map([["p-Yuji", { dyn: new Map([[KEY, old]]), slots, tags: new Set(), hp: 14 }]]); const W = await boot({ noCurses: true, saved });
   for (const [i, id] of ["minecraft:iron_sword", "jjk:blue", "jjk:red", "jjk:infinity", "jjk:handbook"].entries()) slots[i] = new W.mc.ItemStack(id);
-  const p = await W.join("Yuji"); await W.run(60); const s = W.st(p); assert.deepEqual([s.technique, s.xp, s.gradeIndex, s.kills, s.blackFlashes, s.bestChain, s.settings], ["limitless", 420, 2, 61, 19, 4, { particles: "high", hud: false, ambience: false }]);
+  const p = await W.join("Yuji"); await W.run(60); const s = W.st(p); assert.deepEqual([s.technique, s.xp, s.gradeIndex, s.kills, s.blackFlashes, s.bestChain, s.settings], ["limitless", 420, 2, 61, 19, 4, { particles: "high", hud: false, ambience: false, plain: false }]);
   for (const id of ["blue", "red", "infinity", "handbook"]) assert.equal(countItem(p, `jjk:${id}`), 1, id); assert.equal(countItem(p, "jjk:hollow_purple"), 0); assert.equal(countItem(p, "minecraft:iron_sword"), 1); assert.ok(!toastSeen(W, p, "welcome"), "greeted like a stranger");
   W.use(p, "jjk:blue"); await W.run(40); W.leave(p); const now = JSON.parse(W.$.saved.get(p.id).dyn.get(KEY)); assert.equal(now.technique, "limitless"); assert.equal(now.xp, 420); clean(W);
 });
@@ -37,3 +37,13 @@ test("one broken player does not stop the others", async () => {
 });
 test("leaving frees the state", async () => { const { W, p } = await solo(); W.leave(p); await W.run(3); assert.equal([...W.state.allStates()].length, 0); for (let i = 0; i < 20; i++) { const q = await W.join(`x${i}`); await W.run(2); W.leave(q); } await W.run(100); assert.equal([...W.state.allStates()].length, 0); clean(W); });
 test("first join: welcome toast once", async () => { const W = await boot({ noCurses: true }); const p = await W.join("New"); await W.run(80); assert.ok(toastSeen(W, p, "welcome")); W.leave(p); const t = W.tick; const q = await W.join("New"); await W.run(80); assert.ok(!toastSeen(W, q, "welcome", t), "welcome repeated on rejoin"); clean(W); });
+test("journal: meeting, first and later kills, saved and loaded, nonsense ignored", async () => {
+  const { W, p, st } = await solo(); const fly = "jjk:flyhead"; assert.deepEqual(st().journal, {});
+  const f = W.spawn(fly, { x: 1.5, y: 65, z: 2.5 }); W.attack(p, f, 1); await W.run(2); assert.equal(st().journal[fly], 0, "met"); assert.equal(st().kills, 0);
+  f.hp = 1; f.immuneUntil = -1; W.attack(p, f, 5); await W.run(2); assert.equal(st().journal[fly], 1); assert.equal(st().kills, 1);
+  W.state.saveState(p.$h); const saved = new Map([[p.id, { dyn: p.dyn, slots: p.inv.slots, tags: p.tags, hp: 20 }]]);
+  const again = await boot({ noCurses: true, saved }); const q = await again.join("Yuji"); await again.run(5); assert.equal(again.st(q).journal[fly], 1, "lost on reload");
+  for (const journal of [5, null, "x", [1], { "jjk:flyhead": -2 }, { "jjk:flyhead": "9" }, { "minecraft:pig": 4 }, { "jjk:flyhead": null }]) {
+    const w = await boot({ noCurses: true, saved: new Map([["p-Yuji", { dyn: new Map([["jjk:save", JSON.stringify({ v: 1, journal })]]), slots: Array(36).fill(undefined), tags: new Set(), hp: 20 }]]) }); const x = await w.join("Yuji"); await w.run(5); assert.deepEqual(w.st(x).journal, {}, JSON.stringify(journal)); clean(w);
+  }
+});

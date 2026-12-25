@@ -306,6 +306,7 @@ class Ent {
   constructor(typeId, dim, loc, id) {
     this.isEnt = true; this.typeId = typeId; this.id = id ?? String(-4294967296 + nextId++); this.dim = dim; this.loc = { ...loc }; this.vel = { x: 0, y: 0, z: 0 }; this.rot = { x: 0, y: 0 };
     this.tags = new Set(); this.dyn = new Map(); this.props = new Map(); this.effects = new Map(); this.gone = false; this.dead = false; this.born = $.tick; this.immuneUntil = -1; this.lastDmg = 0; this.nameTag = ""; this.name = ""; this.gameMode = "Survival"; this.groups = [];
+    this.riders = []; this.mount = undefined; this.timer = undefined;
     this.isSneaking = false; this.nameplateDepthTested = false; this.nameplateRenderDistance = 64; this.sprint = false; this.fly = false; this.jump = false; this.events = [];
     this.def = pack.entities.get(typeId); const own = this.def?.components["minecraft:projectile"]; this.isProj = !!own || PROJ.test(typeId); this.gravity = own?.gravity ?? SHOTS[typeId] ?? .05; this.fire = 0;
     for (const [k, p] of Object.entries(this.def?.description?.properties ?? {})) this.props.set(k, typeof p.default === "string" ? (p.type === "enum" ? p.default : 0) : p.default ?? (p.type === "bool" ? false : p.type === "enum" ? p.values[0] : p.range?.[0] ?? 0));
@@ -356,6 +357,16 @@ class Ent {
     else if (id === "minecraft:type_family") c = mk("EntityTypeFamilyComponent", { isValid: true, hasTypeFamily: (f) => self.fam.has(f), getTypeFamilies: () => [...self.fam] });
     else if (id === "minecraft:movement") { let cur = .1; c = mk("EntityMovementComponent", { isValid: true, currentValue: cur, defaultValue: .1, effectiveMax: 3e38, effectiveMin: 0, setCurrentValue() { return true; }, resetToDefaultValue() {} }); }
     else if (id === "minecraft:tameable" && this.typeId === "minecraft:wolf") c = mk("EntityTameableComponent", { isValid: true, isTamed: !!this.owner, tamedToPlayer: this.owner?.$h, tamedToPlayerId: this.owner?.id });
+    else if (id === "minecraft:rideable" && this.comps()[id]) {
+      const own = () => { const r = self.comps()[id]; if (!r) throw new E.InvalidEntityComponentError("rideable"); return r; };
+      c = mk("EntityRideableComponent", {
+        get isValid() { return !self.gone && !!self.comps()[id]; }, get seatCount() { return own().seat_count ?? 1; }, controllingSeat: 0, crouchingSkipInteract: true, interactText: "", passengerMaxWidth: 0, pullInEntities: false, riderCanInteract: false,
+        getFamilyTypes: () => own().family_types ?? [], getSeats: () => [], getRiders: () => self.riders.map((r) => r.$h),
+        addRider(h) { const r = raw(h); if (!(r instanceof Ent)) throw new TypeError("addRider(entity)"); if (r.gone || r.dead || r.mount || self.riders.length >= (own().seat_count ?? 1) || !(own().family_types ?? []).some((f) => r.fam.has(f))) return false; r.mount = self; self.riders.push(r); return true; },
+        ejectRider(h) { dismount(raw(h)); }, ejectRiders() { for (const r of [...self.riders]) dismount(r); },
+      });
+      return c; // the seat can come and go with a component group
+    }
     if (c) this.compCache.set(id, c); return c;
   }
   hasComponent(n) { return !!this.getComponent(n) || (n.includes(":") ? n : `minecraft:${n}`) in this.comps(); } getComponents() { return []; }
@@ -410,7 +421,9 @@ function die(e, src) {
   fire("entityDie", () => ({ deadEntity: e.$h, damageSource: src }));
   if (e.isPlayer) for (let i = 0; i < e.inv.size; i++) { const s = e.inv.slots[i]; if (s && !s.keepOnDeath) e.inv.slots[i] = undefined; }
 }
-export function gone(e) { if (e.gone) return; emitBefore("entityRemove", { removedEntity: e.$h }); const { id, typeId } = e; e.gone = true; $.entities.delete(id); fire("entityRemove", () => ({ removedEntityId: id, typeId })); }
+/** Off its seat: told to, by sneaking, or because the seat is gone. */
+export function dismount(r) { const m = r?.mount; if (!m) return; r.mount = undefined; m.riders = m.riders.filter((x) => x !== r); }
+export function gone(e) { if (e.gone) return; for (const r of [...e.riders]) dismount(r); dismount(e); emitBefore("entityRemove", { removedEntity: e.$h }); const { id, typeId } = e; e.gone = true; $.entities.delete(id); fire("entityRemove", () => ({ removedEntityId: id, typeId })); }
 
 class Ply extends Ent {
   constructor(name, dim, loc, id) {
@@ -422,7 +435,7 @@ class Ply extends Ent {
     }, () => !this.gone);
     this.camera = api("Camera", { isValid: true, addShake(o) { vlog("shakes", { p: self.name, o }); }, stopShaking() {}, fade(o) { vlog("shakes", { p: self.name, fade: o }); }, clear() {}, setFov() {}, setCamera() {} }, () => !this.gone);
     this.inputInfo = api("InputInfo", { lastInputModeUsed: "Touch", touchOnlyAffectsHotbar: true, getButtonState: (b) => self.buttons[b] ?? "Released", getMovementVector: () => ({ ...self.move }) }, () => !this.gone);
-    this.clientSystemInfo = { locale: "en_US", platformType: "Mobile", memoryTier: 2, maxRenderDistance: 16 }; this.graphicsMode = "Simple"; this.inputPermissions = { setPermissionCategory() {}, isPermissionCategoryEnabled: () => true }; this.playerPermissionLevel = 1;
+    this.clientSystemInfo = { locale: "en_US", platformType: "Mobile", memoryTier: 2, maxRenderDistance: 16 }; this.graphicsMode = "Simple"; this.inputPermissions = api("PlayerInputPermissions", { setPermissionCategory() { throw new Error("never take the controls away from a player: a script that stops halfway would leave them stuck"); }, isPermissionCategoryEnabled: () => true }); this.playerPermissionLevel = 1;
   }
   get isJumping() { return this.jump; } get isFlying() { return this.fly; } get isGliding() { return false; } get isEmoting() { return false; }
   getGameMode() { return this.gameMode; } setGameMode(g) { this.gameMode = g; }
@@ -572,7 +585,14 @@ function fly(e) {
   }
   v.y -= e.gravity; if (e.loc.y < e.dim.min - 10) gone(e);
 }
-/** Told to go, or an effect whose own timer ran out (12 s took 241 ticks on the real server). The timers of creatures are not played. */
+/** Timers of creatures: only played for tests that ask for it ($.creatureTimers), because nothing else of their own behaviour is. */
+function tickTimer(e) {
+  const t = e.comps()["minecraft:timer"]; if (e.timer?.t !== t) e.timer = t && { t, at: $.tick + Math.max(1, Math.round([t.time].flat()[0] * 20)) };
+  if (!e.timer || $.tick < e.timer.at) return; const n = t.time_down_event?.event; if (t.looping === false) e.timer.at = Infinity; else e.timer.at += Math.max(1, Math.round([t.time].flat()[0] * 20));
+  if (n) { e.event(n); fire("dataDrivenEntityTrigger", () => ({ entity: e.$h, eventId: n, getModifiers: () => [] })); }
+}
+const falls = (e) => { const p = e.def?.components["minecraft:physics"]; return !e.def || (p && p.has_gravity !== false && e.fam.has("curse") && !Object.keys(e.def.components).some((k) => /can_fly|\.(fly|hover)$/.test(k))); };
+/** Told to go, or an effect whose own timer ran out (12 s took 241 ticks on the real server). */
 function expired(e) {
   if (e.comps()["minecraft:instant_despawn"]) return true; const t = e.def.components["minecraft:timer"]; if (!t || $.tick - e.born <= t.time * 20) return false;
   return [e.def.events?.[t.time_down_event?.event]?.add?.component_groups ?? []].flat().some((g) => e.def.component_groups?.[g]?.["minecraft:instant_despawn"]);
@@ -581,9 +601,11 @@ export function physics() {
   for (const e of [...$.entities.values()]) {
     if (e.dead && !e.isPlayer && $.tick - e.deadAt >= 20) { gone(e); continue; }
     if (e.def && expired(e)) { gone(e); continue; }
-    if (e.dead) continue; if (e.isProj) { fly(e); continue; }
-    const v = e.vel; if (!v.x && !v.y && !v.z && (e.def || e.isOnGround)) continue;
-    if (!e.def && !e.isOnGround) v.y -= .08;
+    if (e.dead) { dismount(e); continue; } if (e.isProj) { fly(e); continue; }
+    if ($.creatureTimers && e.def && !e.gone) tickTimer(e);
+    if (e.mount) { const m = e.mount; e.dim = m.dim; e.loc = { x: m.loc.x, y: m.loc.y + .5, z: m.loc.z }; e.vel = { x: 0, y: 0, z: 0 }; continue; }
+    const v = e.vel; if (!v.x && !v.y && !v.z && (!falls(e) || e.isOnGround)) continue;
+    if (falls(e) && !e.isOnGround) v.y -= .08;
     const n = { x: e.loc.x + v.x, y: e.loc.y + v.y, z: e.loc.z + v.z };
     if (!e.dim.solidAt({ x: n.x, y: e.loc.y + .1, z: e.loc.z })) e.loc.x = n.x; else v.x = 0; if (!e.dim.solidAt({ x: e.loc.x, y: e.loc.y + .1, z: n.z })) e.loc.z = n.z; else v.z = 0;
     if (!e.dim.solidAt({ x: e.loc.x, y: n.y, z: e.loc.z })) e.loc.y = n.y; else { if (v.y < 0) e.loc.y = Math.floor(e.loc.y + 1e-6); v.y = 0; }

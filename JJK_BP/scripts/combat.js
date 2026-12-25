@@ -6,11 +6,12 @@
  */
 import { EntityDamageCause, EntitySwingSource, GameMode, Player, system, world } from "@minecraft/server";
 import { giveKit } from "./abilities.js";
+import { farewell, isHidden, leaveSpoils } from "./brain.js";
 import { BLACK_FLASH, CURSES, GRADES, LOOP, PVP } from "./config.js";
 import { scatterCurses } from "./curses.js";
 import * as fx from "./fx.js";
 import { infinityBlocks } from "./infinity.js";
-import { addXp, getState, inZone, moveBeat, output, spendCe } from "./state.js";
+import { addXp, getState, inZone, meet, moveBeat, output, recordKill, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -108,6 +109,12 @@ export function isValidTarget(attacker, entity) {
   return (entity.getComponent("minecraft:health")?.currentValue ?? 0) > 0;
 }
 
+/** How much of a pull or a push gets through: a mountain hardly moves, and what stands in the ground not at all. @param {Entity} entity */
+export function gripOn(entity) {
+  if (Object.hasOwn(CURSES, entity.typeId)) return CURSES[/** @type {keyof typeof CURSES} */ (entity.typeId)].grip;
+  return entity.getComponent("minecraft:type_family")?.hasTypeFamily("curse_part") ? 0 : 1;
+}
+
 /** @param {Entity} attacker @param {Vector3} location @param {number} radius @returns {Entity[]} */
 export function targetsNear(attacker, location, radius) {
   try {
@@ -128,7 +135,8 @@ export function targetsNear(attacker, location, radius) {
 export function push(entity, force, vertical) {
   if (!entity?.isValid || ![force.x, force.z, vertical].every(Number.isFinite)) return;
   try {
-    entity.applyKnockback({ x: force.x, z: force.z }, vertical);
+    const grip = gripOn(entity);
+    if (grip > 0) entity.applyKnockback({ x: force.x * grip, z: force.z * grip }, vertical * grip);
   } catch {
     // some entities cannot be knocked back
   }
@@ -254,15 +262,17 @@ function onDeath({ deadEntity, damageSource }) {
   const typeId = deadEntity.typeId;
   if (!Object.hasOwn(CURSES, typeId)) return;
   const curse = CURSES[/** @type {keyof typeof CURSES} */ (typeId)];
-  attempt("exorcise", () => fx.exorcise(deadEntity.dimension, deadEntity.location, curse.size));
-
   const last = credits.get(deadEntity.id);
   credits.delete(deadEntity.id);
   const recent = last && system.currentTick - last.tick <= CREDIT_TICKS ? world.getEntity(last.playerId) : undefined;
-  const player = killer instanceof Player ? killer : recent;
-  if (!(player instanceof Player) || !player.isValid) return;
+  const player = killer instanceof Player ? killer : recent instanceof Player ? recent : undefined;
+  attempt("exorcise", () => {
+    if (!farewell(deadEntity, player)) fx.exorcise(deadEntity.dimension, deadEntity.location, curse.size);
+  });
+  if (!player?.isValid) return;
 
-  getState(player).kills++;
+  const first = recordKill(player, typeId);
+  attempt("spoils", () => leaveSpoils(deadEntity, player, first));
   const { gained, gradeUp } = addXp(player, curse.xp);
   if (!gradeUp) {
     toast(player, "jjk.toast.exorcised", [String(gained)], "good");
@@ -271,6 +281,12 @@ function onDeath({ deadEntity, damageSource }) {
   fx.gradeUp(player);
   giveKit(player);
   toast(player, "jjk.toast.grade_up", [GRADES[getState(player).gradeIndex].id], "epic");
+}
+
+/** Blood drawn on either side: from now on this curse has a page in the journal. @param {Player} player @param {Entity} curse */
+function introduce(player, curse) {
+  if (!Object.hasOwn(CURSES, curse.typeId) || isHidden(curse) || !meet(player, curse.typeId)) return;
+  toast(player, "jjk.toast.met", [curse.typeId], "good");
 }
 
 // ---------------------------------------------------------------- events
@@ -301,6 +317,8 @@ export function registerCombat() {
     if (attacker instanceof Player && damageSource.cause === EntityDamageCause.entityAttack) {
       attempt("black flash", () => commitFlash(attacker, hurtEntity.id, hurtEntity));
     }
+    if (attacker instanceof Player) attempt("journal", () => introduce(attacker, hurtEntity));
+    else if (attacker?.isValid && hurtEntity instanceof Player) attempt("journal", () => introduce(hurtEntity, attacker));
   });
 
   // Every contact counts, including ones hurt immunity swallowed: that is what makes spam reset the rhythm.

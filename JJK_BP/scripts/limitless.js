@@ -3,7 +3,7 @@
  */
 import { system } from "@minecraft/server";
 import { beginCast, endCast, startEffect } from "./abilities.js";
-import { push, targetsNear, techniqueDamage } from "./combat.js";
+import { gripOn, push, targetsNear, techniqueDamage } from "./combat.js";
 import { LOOP, MOVES } from "./config.js";
 import * as fx from "./fx.js";
 import { add, bodyCentre, canSee, clearDistance, fitsPlayer, isSafeToStand, length, nearestOnRay, safely, sub } from "./space.js";
@@ -77,8 +77,10 @@ function pullToward(target, point, pull) {
     push(target, { x: wanted.x, z: wanted.z }, Math.max(0, wanted.y));
     return;
   }
+  const steer = BLUE_STEER * gripOn(target);
+  if (steer <= 0) return;
   const error = sub(wanted, target.getVelocity());
-  target.applyImpulse({ x: error.x * BLUE_STEER, y: error.y * BLUE_STEER, z: error.z * BLUE_STEER });
+  target.applyImpulse({ x: error.x * steer, y: error.y * steer, z: error.z * steer });
 }
 
 // ---------------------------------------------------------------- warp

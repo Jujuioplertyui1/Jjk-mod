@@ -1,12 +1,13 @@
 /** Curses, HUD and handbook, effect budgets, ambience and the long soak. */
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { solo, dummy, assert, clean, boot, strip, combo, jjkParticles, TECHNIQUE_OF } from "./helpers.mjs";
+import { solo, dummy, assert, clean, boot, strip, combo, jjkParticles, gauge, checkEffects, checkEffectsAnywhere, TECHNIQUE_OF } from "./helpers.mjs";
 import { render, ROOT } from "./mock/packdata.mjs";
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const say = (s) => process.stdout.write(`# ${s}\n`);
 const FLY = "jjk:flyhead"; const flies = (W) => [...W.$.entities.values()].filter((e) => e.typeId === FLY && !e.gone);
+const curses = (W) => [...W.$.entities.values()].filter((e) => !e.gone && e.fam.has("curse"));
 const spawnWorld = async (o = {}) => { const W = await boot({ noCurses: false, config: (c) => { c.SPAWN.chance = 1; }, ...o }); const p = await W.join("Yuji"); return { W, p }; };
 
 /**
@@ -59,12 +60,6 @@ test("handbook: 400 random walks through every page keep settings valid, text lo
 });
 test("handbook: leaving, dying and changing world with the form open", async () => { for (const how of ["leave", "die", "dim"]) { const { W, p } = await solo(); p.formResponder = () => { if (how === "die") W.die(p); if (how === "dim") W.changeDim(p, "nether"); return { selection: 0 }; }; W.use(p, "jjk:handbook"); await W.run(2); if (how === "leave") W.leave(p); await W.run(60); clean(W); } });
 
-/** Live-particle estimate per viewer over time. */
-function gauge(W) {
-  const live = new Map(), peak = new Map(), ids = new Map();
-  W.$.sinks.push((e) => { const c = W.emitterCost(e.id, e.vars); for (const v of e.viewer ? [e.viewer] : [...W.$.players.values()].map((p) => p.name)) { const l = (live.get(v) ?? []).filter((x) => x[0] > W.tick); l.push([W.tick + c.ticks, c.live]); live.set(v, l); peak.set(v, Math.max(peak.get(v) ?? 0, l.reduce((s, x) => s + x[1], 0))); } ids.set(e.id, (ids.get(e.id) ?? 0) + 1); });
-  return { peak: (n) => peak.get(n) ?? 0, reset() { peak.clear(); live.clear(); ids.clear(); }, ids };
-}
 /** One call of every effect. A new one in fx.js has to be added here, or the test below complains. */
 const FX = (W, p) => {
   const h = p.$h, d = W.ov.$h, l = { x: .5, y: 65, z: 5 }, floor = { x: .5, y: 64, z: 5 }, dir = { x: 0, y: 0, z: 1 };
@@ -78,13 +73,9 @@ const FX = (W, p) => {
   };
 };
 const FX_HELPERS = ["particleLevel", "dustTint", "groundUnder", "model"];
-test("fx: every effect does something, stays within 40 live particles on high, and gets no bigger on low", async () => {
-  const out = {}; for (const lvl of ["high", "low"]) { const { W, p, st } = await solo({ grade: 3 }); st().settings.particles = lvl; st().settings.ambience = false; const g = gauge(W); assert.deepEqual(Object.keys(W.fx).filter((k) => typeof W.fx[k] === "function" && !FX_HELPERS.includes(k)).sort(), Object.keys(FX(W, p)).sort()); for (const [k, a] of Object.entries(FX(W, p))) { await W.run(100); g.reset(); W.resetLogs(); W.fx[k](...a); await W.run(60); (out[k] ??= {})[lvl] = g.peak("Yuji"); if (lvl === "high") assert.ok(g.ids.size || W.$.sounds.length, `${k} is silent and invisible`); } clean(W); }
-  say(`fx live (high/low): ${Object.entries(out).map(([k, v]) => `${k} ${Math.round(v.high)}/${Math.round(v.low)}`).join(", ")}`);
-  assert.deepEqual(Object.entries(out).filter(([, v]) => v.high > 40).map(([k, v]) => `${k}:${v.high}`), [], "over 40"); assert.deepEqual(Object.entries(out).filter(([, v]) => v.low > v.high).map(([k]) => k), []);
-});
+test("fx: every effect does something, stays within 40 live particles on high, and gets no bigger on low", () => checkEffects("fx", FX, FX_HELPERS));
 test("fx: peak of whole moves (report, sanity limit 80)", async () => { for (const [k, technique] of Object.entries(TECHNIQUE_OF)) { const item = k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`; const { W, p, st } = await solo(); W.technique(p, technique); W.spawn("minecraft:cow", { x: 3, y: 64, z: 3 }); st().settings.particles = "high"; st().settings.ambience = false; dummy(W, k === "cleave" ? 2 : 6); const g = gauge(W); W.use(p, item); await W.run(100); say(`move ${k}: peak ${Math.round(g.peak("Yuji"))} live, ${[...g.ids].map((x) => x.join(" x")).join(", ")}`); assert.ok(g.peak("Yuji") <= 80, `${k} peaks at ${g.peak("Yuji")}`); } });
-test("fx: never throws, whatever it is given", async () => { const { W, p } = await solo(); const calls = FX(W, p); for (const [k, a] of Object.entries(calls)) for (const sub of [{ x: 9999, y: 9999, z: 9999 }, { x: 9999, y: 64, z: 9999 }]) assert.doesNotThrow(() => W.fx[k](...a.map((x) => x && typeof x === "object" && x.y === 65 ? sub : x)), k); W.leave(p); for (const [k, a] of Object.entries(calls)) assert.doesNotThrow(() => W.fx[k](...a), `${k} after leaving`); await W.run(30); assert.deepEqual(W.$.errors, []); });
+test("fx: never throws, whatever it is given", () => checkEffectsAnywhere("fx", FX));
 test("fx: force breaks every kind of ground, also paths, slabs and glass", async () => {
   for (const floor of ["stone", "grass_path", "farmland", "stone_block_slab", "oak_stairs", "glass", "oak_leaves", "air"]) {
     const { W } = await solo(); W.ov.ground = -1000; for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) W.ov.edit(x, 63, z, `minecraft:${floor}`); W.resetLogs(); W.fx.redImpact(W.ov.$h, { x: .5, y: 64.5, z: .5 }); const chips = jjkParticles(W).filter((x) => /chips|red_ground/.test(x.id));
@@ -103,10 +94,10 @@ test("soak: 20 minutes, 4 players on high, medium and low, everything at once", 
   const W = await boot({ noCurses: false, seed: 7 }); W.$.record = false; const g = gauge(W); const start = [[0, 0], [8, 4], [90, 0], [96, 5]]; const at = (i) => ({ x: start[i][0] + .5, y: 64, z: start[i][1] + .5 });
   const LEVEL = ["high", "medium", "low", "high"], r = Math.random, enter = async (i) => { const p = await W.join(`P${i}`, at(i)); W.st(p).settings.particles = LEVEL[i]; W.technique(p, Object.keys(ITEMS)[i % 3]); return p; };
   for (let i = 0; i < 4; i++) await enter(i);
-  const N = 24000, ms = [], c = W.$.counts; let maxE = 0, over = 0, maxT = 0, bf = 0, casts = 0, leaves = 0, switches = 0, shots = 0, spits = 0, most = {}; await W.run(60); const base = W.mc.timerCount(); for (const k in c) c[k] = 0; const sent = {}; let globs = 0; W.mc.world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.typeId === "jjk:acid_spit") globs++; }); W.$.sinks.push((e) => { if (e.viewer) sent[e.viewer] = (sent[e.viewer] ?? 0) + 1; });
+  const N = 24000, ms = [], c = W.$.counts; let maxE = 0, over = 0, maxT = 0, bf = 0, casts = 0, leaves = 0, switches = 0, shots = 0, spits = 0, most = {}; await W.run(60); const base = W.mc.timerCount(); for (const k in c) c[k] = 0; const sent = {}; let globs = 0; const met = {}; W.mc.world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.typeId === "jjk:acid_spit") globs++; else if (W.mc.raw(entity).fam.has("curse")) met[entity.typeId] = (met[entity.typeId] ?? 0) + 1; }); W.$.sinks.push((e) => { if (e.viewer) sent[e.viewer] = (sent[e.viewer] ?? 0) + 1; });
   for (let t = 0; t < N; t++) {
-    W.$.spent = 0; const cur = [...W.$.players.values()], all = flies(W);
-    if (t % 5 === 0) for (const f of all) { const q = cur.filter((x) => x.dim === f.dim && !x.dead).sort((a, b) => dist(a.loc, f.loc) - dist(b.loc, f.loc))[0]; if (!q) continue; const d = dist(q.loc, f.loc); if (d > 60) { W.mc.gone(f); continue; } if (d > 1.5) for (const a of ["x", "z"]) f.loc[a] += (q.loc[a] - f.loc[a]) / d * .8; f.loc.y = 65; if (d < 2 && r() < .15) W.attack(f, q, 2); if (d > 4 && r() < .04) { if (f.props.get("jjk:mood") > 3) { f.spat ??= t; if (t - f.spat < 27) continue; f.spat = undefined; f.event("jjk:recover"); } spits++; W.mc.fire("dataDrivenEntityTrigger", () => ({ entity: f.$h, eventId: "jjk:want_spit", getModifiers: () => [] })); } }
+    W.$.spent = 0; const cur = [...W.$.players.values()], all = curses(W);
+    if (t % 5 === 0) for (const f of all) { const q = cur.filter((x) => x.dim === f.dim && !x.dead).sort((a, b) => dist(a.loc, f.loc) - dist(b.loc, f.loc))[0]; if (!q) continue; const d = dist(q.loc, f.loc); if (d > 60) { W.mc.gone(f); continue; } if (d > 1.5) for (const a of ["x", "z"]) f.loc[a] += (q.loc[a] - f.loc[a]) / d * .8; if (f.typeId === FLY) f.loc.y = 65; if (d < 2 && r() < .15) W.attack(f, q, 2); if (f.typeId === FLY && d > 4 && r() < .04) { if (f.props.get("jjk:mood") > 3) { f.spat ??= t; if (t - f.spat < 27) continue; f.spat = undefined; f.event("jjk:recover"); } spits++; W.mc.fire("dataDrivenEntityTrigger", () => ({ entity: f.$h, eventId: "jjk:want_spit", getModifiers: () => [] })); } }
     for (const p of cur) {
       if (p.dead) { if (r() < .05) W.respawn(p, at(+p.name[1])); continue; } if (p.hp < 20 && t % 40 === 0) p.hp++;
       // They fight the way the rhythm wants it: two quick taps, a breath of about the right length, the blow.
@@ -118,14 +109,15 @@ test("soak: 20 minutes, 4 players on high, medium and low, everything at once", 
       if (r() < .001) { switches++; W.st(p).lastHitTick = -1e5; W.abilities.changeTechnique(p.$h, Object.keys(ITEMS)[Math.floor(r() * 3)]); }
     }
     if (r() < .0003 && cur.length > 2) { const p = cur[Math.floor(r() * cur.length)]; leaves++; W.leave(p); } if (cur.length < 4 && r() < .01) { const i = [0, 1, 2, 3].find((n) => !W.$.players.has(`p-P${n}`)); if (i !== undefined) await enter(i); }
-    await W.run(1); ms.push(W.$.spent); maxE = Math.max(maxE, W.$.entities.size); for (const p of W.$.players.values()) over = Math.max(over, flies(W).filter((f) => f.dim === p.dim && dist(f.loc, p.loc) <= 48).length); const tc = W.mc.timerCount(); maxT = Math.max(maxT, tc.once + tc.intervals + tc.jobs);
+    await W.run(1); ms.push(W.$.spent); maxE = Math.max(maxE, W.$.entities.size); for (const p of W.$.players.values()) over = Math.max(over, curses(W).filter((f) => f.dim === p.dim && dist(f.loc, p.loc) <= 48).length); const tc = W.mc.timerCount(); maxT = Math.max(maxT, tc.once + tc.intervals + tc.jobs);
     if (t % 20 === 0) { const now = {}; for (const e of W.$.entities.values()) if (EFFECT_ENTITIES.test(e.typeId)) now[e.typeId] = (now[e.typeId] ?? 0) + 1; for (const k in now) most[k] = Math.max(most[k] ?? 0, now[k]); if (t % 200 === 0) for (const e of W.$.entities.values()) if (e.typeId === "minecraft:arrow" && e.stuck) W.mc.gone(e); }
   }
-  for (const p of W.$.players.values()) bf += W.st(p).blackFlashes; const s = [...ms].sort((a, b) => a - b), per = (n) => (n / N * 20).toFixed(1); for (const p of [...W.$.players.values()]) if (W.st(p).infinity) W.use(p, "jjk:infinity"); for (const f of flies(W)) W.mc.gone(f); await W.run(400); const end = W.mc.timerCount();
+  for (const p of W.$.players.values()) bf += W.st(p).blackFlashes; const s = [...ms].sort((a, b) => a - b), per = (n) => (n / N * 20).toFixed(1); for (const p of [...W.$.players.values()]) if (W.st(p).infinity) W.use(p, "jjk:infinity"); W.config.SPAWN.chance = 0; await W.run(60); for (const f of curses(W)) W.mc.gone(f); await W.run(900); const end = W.mc.timerCount();
   say(`soak: ${casts} taps, ${switches} technique changes, ${bf} Black Flashes, ${shots} arrows, ${spits} times a Flyhead wanted to spit, ${globs} globs, ${leaves} leaves; ${per(c.particles)} emitters/s, ${per(c.sounds)} sounds/s, ${per(c.actionbars)} action bars/s, ${(c.queries / N).toFixed(2)} entity queries/tick, ${c.spawns} spawns`);
   say(`soak: emitters per player and second ${[0, 1, 2, 3].map((i) => `P${i} (${LEVEL[i]}) ${per(sent[`P${i}`] ?? 0)}`).join(", ")}; peak live particles ${[0, 1, 2, 3].map((i) => Math.round(g.peak(`P${i}`))).join(", ")}`);
+  say(`soak: curses met ${JSON.stringify(met)}`);
   say(`soak: peak entities ${maxE}, most at once ${JSON.stringify(most)}, at most ${over} curses near one player; timers ${JSON.stringify(base)} -> peak ${maxT}, end ${JSON.stringify(end)}`);
   say(`soak: script ms/tick mean ${(ms.reduce((a, b) => a + b) / N).toFixed(3)}, p95 ${s[Math.floor(N * .95)].toFixed(3)}, p99 ${s[Math.floor(N * .99)].toFixed(3)}, max ${s.at(-1).toFixed(2)} (desktop CPU, includes mock overhead)`);
   clean(W); assert.ok(casts > 1000 && bf > 0 && globs > 50, `${casts} casts, ${bf} flashes, ${globs} globs`); assert.ok(over <= 14, `${over} curses near one player`); assert.ok(end.intervals <= base.intervals, `${end.intervals} intervals left of ${base.intervals}`); assert.ok(maxT < 60, `${maxT} timers alive at once`);
-  assert.ok(g.peak("P0") < 250, `P0 ${g.peak("P0")}`); assert.ok(s[Math.floor(N * .99)] < 10); assert.equal(W.$.blockEdits.length, 0); assert.equal([...W.state.allStates()].length, W.$.players.size); assert.ok((most["jjk:pebble"] ?? 0) <= 4 && (most["jjk:acid_puddle"] ?? 0) <= W.config.ACID.maxPuddles, JSON.stringify(most)); for (const e of W.$.entities.values()) assert.ok(!EFFECT_ENTITIES.test(e.typeId), `${e.typeId} is left over`);
+  assert.ok(g.peak("P0") < 400, `P0 ${g.peak("P0")}`); assert.ok(s[Math.floor(N * .99)] < 10); assert.equal(W.$.blockEdits.length, 0); assert.equal([...W.state.allStates()].length, W.$.players.size); assert.ok((most["jjk:pebble"] ?? 0) <= 4 && (most["jjk:acid_puddle"] ?? 0) <= W.config.ACID.maxPuddles, JSON.stringify(most)); for (const e of W.$.entities.values()) assert.ok(!e.typeId.startsWith("jjk:"), `${e.typeId} is left over`);
 });

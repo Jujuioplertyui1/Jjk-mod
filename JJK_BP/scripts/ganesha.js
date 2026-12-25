@@ -1,0 +1,3 @@
+/** Ganesha. */
+
+export function registerGanesha() {}

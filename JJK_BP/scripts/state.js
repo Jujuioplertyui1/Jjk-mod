@@ -2,7 +2,7 @@
  * Per-player progress and runtime state. Saved as one JSON string on the player.
  */
 import { system } from "@minecraft/server";
-import { BLACK_FLASH, CE, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"low" | "medium" | "high"} ParticleLevel */
@@ -18,7 +18,8 @@ import { BLACK_FLASH, CE, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MOVES, P
  * @property {number} kills
  * @property {number} blackFlashes
  * @property {number} bestChain
- * @property {{ particles: ParticleLevel, hud: boolean, ambience: boolean }} settings
+ * @property {Record<string, number>} journal how many of each curse this player exorcised, by type id. 0 = met, but not beaten yet
+ * @property {{ particles: ParticleLevel, hud: boolean, ambience: boolean, plain: boolean }} settings plain = menus without our own look
  * @property {boolean} infinity
  * @property {number} zoneUntil
  * @property {number} chain
@@ -91,6 +92,12 @@ function parseSave(raw) {
   }
 }
 
+/** Only curses that exist and numbers that make sense. @param {unknown} saved @returns {Record<string, number>} */
+function readJournal(saved) {
+  const pages = /** @type {Record<string, unknown>} */ (saved && typeof saved === "object" ? saved : {});
+  return Object.fromEntries(Object.keys(CURSES).filter((type) => count(pages[type], -1) >= 0).map((type) => [type, Math.floor(count(pages[type], 0))]));
+}
+
 /** @param {PlayerState} st */
 function serialize(st) {
   return JSON.stringify({
@@ -102,6 +109,7 @@ function serialize(st) {
     kills: st.kills,
     blackFlashes: st.blackFlashes,
     bestChain: st.bestChain,
+    journal: st.journal,
     settings: st.settings,
   });
 }
@@ -127,12 +135,14 @@ export function getState(player) {
     kills: count(data.kills, 0),
     blackFlashes: count(data.blackFlashes, 0),
     bestChain: count(data.bestChain, 0),
+    journal: readJournal(data.journal),
     settings: {
       particles: /** @type {ParticleLevel} */ (
         Object.hasOwn(PARTICLE_LEVELS, settings.particles) ? settings.particles : DEFAULT_PARTICLES
       ),
       hud: settings.hud !== false,
       ambience: settings.ambience !== false,
+      plain: settings.plain === true,
     },
     infinity: false,
     zoneUntil: 0,
@@ -235,6 +245,23 @@ export function addXp(player, n) {
   }
   if (gradeUp) saveState(player);
   return { gained, gradeUp };
+}
+
+/** A curse this player has now seen up close. @param {Player} player @param {string} type @returns {boolean} true the first time */
+export function meet(player, type) {
+  const { journal } = getState(player);
+  if (Object.hasOwn(journal, type) || !Object.hasOwn(CURSES, type)) return false;
+  journal[type] = 0;
+  return true;
+}
+
+/** One more of these exorcised. @param {Player} player @param {string} type @returns {boolean} true for the first of its kind */
+export function recordKill(player, type) {
+  const st = getState(player);
+  const before = st.journal[type] ?? 0;
+  st.kills++;
+  st.journal[type] = before + 1;
+  return before === 0;
 }
 
 /** Sets the grade and moves XP to its starting value. @param {Player} player @param {number} index */

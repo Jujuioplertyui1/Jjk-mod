@@ -3,10 +3,11 @@
  * Glyph cells are drawn by dev/tools/make_ui_art.py (glyph_E2.png); keep the two maps in step.
  */
 import { EquipmentSlot, GameMode, system, world } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft/server-ui";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { changeTechnique, giveKit } from "./abilities.js";
 import { pebbleOut } from "./boogie_woogie.js";
 import { BLACK_FLASH, CE, DASH, GRADES, HANDBOOK_ITEM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { show } from "./forms.js";
 import { getState, hasMove, inZone, maxCe, movesOf, output, saveState, setGrade } from "./state.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -57,7 +58,7 @@ const HIT_RECENT_TICKS = 100;
 const TOAST_TICKS = 44;
 const TOAST_LONG_TICKS = 120;
 const EPIC_HOLD_TICKS = 30; // a big moment is not overwritten straight away
-const LONG_TOASTS = new Set(["jjk.toast.welcome", "jjk.toast.grade_up", "jjk.toast.technique"]);
+const LONG_TOASTS = new Set(["jjk.toast.welcome", "jjk.toast.grade_up", "jjk.toast.technique", "jjk.toast.met"]);
 const GRADE_TOASTS = new Set(["jjk.toast.locked", "jjk.toast.grade_up"]);
 /** @type {Record<Tone, string>} */
 const TONE = { info: "§f", good: "§6", bad: "§7", epic: "§l§f" };
@@ -199,6 +200,8 @@ export function toast(player, langKey, withArgs, tone = "info") {
       if (index >= 0) args = join(gradeName(index));
     } else if (withArgs && langKey === "jjk.toast.technique") {
       args = join(techniqueName(/** @type {TechniqueKey} */ (withArgs[0])));
+    } else if (withArgs && langKey === "jjk.toast.met") {
+      args = join(tr(`entity.${withArgs[0]}.name`));
     }
     const colour = langKey === "jjk.toast.grade_up" ? "§l§6" : TONE[tone] ?? TONE.info;
     const lasts = LONG_TOASTS.has(langKey) ? TOAST_LONG_TICKS : TOAST_TICKS;
@@ -211,8 +214,6 @@ export function toast(player, langKey, withArgs, tone = "info") {
 
 // ---------------------------------------------------------------- Handbook
 
-const BUSY_RETRY_TICKS = 10;
-const BUSY_RETRIES = 12;
 const ICON = "textures/items/";
 /** @param {MoveKey} key the item's own picture: textures/items/jjk_<item>.png */
 const moveIcon = (key) => `${ICON}${MOVES[key].item.replace(":", "_")}.png`;
@@ -226,21 +227,6 @@ const LEVELS = /** @type {(keyof typeof PARTICLE_LEVELS)[]} */ (Object.keys(PART
 
 /** Players with the Handbook open, so a held Use never stacks two copies. @type {Set<string>} */
 const reading = new Set();
-
-/**
- * Shows a form, waiting while another screen is in the way. Undefined means closed, gave up, or the player left.
- * @template {ActionFormData | ModalFormData} T
- * @param {Player} player @param {T} form @returns {Promise<Awaited<ReturnType<T["show"]>> | undefined>}
- */
-async function show(player, form) {
-  for (let i = 0; i < BUSY_RETRIES && player.isValid; i++) {
-    const response = await form.show(player);
-    if (!response.canceled) return player.isValid ? /** @type {any} */ (response) : undefined;
-    if (response.cancelationReason !== FormCancelationReason.UserBusy) return undefined;
-    await system.waitTicks(BUSY_RETRY_TICKS);
-  }
-  return undefined;
-}
 
 /** @typedef {() => Promise<Page | undefined>} Page */
 
@@ -402,6 +388,7 @@ const settingsPage = (player) => async () => {
   if (!values) return undefined;
   const st = getState(player);
   st.settings = {
+    ...st.settings,
     particles: LEVELS[Number(values[0])] ?? st.settings.particles,
     hud: values[1] === true,
     ambience: values[2] === true,

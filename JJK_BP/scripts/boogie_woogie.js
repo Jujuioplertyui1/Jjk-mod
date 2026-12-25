@@ -30,7 +30,7 @@ function swappable(player, range) {
     .getEntities({
       location: player.getHeadLocation(),
       maxDistance: range + 2,
-      excludeFamilies: ["inanimate"],
+      excludeFamilies: ["inanimate", "curse_part"],
       excludeTypes: ["minecraft:item", "minecraft:xp_orb", "minecraft:npc", "minecraft:ender_dragon"],
     })
     .filter((entity) => {

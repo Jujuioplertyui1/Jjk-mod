@@ -2,6 +2,7 @@
 import "./hooks.mjs";
 import { pathToFileURL } from "node:url";
 import { join as pjoin } from "node:path";
+import { readdirSync } from "node:fs";
 import { ROOT, emitterCost, lang } from "./packdata.mjs";
 
 let n = 0;
@@ -23,7 +24,7 @@ export async function boot(o = {}) {
   if (o.noCurses) mod.config.SPAWN.chance = 0; // the director is tested on its own
   o.config?.(mod.config);
   await import(url("main.js"));
-  for (const m of ["state", "abilities", "combat", "curses", "ui", "fx", "ambience", "space", "infinity", "boogie_woogie"]) mod[m] = await import(url(`${m}.js`));
+  for (const f of readdirSync(pjoin(ROOT, "JJK_BP/scripts")).filter((x) => x.endsWith(".js") && x !== "main.js")) mod[f.slice(0, -3)] = await import(url(f));
   mc.startup();
   const W = {
     $, mc, ...mod, lang, con,
@@ -34,6 +35,14 @@ export async function boot(o = {}) {
     /** A real swing: before-event, damage, after-events, all in the current tick. */
     attack(a, t, dmg = 1) { const r = mc.hitContact(a, t, dmg); mc.flush(); return r; },
     spawn(type, loc, dim = "overworld") { const h = mc.dimRaw(dim).spawnEntity(type, loc); mc.flush(); return mc.raw(h); },
+    /** Taps a creature: the button on the screen, or an empty hand. */
+    tap(p, e) { const itemStack = p.inv.getItem(p.selectedSlotIndex), ev = { cancel: false, player: p.$h, target: e.$h, itemStack }; mc.emitBefore("playerInteractWithEntity", ev); if (!ev.cancel) mc.fire("playerInteractWithEntity", () => ({ player: p.$h, target: e.$h, beforeItemStack: itemStack, itemStack })); mc.flush(); },
+    /** An event of the entity file that the game itself would have fired, e.g. by a sensor. */
+    hear(e, eventId) { e.event(eventId); mc.fire("dataDrivenEntityTrigger", () => ({ entity: e.$h, eventId, getModifiers: () => [] })); mc.flush(); },
+    /** The chunk of a creature was unloaded and comes back: the script has to start over with it. */
+    reload(e) { mc.fire("entityLoad", () => ({ entity: e.$h })); mc.flush(); },
+    /** Sneaks out of a seat. */
+    dismount(p) { mc.dismount(p); },
     /** Moves the item into the hand and taps Use. `sneak` holds sneak for the tap. */
     use(p, item, { sneak = false } = {}) {
       let i = p.inv.slots.findIndex((s) => s?.typeId === item);

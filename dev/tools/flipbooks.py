@@ -537,6 +537,18 @@ def layout():
 BOOKS = layout()
 
 
+def register(sheet, books, palettes=None, wide=()):
+    """A sheet of somebody else's module (particles_<creature>.py): the same rows as in SHEETS. Colours go into PALETTES, long low pictures into WIDE."""
+    assert sheet not in SHEETS, sheet
+    for name, tones in (palettes or {}).items():
+        assert name not in PALETTES, name
+        PALETTES[name] = tones
+    WIDE.update(wide)
+    SHEETS[sheet] = books
+    BOOKS.update({k: v for k, v in layout().items() if k[0] == sheet})
+    assert max(v["height"] for k, v in BOOKS.items() if k[0] == sheet) <= 512, f"{sheet}: the sheet is too high"
+
+
 FINE = 3  # samples per pixel, each way: lines one or two pixels wide come out whole instead of dotted
 
 
@@ -562,9 +574,9 @@ def draw_sheet(sheet):
     Image.fromarray(image).save(TEX / f"jjk_fx_{sheet}.png", optimize=True)
 
 
-def draw_all():
+def draw_all(sheets=None):
     TEX.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(4) as pool: list(pool.map(draw_sheet, SHEETS))
+    with ProcessPoolExecutor(4) as pool: list(pool.map(draw_sheet, sheets or SHEETS))
 
 
 if __name__ == "__main__":

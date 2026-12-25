@@ -6,13 +6,21 @@ import { cancelEffects, castMove, giveKit, registerAbilities } from "./abilities
 import { registerAcid } from "./acid.js";
 import { registerAmbience } from "./ambience.js";
 import { registerBoogieWoogie } from "./boogie_woogie.js";
+import { registerBrain } from "./brain.js";
 import { registerCombat } from "./combat.js";
 import { HANDBOOK_ITEM, LOOP, MOVES } from "./config.js";
 import { registerCurses } from "./curses.js";
+import { registerFlyhead } from "./flyhead.js";
+import { registerGanesha } from "./ganesha.js";
 import { registerInfinity } from "./infinity.js";
+import { registerLatchkey } from "./latchkey.js";
+import { registerLurker } from "./lurker.js";
+import { registerMimic } from "./mimic.js";
 import { registerProjectiles } from "./projectiles.js";
 import { registerShrine } from "./shrine.js";
+import { registerSlitWoman } from "./slit_woman.js";
 import { autoSave, dropState, getState, regenCe, saveState } from "./state.js";
+import { registerTools } from "./tools.js";
 import { hud, openHandbook, toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -102,6 +110,14 @@ attempt("shrine", registerShrine);
 attempt("boogie woogie", registerBoogieWoogie);
 attempt("combat", registerCombat);
 attempt("projectiles", registerProjectiles);
+attempt("brain", registerBrain);
 attempt("curses", registerCurses);
+attempt("flyhead", registerFlyhead);
 attempt("acid", registerAcid);
+attempt("lurker", registerLurker);
+attempt("mimic", registerMimic);
+attempt("slit-mouthed woman", registerSlitWoman);
+attempt("latchkey", registerLatchkey);
+attempt("ganesha", registerGanesha);
+attempt("tools", registerTools);
 attempt("ambience", registerAmbience);

@@ -4,6 +4,7 @@
  * Cost per check and player: at most two light reads, one block read, one short entity query.
  */
 import { MolangVariableMap, system, world } from "@minecraft/server";
+import { isHidden } from "./brain.js";
 import { CURSES, LOOP } from "./config.js";
 import { isDark } from "./curses.js";
 import { dustTint, groundUnder, particleLevel } from "./fx.js";
@@ -15,6 +16,7 @@ const AMB = {
   curseRadius: 18,
   deepSky: 3, // sky light at or under this = under a roof of rock
   nearDanger: 9, // blocks: heartbeat quickens inside this
+  nearDisguise: 5, // blocks: a curse in disguise is only felt this close
   hushAfter: 160, // ticks without a hit before a fight counts as over
   hushFor: [500, 900], // silence that follows
   droneGap: [700, 1800],
@@ -71,6 +73,7 @@ function senseCurses(player) {
     for (const e of player.dimension.getEntities({ type, location: head, maxDistance: AMB.curseRadius, closest: 3 })) {
       const p = e.location;
       const d = Math.hypot(p.x - head.x, p.y - head.y, p.z - head.z) || 1;
+      if (d > AMB.nearDisguise && isHidden(e)) continue;
       const facing = ((p.x - head.x) * view.x + (p.y - head.y) * view.y + (p.z - head.z) * view.z) / d;
       if (d < found.near) {
         found.near = d;

@@ -3,19 +3,25 @@
 
 Deterministic: same script, same bytes. Run: python3 dev/tools/make_particles.py
 The animated sheets come from flipbooks.py; this file adds the small tintable stencils and says how each effect
-moves. Colours follow the colour script in dev/CONTRACT.md. Counts scale by variable.amt (set per player in fx.js).
-Billboard `size` is a half extent: 0.5 draws one block wide.
+moves (helpers: particle_kit.py). Colours follow the colour script in dev/CONTRACT.md. Counts scale by variable.amt
+(set per player in fx_kit.js). Billboard `size` is a half extent: 0.5 draws one block wide.
+
+    python3 dev/tools/make_particles.py                 everything (before a release)
+    python3 dev/tools/make_particles.py --only mimic    only particles_mimic.py; everything else stays as it is
+
+A creature brings its own module particles_<creature>.py: SHEETS = {"<creature>": [(book, picture, palette, seed, cell height), ...]} (may be
+empty), PALETTES, WIDE and build(). Its particles are all named <creature>_*, its sheet becomes textures/particle/jjk_fx_<creature>.png.
 """
-import json
+import importlib
 import math
-import re
+import pathlib
+import sys
 
 from PIL import Image
 
 import flipbooks
-from flipbooks import BOOKS, RP, TEX, WIDTH
-
-OUT = RP / "particles"
+from particle_kit import *  # noqa: F403
+from particle_kit import written
 
 # ---------------------------------------------------------------- stencils
 def masks():
@@ -52,129 +58,6 @@ def masks():
             fall = max(0, 1 - math.hypot(x - 31.5, y - 31.5) / 31.5)
             px[x, 32 + y] = (255, 255, 255, int(255 * (fall * fall * (3 - 2 * fall)) ** 1.15))
     im.save(TEX / "jjk_masks.png", optimize=True)
-
-
-# ---------------------------------------------------------------- JSON helpers
-AGE, LIFE, T = "variable.particle_age", "variable.particle_lifetime", "(variable.particle_age / variable.particle_lifetime)"
-R1, R2, R3, R4 = (f"variable.particle_random_{i}" for i in range(1, 5))
-S = "(variable.s ?? 1)"
-MASK = dict(dot=(0, 0), star=(16, 0), soft=(32, 0), flake=(48, 0), streak=(0, 16), leaf=(16, 16), square=(32, 16), glow=(0, 32))
-written = []
-
-
-def plain(v):
-    """Molang needs a digit before the point: '.5' is not a number to every parser."""
-    if isinstance(v, str): return re.sub(r"(?<![\w.])\.(\d)", r"0.\1", v)
-    if isinstance(v, (list, tuple)): return [plain(x) for x in v]
-    if isinstance(v, dict): return {k: plain(x) for k, x in v.items()}
-    return v
-
-
-def n(count, secondary=False):
-    """Emitter count. Secondary layers may reach zero on Low; main ones never drop under one."""
-    if count == 1 and not secondary: return 1
-    e = f"math.round({count} * (variable.amt ?? 1))"
-    return e if secondary else f"math.max(1, {e})"
-
-
-def curve(nodes):
-    return {"type": "linear", "input": AGE, "horizontal_range": LIFE, "nodes": nodes}
-
-
-def grad(*stops):
-    """(time, '#RRGGBB', alpha) -> colour and alpha over life."""
-    return {"interpolant": T, "gradient": {f"{t:.2f}": "#%02X%s" % (round(a * 255), c.lstrip("#")) for t, c, a in stops}}
-
-
-def alpha(*nodes):
-    """Leaves the sheet's own colours alone and only fades it."""
-    return {"interpolant": T, "gradient": {f"{i / (len(nodes) - 1):.2f}": "#%02XFFFFFF" % round(a * 255) for i, a in enumerate(nodes)}}
-
-
-def sphere(r, way, surface=True, offset=(0, 0, 0)):
-    return {"emitter_shape_sphere": {"radius": r, "surface_only": surface, "direction": way, "offset": offset}}
-
-
-def disc(r, normal="y", way="outwards", surface=False, offset=(0, 0, 0)):
-    return {"emitter_shape_disc": {"radius": r, "plane_normal": normal, "direction": way, "surface_only": surface, "offset": offset}}
-
-
-def point(direction=(0, 1, 0), offset=(0, 0, 0)):
-    return {"emitter_shape_point": {"direction": direction, "offset": offset}}
-
-
-def box(half, direction=(0, 1, 0), offset=(0, 0, 0)):
-    return {"emitter_shape_box": {"half_dimensions": half, "direction": direction, "offset": offset}}
-
-
-def picture(look, fps, loop, pick, frame, start):
-    """Texture name and UV block. "sheet/book" is an animation, from frame `start` on; a bare word is a stencil."""
-    if "/" not in look:
-        return "masks", dict(texture_width=64, texture_height=128, uv=list(MASK[look]), uv_size=[64, 64] if look == "glow" else [16, 16])
-    sheet, book = look.split("/")
-    at = BOOKS[sheet, book]
-    # pick: one of several books that lie under each other, chosen per particle
-    y = at["y"] if pick == 1 else f"{at['y']} + math.floor({R3} * {pick - .01}) * {at['h']}"
-    uv = dict(texture_width=WIDTH, texture_height=at["height"])
-    if frame is not None:  # one still from the animation, chosen by the script
-        uv.update(uv=[f"({frame}) * {at['w']}", y], uv_size=[at["w"], at["h"]])
-        return f"fx_{sheet}", uv
-    flip = dict(base_UV=[start * at["w"], y], size_UV=[at["w"], at["h"]], step_UV=[at["w"], 0], max_frame=at["frames"] - start)
-    if fps: flip.update(frames_per_second=fps, loop=loop)
-    else: flip.update(frames_per_second=8, stretch_to_lifetime=True)
-    uv.update(uv=[0, 0], uv_size=[at["w"], at["h"]], flipbook=flip)
-    return f"fx_{sheet}", uv
-
-
-def p(name, count, life, size, look, color=None, shape=None, speed=0, mat="blend", face="lookat_xyz", along=None, motion=None,
-      path=None, spin=None, curves=None, secondary=False, fps=None, loop=False, pick=1, frame=None, start=0, lit=False, trail=None):
-    """trail=(per second, most alive) makes a looping emitter that an entity carries along."""
-    c = {}
-    if trail:
-        c["emitter_rate_steady"] = {"spawn_rate": trail[0], "max_particles": trail[1]}
-        c["emitter_lifetime_looping"] = {"active_time": 1}
-    else:
-        c["emitter_rate_instant"] = {"num_particles": n(count, secondary)}
-        c["emitter_lifetime_once"] = {"active_time": .05}
-    c.update(shape or point())
-    c["particle_lifetime_expression"] = {"max_lifetime": life}
-    c["particle_initial_speed"] = speed
-    if spin: c["particle_initial_spin"] = {"rotation": spin[0], "rotation_rate": spin[1]}
-    if path: c["particle_motion_parametric"] = {"relative_position": path}
-    else: c["particle_motion_dynamic"] = motion or {}
-    texture, uv = picture(look, fps, loop, pick, frame, start)
-    bill = {"size": size if isinstance(size, list) else [size, size], "facing_camera_mode": face, "uv": uv}
-    if along == "velocity": bill["direction"] = {"mode": "derive_from_velocity", "min_speed_threshold": .01}
-    elif along: bill["direction"] = {"mode": "custom", "custom_direction": along}
-    c["particle_appearance_billboard"] = bill
-    if color: c["particle_appearance_tinting"] = {"color": color}
-    if lit: c["particle_appearance_lighting"] = {}
-    eff = {"description": {"identifier": f"jjk:{name}", "basic_render_parameters": {
-        "material": f"particles_{mat}", "texture": f"textures/particle/jjk_{texture}"}}}
-    if curves: eff["curves"] = {f"variable.{k}": v for k, v in curves.items()}
-    eff["components"] = {f"minecraft:{k}": v for k, v in c.items()}
-    assert name not in written, name
-    (OUT / f"{name}.json").write_text(json.dumps({"format_version": "1.10.0", "particle_effect": plain(eff)}, indent=2) + "\n")
-    written.append(name)
-
-
-V = ("variable.dx ?? 0", "variable.dy ?? 1", "variable.dz ?? 0")          # direction sent by fx.js
-BACK = tuple(f"-({v})" for v in V)
-TINT = [f"variable.{k} ?? 0.5" for k in ("r", "g", "b")]                   # block colour sent by fx.js
-DUST = [f"0.24 + 0.76 * (variable.{k} ?? 0.5)" for k in ("r", "g", "b")]   # the same ground in the air catches more light
-POP = {"k": curve([0, 1, .82, .4, 0])}
-GROW = {"k": curve([0, .62, .84, .95, 1])}
-FADE = {"k": curve([1, 1, .7, .3, 0])}
-STREAM = dict(face="lookat_direction", along="velocity")                   # stretched along its own flight
-ALONG = dict(face="lookat_direction", along=V)                             # stretched along the direction sent
-FACING = dict(face="direction_z", along=V)                                 # a flat ring across the direction
-FLAT = dict(face="emitter_transform_xz")                                   # lying on the ground
-ANY = ("math.random(0, 360)", 0)                                           # no two look the same way up
-
-
-def scatter(spread, lift=0.0, base=V):
-    """Mostly along `base`, thrown around it."""
-    return (f"{base[0]} + ({R1} - 0.5) * {spread}", f"{base[1]} + ({R2} - 0.5) * {spread} + {lift}", f"{base[2]} + ({R4} - 0.5) * {spread}")
 
 
 # ---------------------------------------------------------------- Limitless
@@ -424,11 +307,46 @@ def ambience():
       motion={"linear_drag_coefficient": 1.5}, spin=(f"{R2} * 360", 20), curves={"a": curve([1, .8, .5, .2, 0])})
 
 
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+
+def modules(only=None):
+    """The creatures' own modules, with their sheets registered."""
+    out = {}
+    for file in sorted(HERE.glob("particles_*.py")):
+        name = file.stem.removeprefix("particles_")
+        if only in (None, name):
+            out[name] = m = importlib.import_module(file.stem)
+            for sheet, books in getattr(m, "SHEETS", {}).items():
+                assert sheet == name or sheet.startswith(f"{name}_"), f"the sheet of {name} must be called {name}"
+                flipbooks.register(sheet, books, getattr(m, "PALETTES", {}) if books is next(iter(m.SHEETS.values())) else {}, getattr(m, "WIDE", ()))
+    return out
+
+
+def build_module(name, m):
+    before = len(written)
+    m.build()
+    wrong = [n for n in written[before:] if not n.startswith(f"{name}_")]
+    assert not wrong, f"particles of {name} must start with {name}_: {wrong}"
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     TEX.mkdir(parents=True, exist_ok=True)
-    for old in [*OUT.glob("*.json"), *TEX.glob("jjk_*.png")]: old.unlink()
-    flipbooks.draw_all()
-    masks()
-    for build in (blue, red, purple, infinity, shrine, fuga, boogie, motion, black_flash, curses, acid, reward, ambience): build()
+    if sys.argv[1:2] == ["--only"]:
+        name = sys.argv[2]
+        found = modules(name)
+        if not found: sys.exit(f"there is no particles_{name}.py")
+        for old in [*OUT.glob(f"{name}_*.json"), *TEX.glob(f"jjk_fx_{name}*.png")]: old.unlink()
+        mine = list(getattr(found[name], "SHEETS", {}))
+        if mine: flipbooks.draw_all(mine)
+        build_module(name, found[name])
+    else:
+        found = modules()
+        for old in [*OUT.glob("*.json"), *TEX.glob("jjk_*.png")]: old.unlink()
+        flipbooks.draw_all()
+        masks()
+        for build in (blue, red, purple, infinity, shrine, fuga, boogie, motion, black_flash, curses, acid, reward, ambience): build()
+        for name, m in found.items(): build_module(name, m)
     print(len(written), "particles;", {t.name: t.stat().st_size for t in sorted(TEX.glob("jjk_*.png"))})

@@ -51,3 +51,39 @@ export async function combo({ W, p, st }, target, { quick = 6, breath, misses = 
 }
 /** Long enough for the next pair to stand alone again. */
 export const rest = (W) => W.run(30);
+
+/** Live-particle estimate per viewer over time. */
+export function gauge(W) {
+  const live = new Map(), peak = new Map(), ids = new Map();
+  W.$.sinks.push((e) => { const c = W.emitterCost(e.id, e.vars); for (const v of e.viewer ? [e.viewer] : [...W.$.players.values()].map((p) => p.name)) { const l = (live.get(v) ?? []).filter((x) => x[0] > W.tick); l.push([W.tick + c.ticks, c.live]); live.set(v, l); peak.set(v, Math.max(peak.get(v) ?? 0, l.reduce((s, x) => s + x[1], 0))); } ids.set(e.id, (ids.get(e.id) ?? 0) + 1); });
+  return { peak: (n) => peak.get(n) ?? 0, reset() { peak.clear(); live.clear(); ids.clear(); }, ids };
+}
+
+/**
+ * Every effect a module exports: it does something, stays within 40 live particles on High, and gets no bigger on Low.
+ * `calls(W, p)` returns { effect: [arguments] } with one call for each of them; a new effect has to be added there.
+ *   test("mimic_fx: budgets", () => checkEffects("mimic_fx", (W, p) => ({ snap: [W.ov.$h, { x: .5, y: 65, z: 5 }] })));
+ */
+export async function checkEffects(name, calls, notEffects = []) {
+  const out = {};
+  for (const level of ["high", "low"]) {
+    const { W, p, st } = await solo({ grade: 3 }); st().settings.particles = level; st().settings.ambience = false; const g = gauge(W), list = calls(W, p);
+    assert.deepEqual(Object.keys(W[name]).filter((k) => typeof W[name][k] === "function" && !notEffects.includes(k)).sort(), Object.keys(list).sort(), `${name}: effects and test calls differ`);
+    for (const [k, args] of Object.entries(list)) {
+      await W.run(100); g.reset(); W.resetLogs(); W[name][k](...args); await W.run(60); (out[k] ??= {})[level] = g.peak("Yuji");
+      if (level === "high") assert.ok(g.ids.size || W.$.sounds.length, `${k} is silent and invisible`);
+    }
+    clean(W);
+  }
+  process.stdout.write(`# ${name} live (high/low): ${Object.entries(out).map(([k, v]) => `${k} ${Math.round(v.high)}/${Math.round(v.low)}`).join(", ")}\n`);
+  assert.deepEqual(Object.entries(out).filter(([, v]) => v.high > 40).map(([k, v]) => `${k}:${v.high}`), [], "over 40 live particles");
+  assert.deepEqual(Object.entries(out).filter(([, v]) => v.low > v.high).map(([k]) => k), [], "bigger on low than on high");
+}
+
+/** No effect throws: not far outside the loaded world, and not after the player has left. */
+export async function checkEffectsAnywhere(name, calls) {
+  const { W, p } = await solo(); const list = calls(W, p);
+  for (const [k, args] of Object.entries(list)) for (const sub of [{ x: 9999, y: 9999, z: 9999 }, { x: 9999, y: 64, z: 9999 }]) assert.doesNotThrow(() => W[name][k](...args.map((x) => x && typeof x === "object" && x.y === 65 ? sub : x)), k);
+  W.leave(p); for (const [k, args] of Object.entries(list)) assert.doesNotThrow(() => W[name][k](...args), `${k} after leaving`);
+  await W.run(30); assert.deepEqual(W.$.errors, []);
+}
