@@ -23,7 +23,7 @@
  * One loop serves every curse, and it only runs while there is one. Nothing here may be called from a before-event.
  */
 import { EntityDamageCause, GameMode, Player, system, world } from "@minecraft/server";
-import { dot, length, safely, sub, unit } from "./space.js";
+import { canSee, dot, length, safely, sub, unit } from "./space.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
@@ -341,6 +341,43 @@ export function isBefore(entity, at, degrees) {
 export function isWatched(player, at, edge = 0.5) {
   const path = sub(at, player.getHeadLocation());
   return dot(path, player.getViewDirection()) > length(path) * edge;
+}
+
+/** Really seen: on their screen, and nothing solid in between. Costs a ray, so ask every few ticks at most. @param {Player} player @param {Vector3} at @param {number} [edge] as in isWatched */
+export function isSeen(player, at, edge) {
+  return isWatched(player, at, edge) && canSee(player.dimension, player.getHeadLocation(), at);
+}
+
+/**
+ * A creature moves along a flat direction at this speed, whatever it was doing before. Once is a nudge that friction eats up; for a steady
+ * charge call it every tick. Up and down stay as they are.
+ * @param {Entity} entity never a player @param {Vector3} way flat, length 1 @param {number} speed blocks per tick
+ */
+export function glide(entity, way, speed) {
+  const { x, z } = entity.getVelocity();
+  entity.applyImpulse({ x: way.x * speed - x, y: 0, z: way.z * speed - z });
+}
+
+/** Who is losing blood, and the run that does it. @type {Map<string, number>} */
+const wounds = new Map();
+
+/**
+ * A wound that goes on hurting. `drop` does the damage and its effect, `times` times. A new wound starts the count again; they never add up.
+ * @param {Entity} victim @param {{ times: number, every: number }} how @param {(victim: Entity) => void} drop
+ */
+export function bleed(victim, { times, every }, drop) {
+  const { id } = victim;
+  const old = wounds.get(id);
+  if (old !== undefined) system.clearRun(old);
+  let left = times;
+  const run = system.runInterval(() => {
+    if (left > 0 && isAlive(victim)) attempt("bleeding", () => drop(victim));
+    left--;
+    if (left > 0 && isAlive(victim)) return;
+    system.clearRun(run);
+    if (wounds.get(id) === run) wounds.delete(id);
+  }, every);
+  wounds.set(id, run);
 }
 
 // ---------------------------------------------------------------- events

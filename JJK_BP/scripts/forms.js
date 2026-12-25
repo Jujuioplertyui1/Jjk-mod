@@ -3,7 +3,7 @@
  * Without the mark, or with "plain menus" switched on, the very same form is the game's ordinary list of buttons, so everything
  * works even where our look does not.
  *
- *   const form = new ActionFormData().title(titled(player, SKIN.talk, { translate: "jjk.x.title" })).body(…).button(…);
+ *   const form = new ActionFormData().title(titled(player, SKIN.talk_masked, { translate: "jjk.x.title" })).body(…).button(…);
  *   const picked = (await show(player, form))?.selection;     // undefined: closed, gave up, or the player left
  */
 import { system } from "@minecraft/server";
@@ -16,7 +16,9 @@ import { getState } from "./state.js";
 /** Colour codes that show as nothing. ui/server_form.json looks for exactly these. */
 export const SKIN = {
   book: "§0§1§r", // the Handbook
-  talk: "§0§2§r", // somebody speaks to you: a few words and up to four answers
+  // Somebody speaks to you: a few words and up to four answers, beside a picture of who is speaking.
+  talk_masked: "§0§2§1§r", // the Slit-Mouthed Woman with her mask on
+  talk_bare: "§0§2§2§r", // and without it
 };
 
 const BUSY_RETRY_TICKS = 10;

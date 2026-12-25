@@ -167,8 +167,15 @@ export const GANESHA = {};
 // </ganesha>
 
 // <tools>
-/** Cursed tools: what the stronger curses leave behind. They need no technique and never break. */
-export const TOOLS = {};
+/**
+ * Cursed tools: what the stronger curses leave behind. They need no technique and never break.
+ * again = the chance to get another one after the first, which is certain.
+ */
+export const TOOLS = {
+  shears: { item: "jjk:tool_shears", again: 0.25 }, // the Slit-Mouthed Woman
+  spare_key: { item: "jjk:tool_spare_key", again: 0.25 }, // the Latchkey
+  tusk: { item: "jjk:tool_tusk", again: 0.5 }, // Ganesha
+};
 // </tools>
 
 /** Spawn director: keeps the dark reliably dangerous without flooding a phone. */

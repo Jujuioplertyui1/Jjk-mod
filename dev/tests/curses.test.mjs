@@ -78,3 +78,11 @@ test("brain: attacks run their steps on time, break off, rest, and never repeat 
   for (let i = 0; i < 50; i++) { mind.last = "a"; assert.equal(W.brain.pick(mind, { a: 5, b: 1, c: 0 }), "b"); } assert.equal(W.brain.pick(mind, { a: 1, b: 0 }), "a"); assert.equal(W.brain.pick(mind, { a: 0 }), undefined);
   log.length = 0; W.brain.act(mind, { name: "x", steps: {}, length: 100, stop: (done) => log.push(done) }); W.mc.gone(z); await W.run(3); assert.deepEqual(log, [false, "end"]); clean(W);
 });
+test("brain: seen means on the screen with nothing in between, gliding sets the speed, a wound drips and never adds up", async () => {
+  const { W, p } = await solo(); const { isSeen, isWatched, glide, bleed } = W.brain; const at = { x: .5, y: 65, z: 8.5 }; W.look(p, 0, 0); await W.run(1);
+  assert.ok(isSeen(p.$h, at)); assert.ok(!isSeen(p.$h, { x: .5, y: 65, z: -8 }), "behind"); for (const y of [64, 65, 66]) for (const x of [-1, 0, 1]) W.ov.blocks.set(`${x},${y},4`, "minecraft:stone"); assert.ok(!isSeen(p.$h, at), "through a wall"); assert.ok(isWatched(p.$h, at));
+  const z = W.spawn("minecraft:zombie", { x: 5, y: 64, z: 5 }); z.vel = { x: .3, y: 0, z: -.2 }; glide(z.$h, { x: 0, y: 0, z: 1 }, .5); assert.ok(Math.abs(z.vel.x) < 1e-6 && Math.abs(z.vel.z - .5) < 1e-6);
+  const base = W.mc.timerCount().intervals, drops = []; bleed(z.$h, { times: 3, every: 10 }, () => drops.push(W.tick)); await W.run(15); bleed(z.$h, { times: 3, every: 10 }, () => drops.push(W.tick)); await W.run(60); assert.equal(drops.length, 4, "one, then three"); assert.ok(W.mc.timerCount().intervals <= base);
+  bleed(z.$h, { times: 9, every: 10 }, () => drops.push("late")); W.mc.gone(z); await W.run(30); assert.equal(drops.length, 4); assert.ok(W.mc.timerCount().intervals <= base); clean(W);
+});
+

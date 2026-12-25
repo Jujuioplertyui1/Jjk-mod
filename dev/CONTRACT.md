@@ -67,7 +67,8 @@ techniques, clans, domains or maps. Read this page to the end before you write a
 
 ### Mind (`brain.js`, read its head comment first)
 `think(type, { every, start, step, always, hurt, flinch, hidden, die, spoils, end })` gives a curse a mind; `act(mind, { name, event, steps, length, rest, stop })` runs an attack tick by
-tick and breaks it off cleanly; `pick`, `preyNear`, `victimsNear`, `strike`, `turnTo`, `isBefore`, `isWatched`, `facing`, `heading`, `yawOf`, `rest`, `isDoing`, `mindsOf`.
+tick and breaks it off cleanly; `pick`, `preyNear`, `victimsNear`, `strike`, `bleed`, `glide`, `turnTo`, `isBefore`, `isWatched`, `isSeen`, `facing`, `heading`, `yawOf`, `rest`, `isDoing`, `mindsOf`.
+- Parts of a curse (decoys, seals) can have a mind too: `think("jjk:mimic_shell", …)`.
 - `strike()` deals entityAttack damage, so armour, shields and Infinity count. Use anything else only if your brief says so.
 - An area attack asks `victimsNear` **at the moment it lands**, never earlier: whoever stepped out is safe.
 - `start` also runs when the chunk loads again. Nothing you need may live only in memory unless `start` can rebuild it; use entity properties or dynamic properties.
@@ -76,6 +77,12 @@ tick and breaks it off cleanly; `pick`, `preyNear`, `victimsNear`, `strike`, `tu
 
 ### Arriving (`curses.js`)
 `addSpawner(type, (player, near) => boolean)`, with `findStage`, `findHide`, `findBed`, `isRoomy`, `isUnseen`, `isDark`, `around`, `emerge`, `crowd`. How often is in `SPAWN.kinds`.
+
+### Leaving something behind
+`spoils(mind, player, first)` in the nature. Cursed tools: `leaveTool(mind.entity, player, "shears", first)` from `tools.js`. Ordinary loot: `dimension.spawnItem`.
+
+### Speaking
+Questions go through `forms.js`: `show(player, form)` with `titled(player, SKIN.…, title)`. The gui agent gives each skin its look; without it the form is an ordinary list, and must make sense as one.
 
 ### Dying
 A body stays for 20 ticks after its last hit, and the game tips it over onto its side while it does. The clip called `die` (at most 1 s, `HOLD`, started by `!query.is_alive`) is turned back
