@@ -7,7 +7,7 @@
  *   const picked = (await show(player, form))?.selection;     // undefined: closed, gave up, or the player left
  */
 import { system } from "@minecraft/server";
-import { FormCancelationReason } from "@minecraft/server-ui";
+import { FormCancelationReason, uiManager } from "@minecraft/server-ui";
 import { getState } from "./state.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -42,4 +42,9 @@ export async function show(player, form) {
     await system.waitTicks(BUSY_RETRY_TICKS);
   }
   return undefined;
+}
+
+/** Shuts whatever form this player has open; `show` then ends with undefined. @param {Player} player */
+export function closeForms(player) {
+  if (player.isValid) uiManager.closeAllForms(player);
 }

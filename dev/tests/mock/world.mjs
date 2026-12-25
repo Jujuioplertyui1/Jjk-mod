@@ -14,6 +14,7 @@ export async function boot(o = {}) {
   seed(o.seed ?? 1); const w = ++n, q = `?w=${w}`;
   const url = (f) => `${pathToFileURL(pjoin(ROOT, "JJK_BP/scripts", f)).href}${q}`;
   const mc = await import(`${pathToFileURL(pjoin(import.meta.dirname, "server.mjs")).href}${q}`);
+  const sui = await import(`${pathToFileURL(pjoin(import.meta.dirname, "server-ui.mjs")).href}${q}`);
   const { $ } = mc;
   const con = {}; for (const k of ["warn", "error", "log"]) { con[k] = console[k]; }
   $.console = [];
@@ -27,7 +28,7 @@ export async function boot(o = {}) {
   for (const f of readdirSync(pjoin(ROOT, "JJK_BP/scripts")).filter((x) => x.endsWith(".js") && x !== "main.js")) mod[f.slice(0, -3)] = await import(url(f));
   mc.startup();
   const W = {
-    $, mc, ...mod, lang, con,
+    $, mc, sui, ...mod, lang, con,
     get tick() { return $.tick; },
     async run(k = 1) { for (let i = 0; i < k; i++) { $.tick++; mc.physics(); mc.flush(); mc.runTimers(); mc.flush(); for (let j = 0; j < 4; j++) await 0; } return W; },
     async join(name, loc = { x: .5, y: 64, z: .5 }, dim) { const p = mc.join(name, loc, dim); mc.flush(); for (let j = 0; j < 4; j++) await 0; return p; },

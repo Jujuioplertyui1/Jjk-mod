@@ -1,4 +1,7 @@
-/** Mock of @minecraft/server-ui 2.3.0. A test answers forms through `player.formResponder(form)`. */
+/**
+ * Mock of @minecraft/server-ui 2.3.0. A test answers forms through `player.formResponder(form)`. With `after: ticks` in the answer the
+ * player reads that long first (Infinity: never answers); a script that closes the form, or leaving, ends it before that.
+ */
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { $, raw, chkRaw, pause, E as SE } from "@minecraft/server";
@@ -17,8 +20,10 @@ async function present(form, player) {
   const p = raw(player); if (!p?.isPlayer) throw new TypeError("show(player)"); if (p.gone) throw new SE.InvalidEntityError();
   const seen = { kind: form.kind, title: form.t, parts: form.parts, tick: $.tick }; p.forms.push(seen); $.formLog.push(seen);
   if (p.formOpen || p.formBusy) return { canceled: true, cancelationReason: "UserBusy" };
-  p.formOpen = true; await pause(2); p.formOpen = false; if (p.gone) throw new E.FormRejectError("PlayerQuit");
-  return p.formResponder?.(seen) ?? { canceled: true, cancelationReason: "UserClosed" };
+  p.formOpen = true; await pause(2); const { after = 0, ...answer } = (!p.gone && p.formResponder?.(seen)) || { canceled: true, cancelationReason: "UserClosed" };
+  for (let i = 0; i < after && p.formOpen && !p.gone; i++) await pause(1);
+  const closed = !p.formOpen; p.formOpen = false; if (p.gone) throw new E.FormRejectError("PlayerQuit");
+  return closed ? { canceled: true, cancelationReason: "UserClosed" } : answer;
 }
 $.formLog ??= [];
 class Base {
