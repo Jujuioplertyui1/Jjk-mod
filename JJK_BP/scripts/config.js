@@ -146,8 +146,40 @@ export const FLYHEAD = {};
 // </flyhead>
 
 // <lurker>
-/** The pack: how Lurkers share the work. */
-export const LURKER = {};
+/** The pack: how Lurkers share the work. Blocks, ticks, degrees and half hearts; speeds in blocks per tick. */
+export const LURKER = {
+  // ---- noticing you
+  wake: 5.4, // a heap bursts open when somebody comes this close; also in entities/lurker.json
+  notice: 13, // with others lying near, it calls them when it sees you from here
+  call: { ticks: 20, reach: 24, again: 200 }, // a hit breaks it off, and then nobody calls for `again` ticks
+  answer: [6, 30], // how long the ones that heard it take to get up
+  chase: 28, // further away than this you are gone
+  patience: 200, // without a sign of you
+  // ---- the pack
+  pack: 20, // Lurkers within this of their prey hunt it together
+  turned: 70, // the prey has turned this far: the parts are dealt again
+  far: 12, // from here on it finds its own way with the goals of the entity file
+  face: { near: 6, far: 9, sway: [35, 75], feint: [100, 170], cover: 0.5, dare: 140 }, // cover: how often it feints while another one strikes; dare: nobody has struck for this long, so it does
+  flank: { near: 4.6, round: 8.5 }, // where a flanker waits behind you, and how wide it goes round
+  stare: { edge: 0.55, ticks: 60, slip: 26 }, // edge: cosine off the crosshair that still counts as looking at it
+  alone: { shows: [80, 130], hides: [110, 160], tries: 50 }, // one Lurker plays both parts in turn
+  speed: { stalk: 0.13, unseen: 0.2, circle: 0.12, back: 0.2, slip: 0.26 },
+  light: 9, // it goes nowhere brighter, and leaves you alone in there
+  sulk: { after: 700, ticks: 500 }, // you stay in the light for this long, and it gives up for that long
+  // ---- strikes: one at a time, and two at once only below half of your health
+  gap: [46, 26], // between two strikes: as a rule, and below half
+  apart: 24, // never two leaps closer together than this
+  pounce: { damage: 5, behind: 6, least: 2.4, most: 5.7, tell: 14, after: 9, late: 7, opening: 22, push: 0.45, lift: 0.28 }, // after: the rest of the tell when the burst was the first part
+  claw: { reach: 2.7, leave: 4.2, ticks: 42 }, // damage and swing are in the entity file
+  feint: { tell: 8, hop: 0.34, ticks: 22 },
+  burrow: { dig: 16, speed: 0.21, far: 12, least: 3, again: 320, radius: 1.5, tell: 16, damage: 5, push: 0.25, lift: 0.5, opening: 26, topple: 30 },
+  flee: { below: 0.35, back: 22, heal: 6, lie: 70, again: 110, weary: 0.6, forGood: 0.5 }, // forGood: how often the last of a pack, below `weary` of its health, does not come back
+  stagger: 16,
+  learn: 2, // the same answer this often, and it has learned
+  // ---- arriving
+  company: [0.45, 0.35], // a second one with the first, and a third with the second
+  beds: 9, // that far apart
+};
 // </lurker>
 
 // <mimic>
@@ -290,7 +322,8 @@ export const LATCHKEY = {
  */
 export const GANESHA = {
   every: 4, // ticks between two thoughts
-  sight: 32, // it knows of players this near
+  sight: 32, archers: 64, // it knows of players this near, and of one who hurt it this near
+  level: 2, // blows along the ground do not reach further up than this: then only the rope helps
   /** Rest between two attacks: above half of its health, and below. */
   breath: [[36, 54], [18, 30]],
   again: 50, // so long after its last attack it may repeat it, if nothing else reaches its prey

@@ -64,6 +64,14 @@ function isOver(victim, high) {
   return !floor || victim.location.y - floor.at.y > high;
 }
 
+/** Whom it is after: everybody near, and whoever hurts it from further away. Nearest first. @param {Mind} mind @returns {Player[]} */
+function preyOf({ entity, data }) {
+  const prey = preyNear(entity, K.sight);
+  const archer = data.archer === undefined || prey.some(({ id }) => id === data.archer) ? undefined : world.getEntity(data.archer);
+  if (archer instanceof Player && isPrey(archer) && archer.dimension.id === entity.dimension.id && flat(archer.location, entity.location) <= K.archers) prey.push(archer);
+  return prey;
+}
+
 /** @param {Entity} entity */
 function isDay(entity) {
   const { dimension, location } = entity;
@@ -342,11 +350,12 @@ function noose(mind, prey) {
           return;
         }
         const gap = flat(prey.location, from) - to;
+        const high = isHigh(entity, prey);
         if (tick % 2 === 0) fx.rope(dimension, start, add(prey.location, { x: 0, y: 1, z: 0 }));
-        if (gap <= 0 || (tick - tell - 1) % every !== 0) return;
+        if ((gap <= 0 && !high) || (tick - tell - 1) % every !== 0) return;
         const home = heading(prey.location, from);
-        const pace = Math.min(most, Math.max(least, gap * force));
-        safely(() => prey.applyKnockback({ x: home.x * pace, z: home.z * pace }, tick === tell + 1 ? lift : lift / 3));
+        const pace = Math.min(most, Math.max(high ? least * 2 : least, gap * force));
+        safely(() => prey.applyKnockback({ x: home.x * pace, z: home.z * pace }, high ? 0 : tick === tell + 1 ? lift : lift / 3)); // from up there it is dragged down
       },
       [tell + pull + 1]: () => {
         if (caught && isPrey(prey) && flat(prey.location, from) <= K.axe.reach) axe(mind, prey.location);
@@ -419,9 +428,7 @@ function sinkAway(thing) {
 function raise(dimension, type, at, yaw, event) {
   const floor = floorUnder(dimension, add(at, { x: 0, y: event ? 0.5 : 3, z: 0 }), 8);
   if (!floor || !isOpen(dimension, add(floor.at, ear))) return undefined;
-  const thing = dimension.spawnEntity(type, floor.at, event ? { spawnEvent: event } : undefined);
-  thing.setRotation({ x: 0, y: yaw });
-  return thing;
+  return dimension.spawnEntity(type, floor.at, event ? { initialRotation: yaw, spawnEvent: event } : { initialRotation: yaw });
 }
 
 /**
@@ -486,7 +493,7 @@ function gate(mind) {
 
   /** @param {number} tick */
   const aim = (tick) => {
-    const [prey] = preyNear(entity, radius + 1).sort((a, b) => (meant.get(a.id) ?? 0) - (meant.get(b.id) ?? 0));
+    const [prey] = preyOf(mind).sort((a, b) => (meant.get(a.id) ?? 0) - (meant.get(b.id) ?? 0));
     if (!prey) return;
     meant.set(prey.id, tick);
     const at = floorUnder(dimension, prey.location, 4)?.at ?? prey.location;
@@ -569,13 +576,16 @@ function kneel(mind) {
 
 // ---------------------------------------------------------------- what it does next
 
+/** Blows along the ground do not reach whoever stands that far above it. @param {Entity} entity @param {Player} player */
+const isHigh = (entity, player) => player.location.y - entity.location.y > K.level;
+
 /** Somebody the rope can reach: the farthest, and nothing solid in between. @param {Entity} entity @param {Player[]} prey */
 function roped(entity, prey) {
   const { from, reach, hand } = K.noose;
   const start = add(entity.location, { x: 0, y: hand.up, z: 0 });
   return prey.findLast((player) => {
     const far = length(sub(player.location, entity.location));
-    return far >= from && far <= reach && canSee(entity.dimension, start, add(player.location, { x: 0, y: 1, z: 0 }));
+    return (far >= from || isHigh(entity, player)) && far <= reach && canSee(entity.dimension, start, add(player.location, { x: 0, y: 1, z: 0 }));
   });
 }
 
@@ -585,16 +595,17 @@ function attack(mind, prey, ahead) {
   const [near] = prey;
   const far = flat(entity.location, near.location);
   const { weights } = K;
+  const low = !isHigh(entity, near);
   const caught = roped(entity, prey);
   const goal = prey.find((player) => player.id === data.archer) ?? near;
   const path = ahead && flat(entity.location, goal.location) >= K.procession.from
     ? pathAhead(entity.dimension, entity.location, heading(entity.location, goal.location), K.procession.length)
     : undefined;
   const name = pick(mind, {
-    sweep: ahead && far <= K.sweep.radius ? weights.sweep : 0,
-    drop: far <= K.drop.from ? weights.drop : 0,
-    axe: ahead && far <= K.axe.reach ? weights.axe : 0,
-    bell: far <= K.bell.from ? weights.bell : 0,
+    sweep: low && ahead && far <= K.sweep.radius ? weights.sweep : 0,
+    drop: low && far <= K.drop.from ? weights.drop : 0,
+    axe: low && ahead && far <= K.axe.reach ? weights.axe : 0,
+    bell: low && far <= K.bell.from ? weights.bell : 0,
     noose: ahead && caught ? weights.noose * (far > K.noose.from ? 2 : 1) : 0,
     procession: path && path.long >= K.procession.least ? weights.procession * (far > K.noose.from ? 2 : 1) : 0,
   });
@@ -647,7 +658,7 @@ function come(player) {
   later(rise, () => {
     if (!dimension.isChunkLoaded(at)) return;
     const [near] = dimension.getPlayers({ location: at, maxDistance: within, closest: 1 });
-    if (near) turnTo(dimension.spawnEntity(TYPE, at), near.location);
+    if (near) dimension.spawnEntity(TYPE, at, { initialRotation: yawOf(heading(at, near.location)) });
   });
   return true;
 }
@@ -665,7 +676,7 @@ export function registerGanesha() {
     },
     always(mind, now) {
       if (mind.doing || now >= mind.restUntil || mind.entity.getProperty("jjk:mood") !== CALM) return;
-      const [near] = preyNear(mind.entity, K.sight);
+      const [near] = preyOf(mind);
       if (near) goOn(mind, near, now);
     },
     step(mind, now) {
@@ -676,7 +687,7 @@ export function registerGanesha() {
         fx.rise(entity.dimension, entity.location);
       }
       if (mood !== CALM) return; // the entity file brings it back by itself
-      const prey = preyNear(entity, K.sight);
+      const prey = preyOf(mind);
       if (prey.length > 0) data.seen = now;
       if (now - data.seen > K.leaving.lonely || (now - data.fought > K.leaving.quiet && isDay(entity))) {
         leave(mind);
@@ -711,8 +722,7 @@ export function registerGanesha() {
     },
     die({ entity }) {
       const { dimension, location } = entity;
-      const ruin = dimension.spawnEntity("jjk:ganesha_ruin", location);
-      ruin.setRotation({ x: 0, y: entity.getRotation().y });
+      dimension.spawnEntity("jjk:ganesha_ruin", location, { initialRotation: entity.getRotation().y });
       fx.fallApart(dimension, location, facing(entity));
       return true;
     },

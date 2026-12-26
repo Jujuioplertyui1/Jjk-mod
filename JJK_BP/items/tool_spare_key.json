@@ -1,0 +1,31 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:tool_spare_key",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "jjk_tool_spare_key",
+      "minecraft:display_name": {
+        "value": "item.jjk:tool_spare_key"
+      },
+      "minecraft:hover_text_color": "light_purple",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 3,
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:should_despawn": false,
+      "minecraft:fire_resistant": {
+        "value": true
+      },
+      "minecraft:cooldown": {
+        "category": "jjk:tool_spare_key",
+        "duration": 0.1
+      },
+      "minecraft:interact_button": "action.interact.jjk:lock"
+    }
+  }
+}

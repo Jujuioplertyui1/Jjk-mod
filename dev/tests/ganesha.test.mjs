@@ -3,8 +3,6 @@
  * the Narrow Gate has every way out and leaves nothing behind, and it comes and goes as it should.
  */
 import test from "node:test";
-import { existsSync } from "node:fs";
-import { ROOT } from "./mock/packdata.mjs";
 import { assert, boot, checkEffects, checkEffectsAnywhere, clean, dealtTo, gauge, solo } from "./helpers.mjs";
 
 const TYPE = "jjk:ganesha", ATTACKS = ["sweep", "drop", "axe", "bell", "noose", "procession"];
@@ -13,8 +11,6 @@ const ours = (W) => [...W.$.entities.values()].filter((e) => !e.gone && e.typeId
 const of = (W, name) => ours(W).filter((e) => e.typeId === `jjk:${name}`);
 const night = (W) => { W.$.timeOfDay = 18000; W.ov.light = W.ov.sky = 4; };
 const v = (x, k) => x.vars?.[k] ?? x.vars?.[`variable.${k}`];
-/** What it leaves behind is another module's: until that exists, its absence is no fault of the boss. */
-const ELSEWHERE = existsSync(`${ROOT}/JJK_BP/items/tool_tusk.json`) ? [] : [/tool_tusk/];
 
 /** One player at 0/0, and Ganesha `far` blocks south of them, risen and looking at them. Only the attacks in `only` are left to it. */
 async function met({ far = 3, only = [], hp, ...o } = {}) {
@@ -25,7 +21,7 @@ async function met({ far = 3, only = [], hp, ...o } = {}) {
   const until = async (when, most = 700, what = "it never happened") => { for (let i = 0; i < most; i++) { if (when()) return i; await W.run(1); } assert.fail(`${what} (${doing()}, mood ${e.gone ? "gone" : mood()})`); };
   const begins = async (name) => { await until(() => doing() === name, 700, `${name} never began`); return W.tick; };
   /** Nobody and nothing of it is left, and no loop runs. */
-  const nothing = async () => { if (!e.gone) W.mc.gone(e); await W.run(420); assert.deepEqual(ours(W).map((x) => x.typeId), [], "left behind"); const end = W.mc.timerCount(); assert.ok(end.intervals <= base.intervals && end.once <= base.once + 2, `timers ${JSON.stringify(base)} -> ${JSON.stringify(end)}`); clean(W, ELSEWHERE); assert.equal(W.$.blockEdits.length, 0); };
+  const nothing = async () => { if (!e.gone) W.mc.gone(e); await W.run(420); assert.deepEqual(ours(W).map((x) => x.typeId), [], "left behind"); const end = W.mc.timerCount(); assert.ok(end.intervals <= base.intervals && end.once <= base.once + 2, `timers ${JSON.stringify(base)} -> ${JSON.stringify(end)}`); clean(W); assert.equal(W.$.blockEdits.length, 0); };
   return { ...S, K, e, doing, mood, until, begins, nothing };
 }
 /** How far a point lies outside of everything that is marked on the ground since `from`. 0 = on a mark. */
@@ -104,6 +100,12 @@ test("far away and shooting is no safe place, and it never does the same twice w
     assert.ok(new Set(log).size === 6, `it used ${[...new Set(log)]}`); const again = log.filter((n, i) => n === log[i - 1] && n !== "axe"); assert.deepEqual(again, []); clean(W); }
 });
 
+test("no safe place to shoot from: far beyond its sight, on a pillar, outside of the Gate", async () => {
+  { const { W, p, e } = await met({ far: 45, only: ATTACKS }); let near = 45; p.maxHp = p.hp = 1e4; for (let i = 0; i < 1500 && !dealtTo(W, p).length; i++) { if (i % 40 === 0) W.attack(p, e, 1); near = Math.min(near, flat(e.loc, p.loc)); await W.run(1); } assert.ok(dealtTo(W, p).length, `it never came closer than ${near.toFixed(1)}`); clean(W); }
+  for (const far of [4, 9]) { const { W, p } = await met({ far, only: ATTACKS }); for (let y = 64; y < 68; y++) W.ov.blocks.set(`0,${y},0`, "minecraft:stone"); p.loc.y = 68; let i = 0; for (; i < 500 && p.loc.y > 66; i++) await W.run(1); assert.ok(i < 500, `still on its pillar, ${far} blocks away`); clean(W); }
+  { const { W, p, K, t } = await gate({ far: 19 }); p.maxHp = p.hp = 1000; await W.run(K.gate.every + K.gate.tell + 2); assert.equal(dealtTo(W, p, t)[0]?.full, 8, "safe outside of the ring"); clean(W); }
+});
+
 test("running in circles does not help, a wall against the bell does", async () => {
   { const { W, p, e } = await met({ far: 3, only: ATTACKS }); await W.run(70); let t = 0; for (; t < 400 && !dealtTo(W, p).length; t++) { const a = t * .21; p.loc = { x: e.loc.x + Math.sin(a) * 1.8, y: 64, z: e.loc.z - Math.cos(a) * 1.8 }; await W.run(1); } assert.ok(t < 300, "nothing reached somebody who ran around it"); clean(W); }
   { const { W, p, begins, nothing } = await met({ far: 6, only: ["bell"] }); for (let x = -3; x <= 3; x++) for (let y = 64; y <= 67; y++) W.ov.blocks.set(`${x},${y},3`, "minecraft:stone"); const t = await begins("bell"); await W.run(50); assert.equal(dealtTo(W, p, t).length, 0, "through a wall"); await nothing(); }
@@ -152,7 +154,7 @@ test("the Narrow Gate opens at half and at a fifth, once each, also after its ch
 });
 
 test("it falls apart for four seconds, and then nothing is left", async () => {
-  const { W, p, e, nothing } = await met({ far: 3, only: [] }); await W.run(90); const at = { ...e.loc }, yaw = e.rot.y; e.hp = 1; W.attack(p, e, 40); await W.run(2); const [ruin] = of(W, "ganesha_ruin"); assert.ok(ruin && flat(ruin.loc, at) < .01 && ruin.rot.y === yaw, "the ruin stands somewhere else"); const from = W.tick; await W.run(78); assert.ok(!ruin.gone, "gone too soon"); await W.run(45); assert.ok(ruin.gone); assert.ok(W.$.particles.filter((x) => x.tick > from).length > 12); await nothing();
+  const { W, p, e, nothing } = await met({ far: 9, only: [] }); await W.run(90); const at = { ...e.loc }, yaw = e.rot.y; e.hp = 1; W.attack(p, e, 40); await W.run(2); const [ruin] = of(W, "ganesha_ruin"); assert.ok(ruin && flat(ruin.loc, at) < .01 && ruin.rot.y === yaw, "the ruin stands somewhere else"); const from = W.tick; await W.run(78); assert.ok(!ruin.gone, "gone too soon"); await W.run(45); assert.ok(ruin.gone); assert.equal([...W.$.entities.values()].filter((x) => x.typeId === "minecraft:item" && !x.gone).length, 1, "it left no tusk"); assert.ok(W.$.particles.filter((x) => x.tick > from).length > 12); await nothing();
 });
 
 test("it announces itself, comes only by night to level ground, and goes when nobody is there", async () => {

@@ -187,9 +187,9 @@ jjk.curse.flyhead.what=...
 jjk.curse.flyhead.how=...
 ## </flyhead>
 ## <lurker>
-jjk.curse.lurker.hint=...
-jjk.curse.lurker.what=...
-jjk.curse.lurker.how=...
+jjk.curse.lurker.hint=Moss and stone that was not there yesterday. When one of them rattles, others answer.
+jjk.curse.lurker.what=A heap that is not a heap. One shows itself and sways, so that you watch it. The others work round to your back, and stand stone still whenever you look at them. Badly hurt it backs off, digs itself in and comes back once.
+jjk.curse.lurker.how=The one you do not watch is the one that leaps. It hisses first: step aside, or hit it before it jumps, then strike while it gets up. Hit a caller to silence it. Hit the moving ridge and it lies on its back. They do not follow you into light above 9.
 ## </lurker>
 ## <mimic>
 entity.jjk:mimic.name=Mimic
@@ -255,6 +255,12 @@ jjk.curse.ganesha.how=Step out of the marked lane: its charge goes through Infin
 ## </ganesha>
 
 ## <tools>
+item.jjk:tool_shears=Rusted Shears
+item.jjk:tool_spare_key=Spare Key
+item.jjk:tool_tusk=Broken Tusk
+action.interact.jjk:snip=Snip
+action.interact.jjk:lock=Lock
+action.interact.jjk:charge=Charge
 ## </tools>
 
 ## <journal>

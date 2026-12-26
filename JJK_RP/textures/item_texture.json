@@ -66,6 +66,21 @@
       "textures": [
         "textures/items/jjk_pebble"
       ]
+    },
+    "jjk_tool_shears": {
+      "textures": [
+        "textures/items/jjk_tool_shears"
+      ]
+    },
+    "jjk_tool_spare_key": {
+      "textures": [
+        "textures/items/jjk_tool_spare_key"
+      ]
+    },
+    "jjk_tool_tusk": {
+      "textures": [
+        "textures/items/jjk_tool_tusk"
+      ]
     }
   }
 }
