@@ -58,6 +58,88 @@
           }
         }
       },
+      "jjk:ganesha": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "ambient": {
+            "sound": "jjk.ganesha_ambient",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.06
+            ]
+          },
+          "hurt": {
+            "sound": "jjk.ganesha_hurt",
+            "volume": 1,
+            "pitch": [
+              0.9,
+              1.08
+            ]
+          },
+          "death": {
+            "sound": "jjk.ganesha_death",
+            "volume": 1,
+            "pitch": [
+              0.96,
+              1.03
+            ]
+          },
+          "step": {
+            "sound": "jjk.ganesha_step",
+            "volume": 0.55,
+            "pitch": [
+              0.85,
+              1.15
+            ]
+          }
+        }
+      },
+      "jjk:latchkey": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "ambient": {
+            "sound": "jjk.latchkey_ambient",
+            "volume": 0.8,
+            "pitch": [
+              0.94,
+              1.04
+            ]
+          },
+          "step": {
+            "sound": "jjk.latchkey_step",
+            "volume": 0.55,
+            "pitch": [
+              0.85,
+              1.12
+            ]
+          },
+          "hurt": {
+            "sound": "jjk.latchkey_hurt",
+            "volume": 0.9,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          },
+          "death": {
+            "sound": "jjk.latchkey_death",
+            "volume": 1,
+            "pitch": [
+              0.95,
+              1.03
+            ]
+          }
+        }
+      },
       "jjk:lurker": {
         "volume": 1,
         "pitch": [
@@ -193,88 +275,6 @@
             "pitch": [
               0.95,
               1.04
-            ]
-          }
-        }
-      },
-      "jjk:latchkey": {
-        "volume": 1,
-        "pitch": [
-          0.9,
-          1.15
-        ],
-        "events": {
-          "ambient": {
-            "sound": "jjk.latchkey_ambient",
-            "volume": 0.8,
-            "pitch": [
-              0.94,
-              1.04
-            ]
-          },
-          "step": {
-            "sound": "jjk.latchkey_step",
-            "volume": 0.55,
-            "pitch": [
-              0.85,
-              1.12
-            ]
-          },
-          "hurt": {
-            "sound": "jjk.latchkey_hurt",
-            "volume": 0.9,
-            "pitch": [
-              0.9,
-              1.1
-            ]
-          },
-          "death": {
-            "sound": "jjk.latchkey_death",
-            "volume": 1,
-            "pitch": [
-              0.95,
-              1.03
-            ]
-          }
-        }
-      },
-      "jjk:ganesha": {
-        "volume": 1,
-        "pitch": [
-          0.9,
-          1.15
-        ],
-        "events": {
-          "ambient": {
-            "sound": "jjk.ganesha_ambient",
-            "volume": 0.9,
-            "pitch": [
-              0.9,
-              1.06
-            ]
-          },
-          "hurt": {
-            "sound": "jjk.ganesha_hurt",
-            "volume": 1,
-            "pitch": [
-              0.9,
-              1.08
-            ]
-          },
-          "death": {
-            "sound": "jjk.ganesha_death",
-            "volume": 1,
-            "pitch": [
-              0.96,
-              1.03
-            ]
-          },
-          "step": {
-            "sound": "jjk.ganesha_step",
-            "volume": 0.55,
-            "pitch": [
-              0.85,
-              1.15
             ]
           }
         }
