@@ -45,7 +45,7 @@ test("arrival: at night, 18 to 24 blocks away, she looks, then comes closer and 
 test("the question: every answer in every order, readable without our look, and never twice the same", async () => {
   const seen = new Set(), orders = new Set();
   for (let seed = 1; seed <= 10; seed++) {
-    const { W, p, asked } = await met({ seed }); p.inv.setItem(12, new W.mc.ItemStack("minecraft:cookie", 2)); p.formResponder = () => ({ selection: 0, after: Infinity }); await asked();
+    const { W, p, asked } = await met({ seed }); W.st(p).bookTries = -1; p.inv.setItem(12, new W.mc.ItemStack("minecraft:cookie", 2)); p.formResponder = () => ({ selection: 0, after: Infinity }); await asked();
     const [form] = hers(W); assert.deepEqual([...kinds(form)].sort(), ["no", "soso", "sweet", "yes"]); orders.add(kinds(form).join()); for (const k of labels(form)) seen.add(k);
     for (const x of [form.title, ...form.parts.map((y) => y.label)]) { const text = render(x); assert.ok(text.trim() && !text.includes("jjk."), text); } assert.ok(render(form.title).startsWith(W.forms.SKIN.talk_masked)); clean(W);
   }
@@ -62,7 +62,7 @@ test("no: the scream, she is furious, and the first attack comes at once", async
 });
 
 test("yes: the mask comes off, and she asks again; yes makes you like her, no makes her furious", async () => {
-  const { W, p, e, data, asked, until, doing } = await met(); say(p, ["yes", "yes"]); await asked(); const t = W.tick; await until(() => hers(W).length === 2); assert.ok(W.tick - t >= S.unmask + S.tilt, "too soon");
+  const { W, p, e, data, asked, until, doing } = await met(); W.st(p).bookTries = -1; say(p, ["yes", "yes"]); await asked(); const t = W.tick; await until(() => hers(W).length === 2); assert.ok(W.tick - t >= S.unmask + S.tilt, "too soon");
   const [, second] = hers(W); assert.ok(render(second.title).startsWith(W.forms.SKIN.talk_bare)); assert.deepEqual([...kinds(second)].sort(), ["no", "yes"]);
   await until(() => data().stage === "fight"); assert.ok(shown(W, "jjk.slit_woman.same")); assert.ok(!data().rage && !e.props.get("jjk:rage")); await until(() => doing("snip"), 20); const from = W.tick; await until(() => dealtTo(W, p, from).length); assert.ok(W.tick - from >= S.snip.tell - 1, "without a warning"); clean(W);
   const b = await met(); say(b.p, ["yes", "no"]); await b.until(() => b.data().stage === "fight"); assert.ok(b.data().rage); clean(b.W);

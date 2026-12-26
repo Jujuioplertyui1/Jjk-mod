@@ -24,9 +24,14 @@ export const SKIN = {
 const BUSY_RETRY_TICKS = 10;
 const BUSY_RETRIES = 12;
 
-/** @param {Player} player @param {string} skin one of SKIN @param {RawMessage} title @returns {RawMessage} */
+/**
+ * A title that brings our own look with it, for a form somebody has to answer. Only once a tap has come out of our look (the Handbook
+ * counts them): where it does not work, a question without buttons would be a trap.
+ * @param {Player} player @param {string} skin one of SKIN @param {RawMessage} title @returns {RawMessage}
+ */
 export function titled(player, skin, title) {
-  return getState(player).settings.plain ? title : { rawtext: [{ text: skin }, title] };
+  const { settings, bookTries } = getState(player);
+  return settings.plain || bookTries !== -1 ? title : { rawtext: [{ text: skin }, title] };
 }
 
 /**

@@ -19,5 +19,6 @@ test("forms: a second form waits while the first is open", async () => {
 test("forms: a skin is an invisible mark in front of the title, and plain menus have none", async () => {
   const { W, p, st } = await solo(); const { SKIN, titled } = W.forms, title = { translate: "jjk.book.settings" };
   const marks = Object.values(SKIN); assert.equal(new Set(marks).size, marks.length); for (const a of marks) { assert.match(a, /^(§[0-9])+§r$/); for (const b of marks) assert.ok(a === b || !a.includes(b), "one mark hides in another"); }
+  assert.deepEqual(titled(p.$h, SKIN.talk_bare, title), title, "nobody knows yet whether our look works here"); st().bookTries = -1;
   assert.ok(render(titled(p.$h, SKIN.book, title)).startsWith(SKIN.book)); st().settings.plain = true; assert.deepEqual(titled(p.$h, SKIN.book, title), title);
 });

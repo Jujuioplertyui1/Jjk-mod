@@ -164,7 +164,7 @@ def shown(test):
 
 def lid(v, way=1):
     """A lid lies a little proud of the eye, and is not there at all while the eye is open. `way` is 1 for the upper one, -1 for the lower."""
-    return {"scale": [f"{v} > 0.03 ? 1.06 : 0.0", v, f"{v} > 0.03 ? 1.16 : 0.0"], "position": [0, f"{0.14 * way} * {v}", 0]}
+    return {"scale": [f"{v} > 0.03 ? 1.06 : 0.0", f"1.07 * {v}", f"{v} > 0.03 ? 1.16 : 0.0"], "position": [0, f"{0.14 * way} * {v}", 0]}
 
 
 T = "variable.t"

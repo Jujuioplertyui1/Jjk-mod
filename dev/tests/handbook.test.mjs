@@ -83,8 +83,19 @@ test("handbook: taking a technique, and jumping to a grade in creative only", as
 });
 
 test("handbook: the tree says what comes next and the beads count the way there", async () => {
-  const { W, p, st } = await solo(); const body = (f) => words(f.parts.find((x) => x.type === "body").label), beads = (f) => Number(/ring_(\d+)/.exec(buttons(f)[5].icon)[1]);
+  const { W, p, st } = await solo(); st().bookTries = -1; const body = (f) => words(f.parts.find((x) => x.type === "body").label), beads = (f) => Number(/ring_(\d+)/.exec(buttons(f)[5].icon)[1]);
   let form = await follow(W, p, []); assert.equal(body(form), "Next: Red at Grade 3, 100 XP to go"); assert.equal(beads(form), 0); assert.match(words(buttons(form)[5].label), /^Grade 4\n0 \/ 100 XP$/);
   st().xp = 99; form = await follow(W, p, []); assert.equal(beads(form), 11); assert.equal(body(form), "Next: Red at Grade 3, 1 XP to go"); W.grade(p, 3); form = await follow(W, p, []); assert.equal(body(form), "Next: Special grade, 1100 XP to go"); W.grade(p, 4); form = await follow(W, p, []); assert.equal(body(form), lang["jjk.tree.done"]); assert.equal(beads(form), 12);
   const flags = (f) => buttons(f).slice(7, 11).map((b) => Object.entries(W.handbook.FLAG).find(([, c]) => render(b.label).startsWith(c))?.[0]); W.grade(p, 1); assert.deepEqual(flags(await follow(W, p, [])), ["lit", "lit", "next", "dim"]); clean(W);
+});
+
+test("handbook: where our look never answers, it asks once in the game's own menu, and both answers hold", async () => {
+  const open = async (W, p, tap) => { const seen = []; p.formResponder = (form) => { seen.push(form); const at = seen.length === 1 ? tap : undefined; return at === undefined ? { canceled: true, cancelationReason: "UserClosed" } : { selection: at }; }; W.use(p, "jjk:handbook"); await W.run(20); return seen; };
+  const ours = (W, form) => render(form.title).startsWith(W.forms.SKIN.book), asks = (form) => buttons(form).length === 2 && /can you see/.test(words(form.parts.find((x) => x.type !== "button")?.label ?? form.body));
+  for (const answer of [0, 1]) {
+    const { W, p, st } = await solo({ grade: 1 }); for (let i = 0; i < 2; i++) { const [form] = await open(W, p); assert.ok(ours(W, form)); }
+    let seen = await open(W, p); assert.equal(seen.length, 1, "closing the question opens nothing"); assert.ok(!ours(W, seen[0]) && asks(seen[0]), "no question"); seen = await open(W, p, answer); assert.ok(asks(seen[0])); assert.equal(ours(W, seen[1]), answer === 0); assert.equal(st().settings.plain, answer === 1);
+    for (let i = 0; i < 4; i++) { seen = await open(W, p); assert.ok(seen.length === 1 && !asks(seen[0]) && ours(W, seen[0]) === (answer === 0), "asked again"); } clean(W);
+  }
+  const { W, p, st } = await solo({ grade: 1 }); await open(W, p); await open(W, p, 1); assert.equal(st().bookTries, -1, "a tap proves it"); for (let i = 0; i < 4; i++) assert.ok(ours(W, (await open(W, p))[0])); clean(W);
 });

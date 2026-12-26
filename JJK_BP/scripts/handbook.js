@@ -3,6 +3,7 @@
  * and drawn in one of two ways. In our own look (JJK_RP/ui/jjk_book.json, written by dev/tools/make_ui.py) every button has its
  * fixed place, so a page always sends SLOTS of them. The plain list is the game's own menu: what can be tapped first, the tabs last.
  * It needs nothing of ours, so it is the way out if our look ever fails: it opens with "Plain menus" on, and always while sneaking.
+ * And if the book is closed again and again without one tap ever arriving, it asks in the game's own menu whether its buttons can be seen.
  */
 import { EquipmentSlot, GameMode, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
@@ -85,7 +86,9 @@ async function turn(book, here, { kind, tab, title, body, plainBody, things, bac
   for (const thing of places) form.button(plain ? thing.plain ?? thing.label ?? txt("") : marked(thing), thing.icon);
 
   const picked = (await show(player, form))?.selection;
-  return picked === undefined ? undefined : places[picked]?.to ?? here;
+  if (picked === undefined) return undefined;
+  if (!plain) countTap(player);
+  return places[picked]?.to ?? here;
 }
 
 /** @param {Thing} thing @returns {RawMessage} */
@@ -404,6 +407,29 @@ const jumpTo = (player, index) => async () => {
 const reading = new Set();
 world.afterEvents.playerLeave.subscribe(({ playerId }) => void reading.delete(playerId));
 
+/** How often the book may close without one tap ever having come from our look, before it asks whether its buttons can be seen at all. */
+const SILENT_CLOSES = 2;
+
+/** A tap has come out of our own look, so it works on this device. @param {Player} player */
+function countTap(player) {
+  const st = getState(player);
+  if (st.bookTries === -1) return;
+  st.bookTries = -1;
+  saveState(player);
+}
+
+/** Asks in the game's own menu whether our look can be used. @param {Player} player @returns {Promise<boolean>} false: no answer, so no book either */
+async function askAboutLook(player) {
+  const form = new ActionFormData().title(tr("jjk.book.title")).body(tr("jjk.book.check")).button(tr("jjk.book.check.yes")).button(tr("jjk.book.check.no"));
+  const picked = (await show(player, form))?.selection;
+  if (picked === undefined) return false;
+  const st = getState(player);
+  st.bookTries = picked === 0 ? -1 : 0;
+  if (picked === 1) st.settings = { ...st.settings, plain: true };
+  saveState(player);
+  return true;
+}
+
 /** The way to plain menus also stands on the item itself, where it can be read without opening anything. @param {Player} player */
 function describe(player) {
   const hands = player.getComponent("minecraft:equippable");
@@ -421,10 +447,17 @@ export async function openHandbook(player) {
   try {
     describe(player);
     // Sneaking is the way out that needs no menu: whatever goes wrong with our look, the plain list still opens.
-    const book = { player, plain: player.isSneaking || getState(player).settings.plain };
+    const sneaking = player.isSneaking;
+    const { settings, bookTries } = getState(player);
+    if (!sneaking && !settings.plain && bookTries >= SILENT_CLOSES && !(await askAboutLook(player))) return;
+    const book = { player, plain: sneaking || getState(player).settings.plain };
     /** @type {Page | undefined} */
     let next = treePage(book);
     while (next && player.isValid) next = await next();
+    const st = getState(player);
+    if (book.plain || st.bookTries === -1 || !player.isValid) return;
+    st.bookTries++;
+    saveState(player);
   } catch (error) {
     if (player.isValid) console.warn(`[JJK] handbook: ${error}`);
   } finally {

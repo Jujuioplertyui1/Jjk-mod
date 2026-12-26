@@ -296,7 +296,7 @@ function giveLore(player) {
 
 /** A blow with a tool in the hand has landed. @param {EntityHurtAfterEvent} event */
 function onBlow({ hurtEntity: victim, damage, damageSource: { cause, damagingEntity: player, damagingProjectile } }) {
-  if (cause !== EntityDamageCause.entityAttack || damagingProjectile || damage <= 0 || !(player instanceof Player) || !victim.isValid) return;
+  if (cause !== EntityDamageCause.entityAttack || damagingProjectile || damage <= 0 || !(player instanceof Player) || !player.isValid || !victim.isValid) return;
   const held = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
   const key = held && KEY_BY_ITEM.get(held.typeId);
   if (key !== "shears" && key !== "tusk") return;

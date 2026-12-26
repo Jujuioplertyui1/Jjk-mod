@@ -14,19 +14,19 @@
      "scale": ["variable.kind == 1.0 ? 1.2 : 1.0", "variable.kind == 1.0 ? 1.2 : 1.0", "variable.kind == 1.0 ? 1.2 : 1.0"]
     },
     "lid_big": {
-     "scale": ["variable.lid_a > 0.03 ? 1.06 : 0.0", "variable.lid_a", "variable.lid_a > 0.03 ? 1.16 : 0.0"],
+     "scale": ["variable.lid_a > 0.03 ? 1.06 : 0.0", "1.07 * variable.lid_a", "variable.lid_a > 0.03 ? 1.16 : 0.0"],
      "position": [0, "0.14 * variable.lid_a", 0]
     },
     "lid_big_low": {
-     "scale": ["variable.lid_a > 0.03 ? 1.06 : 0.0", "variable.lid_a", "variable.lid_a > 0.03 ? 1.16 : 0.0"],
+     "scale": ["variable.lid_a > 0.03 ? 1.06 : 0.0", "1.07 * variable.lid_a", "variable.lid_a > 0.03 ? 1.16 : 0.0"],
      "position": [0, "-0.14 * variable.lid_a", 0]
     },
     "lid_small": {
-     "scale": ["variable.lid_b > 0.03 ? 1.06 : 0.0", "variable.lid_b", "variable.lid_b > 0.03 ? 1.16 : 0.0"],
+     "scale": ["variable.lid_b > 0.03 ? 1.06 : 0.0", "1.07 * variable.lid_b", "variable.lid_b > 0.03 ? 1.16 : 0.0"],
      "position": [0, "0.14 * variable.lid_b", 0]
     },
     "lid_small_low": {
-     "scale": ["variable.lid_b > 0.03 ? 1.06 : 0.0", "variable.lid_b", "variable.lid_b > 0.03 ? 1.16 : 0.0"],
+     "scale": ["variable.lid_b > 0.03 ? 1.06 : 0.0", "1.07 * variable.lid_b", "variable.lid_b > 0.03 ? 1.16 : 0.0"],
      "position": [0, "-0.14 * variable.lid_b", 0]
     },
     "fang": {

@@ -309,6 +309,7 @@ function kitItem(typeId) {
   const item = new ItemStack(typeId, 1);
   item.keepOnDeath = true;
   item.lockMode = ItemLockMode.inventory;
+  if (typeId === HANDBOOK_ITEM) item.setLore([{ translate: "jjk.book.lore" }]); // the way to plain menus can be read without opening it
   return item;
 }
 

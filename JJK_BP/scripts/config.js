@@ -163,7 +163,7 @@ export const FLYHEAD = {
   loose: 8, // nobody steers it for this long after a blow
   thrown: 0.5, // faster than this it was thrown: a technique, not its own wings
   light: { step: 0.8, back: 0.35, most: 5 }, // where it is too bright for them they give way, by this much per look, up to this far
-  stream: { pace: 0.235, first: 2.6, gap: 1.3, sway: 0.7, height: 1.7, speed: 0.34, nudge: 0.22 }, // you run faster than `pace`: they come after you in a line
+  stream: { pace: 0.235, first: 2.6, gap: 1.3, sway: 0.7, height: 1.7, speed: 0.4, nudge: 0.25 }, // you run faster than `pace`: they come after you in a line
   hole: { peek: 36, round: 1.7, near: 1.7, over: 2.7, keep: 40 }, // most of them have lost sight of you: they wait around the last opening, and take turns to look in
   roof: { high: 5, every: 20 }, // they stay under a ceiling that is lower than this
   patience: 110, // that long without sight of you, and each one looks for its own way in

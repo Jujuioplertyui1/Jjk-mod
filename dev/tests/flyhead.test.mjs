@@ -16,8 +16,9 @@ async function swarm(n, { seed = 5, far = 6, light = 4, ...o } = {}) {
   return { ...s, flock, watch, put };
 }
 const kill = (W, p, e) => W.attack(p, e, 40), bites = (W, p) => dealtTo(W, p).filter((x) => x.src !== "projectile").length;
-/** Its head in a block while it is being steered. The mock stops only the feet, so a touch of the ceiling now and then is allowed. */
-const headIn = (p, e) => mood(e) >= CIRCLING && mood(e) <= DIVING && p.dim.solidAt({ x: e.loc.x, y: e.loc.y + .4, z: e.loc.z });
+const inWall = (p, e) => p.dim.solidAt({ x: e.loc.x, y: e.loc.y + .4, z: e.loc.z });
+/** The mock stops only the feet of a body. The game stops its head as well. */
+const bump = (p, e) => { if (p.dim.solidAt({ x: e.loc.x, y: e.loc.y + .8, z: e.loc.z })) { e.loc.y = Math.floor(e.loc.y + .8) - .81; e.vel.y = Math.min(0, e.vel.y); } };
 
 test("ring: five of them hold a loose circle around you that drifts, never two in one place", async () => {
   const { W, p, flock, watch } = await swarm(5); await watch(110); const far = [], high = [], gaps = [], close = [], start = yaw(flock[0], p);
@@ -84,7 +85,7 @@ test("the last one comes back with others, or when you turn your back for long",
   const s = await swarm(2, { seed: 9 }); await s.watch(120); kill(s.W, s.p, s.flock[0]); await s.watch(40); const f = s.put(1, 2); s.W.look(s.p, -yaw(s.flock[1], s.p), 0); await s.watch(200); for (const x of [s.flock[1], f]) assert.ok([4, 6, 7, 8, 9].includes(mood(x)), `company does not help: ${mood(x)}`); clean(W); clean(s.W); void put;
 });
 test("the ring holds even if the game gives them their weight back", async () => {
-  const { W, p, flock, watch } = await swarm(4); const high = []; await watch(500, (t) => { for (const e of flock) { if ([CIRCLING, POISED].includes(mood(e))) { e.vel.y -= e.effects.has("slow_falling") ? .01 : .08; if (t > 140) high.push(e.loc.y - 64); } } });
+  const { W, p, flock, watch } = await swarm(4); const high = []; await watch(500, (t) => { for (const e of flock) { if ([CIRCLING, POISED].includes(mood(e))) { e.vel.y -= [...e.effects.keys()].some((k) => /slow_falling/.test(k)) ? .01 : .08; if (t > 140) high.push(e.loc.y - 64); } } });
   assert.ok(mean(high) > 1.6, `they sink to ${mean(high)}`); assert.ok(high.filter((y) => y < .5).length < high.length * .05, "they lie on the ground"); clean(W);
 });
 test("light keeps them at its edge, and running makes them follow in a line", async () => {
@@ -93,10 +94,10 @@ test("light keeps them at its edge, and running makes them follow in a line", as
 });
 test("walls: in a small room and at a one-block hole nobody ends up in a block, and you are still found", async () => {
   const { W, p, flock, watch } = await swarm(4, { far: 1.6 }); for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) { W.ov.edit(x, 68, z, "minecraft:stone"); if (Math.abs(x) === 4 || Math.abs(z) === 4) for (let y = 64; y < 68; y++) W.ov.edit(x, y, z, "minecraft:stone"); }
-  let inside = 0, turns = 0, ring = 0; await watch(700, () => { for (const e of flock) { if (headIn(p, e)) inside++; if (mood(e) === POISED) turns++; if (mood(e) >= CIRCLING) ring++; } }); assert.ok(inside < 60, `${inside} of 2800 with the head in the ceiling`); assert.ok(turns > 24, `hardly a dive in a room: ${turns}`); assert.ok(ring > 2800 * .6, `${ring} of 2800 in the ring`); clean(W);
+  let inside = 0, turns = 0, ring = 0; await watch(700, () => { for (const e of flock) { bump(p, e); if (inWall(p, e)) inside++; if (mood(e) === POISED) turns++; if (mood(e) >= CIRCLING) ring++; } }); assert.equal(inside, 0); assert.ok(turns > 24, `hardly a dive in a room: ${turns}`); assert.ok(ring > 2800 * .6, `${ring} of 2800 in the ring`); clean(W);
   // A shaft of one by one, two deep: they gather above it and look in, one after the other.
   const s = await swarm(4); await s.watch(130); for (const y of [63, 62]) s.W.ov.edit(0, y, 0, "minecraft:air"); s.p.loc = { x: .5, y: 62, z: .5 }; s.p.vel = { x: 0, y: 0, z: 0 }; const peeks = new Set(); let round = 0, all = 0; inside = 0;
-  await s.watch(150, (t) => { for (const e of s.flock) { if (headIn(s.p, e)) inside++; if (flat(e, s.p) < .7) peeks.add(e.id); if (t > 60) { all++; if (flat(e, s.p) < 3.4) round++; } } });
+  await s.watch(150, (t) => { for (const e of s.flock) { if (inWall(s.p, e)) inside++; if (flat(e, s.p) < .7) peeks.add(e.id); if (t > 60) { all++; if (flat(e, s.p) < 3.4) round++; } } });
   assert.equal(inside, 0); assert.ok(peeks.size >= 2, `${peeks.size} looked in`); assert.ok(round > all * .6, `${round} of ${all} near the hole`); clean(s.W);
 });
 test("the prey dies, leaves, changes worlds or cannot be hurt: they let go at once, and nothing runs on", async () => {

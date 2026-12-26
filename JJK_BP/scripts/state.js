@@ -20,6 +20,7 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
  * @property {number} bestChain
  * @property {Record<string, number>} journal how many of each curse this player exorcised, by type id. 0 = met, but not beaten yet
  * @property {{ particles: ParticleLevel, hud: boolean, ambience: boolean, plain: boolean }} settings plain = menus without our own look
+ * @property {number} bookTries how often the Handbook was closed before a single tap ever came from our own look. -1: a tap came, the look works here
  * @property {boolean} infinity
  * @property {number} zoneUntil
  * @property {number} chain
@@ -111,6 +112,7 @@ function serialize(st) {
     bestChain: st.bestChain,
     journal: st.journal,
     settings: st.settings,
+    bookTries: st.bookTries,
   });
 }
 
@@ -144,6 +146,7 @@ export function getState(player) {
       ambience: settings.ambience !== false,
       plain: settings.plain === true,
     },
+    bookTries: data.bookTries === -1 ? -1 : count(data.bookTries, 0),
     infinity: false,
     zoneUntil: 0,
     chain: 0,

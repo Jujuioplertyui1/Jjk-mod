@@ -332,7 +332,9 @@ function steer(fly, goal, speed, most, now) {
   const { entity, data: own } = fly;
   const { at } = own;
   const velocity = entity.getVelocity();
-  if (length(velocity) > F.thrown) {
+  // Something that flies without a goal may get its weight back from the game. Then it is made light as a feather.
+  if (!own.heavy && (velocity.y < own.rise - F.sink || entity.isOnGround)) lighten(own, entity);
+  if (Math.hypot(velocity.x, Math.max(0, velocity.y), velocity.z) > F.thrown) {
     own.loose = now + F.loose;
     return;
   }
@@ -350,8 +352,6 @@ function steer(fly, goal, speed, most, now) {
   const change = sub(wish, velocity);
   const nudge = times(change, Math.min(1, most / Math.max(length(change), 0.001)));
   entity.applyImpulse(nudge);
-  // Something that flies without a goal may get its weight back from the game. Then it is made light as a feather.
-  if (!own.heavy && velocity.y < own.rise - F.sink) lighten(own, entity);
   own.rise = velocity.y + nudge.y;
 }
 
@@ -476,7 +476,7 @@ function takePlace(fly, swarm, now) {
     own.blind = own.stuck = 0;
     own.tight = 1;
   }
-  own.rise = -1;
+  own.rise = entity.getVelocity().y;
   own.scared = false;
   own.renew = now + F.renew;
   entity.triggerEvent("jjk:circle");

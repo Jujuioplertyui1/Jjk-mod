@@ -21,7 +21,7 @@ RP = ROOT / "JJK_RP"
 
 # key, clips@time, turned by (degrees), height above the ground, Molang values, bones left out
 CAST = [
-    ("flyhead", "fly@0.1", -24, 1.5, {}, ""),
+    ("flyhead", "hover+flap@0.1", -24, 1.5, {}, ""),
     ("lurker", "idle@0.4", -22, 0, {}, ""),
     ("mimic", "idle@0.4", -20, 0, {}, "man"),
     ("slit_woman", "idle@0.4", -14, 0, {}, ""),
