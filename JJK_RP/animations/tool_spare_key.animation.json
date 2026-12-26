@@ -1,0 +1,144 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.tool_spare_key.idle": {
+      "loop": true,
+      "bones": {
+        "key": {
+          "rotation": [
+            "math.sin(query.life_time * 47.0) * 2.0",
+            "math.sin(query.life_time * 39.0) * 12.0",
+            "math.sin(query.life_time * 74.0) * 3.6"
+          ]
+        },
+        "teeth": {
+          "position": [
+            "math.mod(query.life_time, 6.0) < 0.36 ? math.abs(math.sin(math.mod(query.life_time, 6.0) * 1500.0)) * -0.7 : 0.0",
+            0,
+            0
+          ]
+        },
+        "cord2": {
+          "rotation": [
+            "math.sin(query.life_time * 47.0 - 70.0) * 9.0",
+            0,
+            "math.sin(query.life_time * 74.0 - 70.0) * 15.0"
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_spare_key.use": {
+      "loop": true,
+      "bones": {
+        "key": {
+          "rotation": [
+            0,
+            "0.0 - 25 * math.hermite_blend(math.clamp((variable.used - 0) / 0.08, 0.0, 1.0)) + 215 * math.hermite_blend(math.clamp((variable.used - 0.08) / 0.16, 0.0, 1.0)) - 10 * math.hermite_blend(math.clamp((variable.used - 0.24) / 0.08, 0.0, 1.0)) + 180 * math.hermite_blend(math.clamp((variable.used - 0.55) / 0.45, 0.0, 1.0))",
+            0
+          ],
+          "position": [
+            0,
+            "0.0 - 2 * math.hermite_blend(math.clamp((variable.used - 0) / 0.08, 0.0, 1.0)) + 8 * math.hermite_blend(math.clamp((variable.used - 0.08) / 0.08, 0.0, 1.0)) - 1 * math.hermite_blend(math.clamp((variable.used - 0.16) / 0.39, 0.0, 1.0)) - 5 * math.hermite_blend(math.clamp((variable.used - 0.55) / 0.45, 0.0, 1.0))",
+            0
+          ]
+        },
+        "cord": {
+          "rotation": [
+            "0.0 + 35 * math.hermite_blend(math.clamp((variable.used - 0) / 0.2, 0.0, 1.0)) - 55 * math.hermite_blend(math.clamp((variable.used - 0.2) / 0.3, 0.0, 1.0)) + 20 * math.hermite_blend(math.clamp((variable.used - 0.5) / 0.5, 0.0, 1.0))",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_spare_key.first_person": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            0.032,
+            -1.472,
+            0.975
+          ],
+          "rotation": [
+            59.93,
+            -43.0,
+            147.54
+          ],
+          "scale": 0.52
+        },
+        "aim": {
+          "rotation": [
+            "0.0 - 26 * math.hermite_blend(math.clamp((variable.used - 0) / 0.16, 0.0, 1.0)) + 2 * math.hermite_blend(math.clamp((variable.used - 0.16) / 0.39, 0.0, 1.0)) + 24 * math.hermite_blend(math.clamp((variable.used - 0.55) / 0.45, 0.0, 1.0))",
+            0,
+            "0.0 - 10 * math.hermite_blend(math.clamp((variable.used - 0) / 0.16, 0.0, 1.0)) + 1 * math.hermite_blend(math.clamp((variable.used - 0.16) / 0.39, 0.0, 1.0)) + 9 * math.hermite_blend(math.clamp((variable.used - 0.55) / 0.45, 0.0, 1.0))"
+          ]
+        },
+        "cord": {
+          "rotation": [
+            20.14,
+            -17.59,
+            12.6
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_spare_key.first_person_off_hand": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            -18.8,
+            2.3,
+            17.2
+          ],
+          "rotation": [
+            -23.97,
+            -11.65,
+            18.23
+          ],
+          "scale": 0.52
+        },
+        "cord": {
+          "rotation": [
+            20.14,
+            -17.59,
+            12.6
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_spare_key.third_person": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            0,
+            -2,
+            -1
+          ],
+          "rotation": [
+            77.45,
+            20.62,
+            57.71
+          ],
+          "scale": 0.52
+        },
+        "aim": {
+          "rotation": [
+            "0.0 + 22 * math.hermite_blend(math.clamp((variable.used - 0) / 0.16, 0.0, 1.0)) - 2 * math.hermite_blend(math.clamp((variable.used - 0.16) / 0.39, 0.0, 1.0)) - 20 * math.hermite_blend(math.clamp((variable.used - 0.55) / 0.45, 0.0, 1.0))",
+            0,
+            0
+          ]
+        },
+        "cord": {
+          "rotation": [
+            -48.0,
+            -60.0,
+            -0.0
+          ]
+        }
+      }
+    }
+  }
+}

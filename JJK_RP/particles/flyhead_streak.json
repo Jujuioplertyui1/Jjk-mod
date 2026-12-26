@@ -1,0 +1,91 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "jjk:flyhead_streak",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/jjk_masks"
+      }
+    },
+    "curves": {
+      "variable.k": {
+        "type": "linear",
+        "input": "variable.particle_age",
+        "horizontal_range": "variable.particle_lifetime",
+        "nodes": [
+          0.4,
+          1,
+          0.8,
+          0.4,
+          0
+        ]
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "math.max(1, math.round(3 * (variable.amt ?? 1)))"
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_box": {
+        "half_dimensions": [
+          0.3,
+          0.25,
+          0.3
+        ],
+        "direction": [
+          0,
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.18 + variable.particle_random_1 * 0.14"
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.022",
+          "(0.16 + 0.2 * variable.particle_random_2) * variable.k"
+        ],
+        "facing_camera_mode": "lookat_direction",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 128,
+          "uv": [
+            0,
+            16
+          ],
+          "uv_size": [
+            16,
+            16
+          ]
+        },
+        "direction": {
+          "mode": "custom",
+          "custom_direction": [
+            "variable.dx ?? 0",
+            "variable.dy ?? 1",
+            "variable.dz ?? 0"
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "0.72",
+          "0.78",
+          "0.56",
+          "0.55 * variable.k"
+        ]
+      }
+    }
+  }
+}

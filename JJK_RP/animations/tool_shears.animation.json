@@ -1,0 +1,159 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.tool_shears.idle": {
+      "loop": true,
+      "bones": {
+        "shears": {
+          "rotation": [
+            0,
+            0,
+            "7.0 + math.sin(query.life_time * 52.0) * 0.9"
+          ]
+        },
+        "half": {
+          "rotation": [
+            0,
+            0,
+            "-14.0 - math.sin(query.life_time * 52.0) * 1.8"
+          ]
+        },
+        "light": {
+          "position": [
+            0,
+            "21.0 * math.hermite_blend(math.min(1.0, math.mod(query.life_time, 5.0) / 1.1))",
+            0
+          ],
+          "scale": "math.sin(math.min(1.0, math.mod(query.life_time, 5.0) / 1.1) * 180.0) * 1.1"
+        },
+        "strip2": {
+          "rotation": [
+            "math.sin(query.life_time * 95.0 - 60.0) * 14.0",
+            0,
+            "math.sin(query.life_time * 71.0 - 60.0) * 16.0"
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_shears.use": {
+      "loop": true,
+      "bones": {
+        "shears": {
+          "rotation": [
+            0,
+            0,
+            "0.0 + 11 * math.hermite_blend(math.clamp((variable.used - 0) / 0.07, 0.0, 1.0)) - 17.5 * math.hermite_blend(math.clamp((variable.used - 0.07) / 0.08, 0.0, 1.0)) + 6.5 * math.hermite_blend(math.clamp((variable.used - 0.36) / 0.26, 0.0, 1.0))"
+          ],
+          "position": [
+            0,
+            "0.0 - 2 * math.hermite_blend(math.clamp((variable.used - 0) / 0.07, 0.0, 1.0)) + 8 * math.hermite_blend(math.clamp((variable.used - 0.07) / 0.08, 0.0, 1.0)) - 1 * math.hermite_blend(math.clamp((variable.used - 0.15) / 0.17, 0.0, 1.0)) - 5 * math.hermite_blend(math.clamp((variable.used - 0.32) / 0.38, 0.0, 1.0))",
+            0
+          ]
+        },
+        "half": {
+          "rotation": [
+            0,
+            0,
+            "0.0 - 22 * math.hermite_blend(math.clamp((variable.used - 0) / 0.07, 0.0, 1.0)) + 35 * math.hermite_blend(math.clamp((variable.used - 0.07) / 0.08, 0.0, 1.0)) - 13 * math.hermite_blend(math.clamp((variable.used - 0.36) / 0.26, 0.0, 1.0))"
+          ]
+        },
+        "strip": {
+          "rotation": [
+            "0.0 + 40 * math.hermite_blend(math.clamp((variable.used - 0) / 0.12, 0.0, 1.0)) - 65 * math.hermite_blend(math.clamp((variable.used - 0.12) / 0.23, 0.0, 1.0)) + 25 * math.hermite_blend(math.clamp((variable.used - 0.35) / 0.45, 0.0, 1.0))",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_shears.first_person": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            1.471,
+            -0.787,
+            1.532
+          ],
+          "rotation": [
+            52.28,
+            -34.02,
+            153.05
+          ],
+          "scale": 0.42
+        },
+        "aim": {
+          "rotation": [
+            "0.0 + 5 * math.hermite_blend(math.clamp((variable.used - 0) / 0.07, 0.0, 1.0)) - 25 * math.hermite_blend(math.clamp((variable.used - 0.07) / 0.08, 0.0, 1.0)) + 4 * math.hermite_blend(math.clamp((variable.used - 0.15) / 0.19, 0.0, 1.0)) + 16 * math.hermite_blend(math.clamp((variable.used - 0.34) / 0.36, 0.0, 1.0))",
+            0,
+            "0.0 - 13 * math.hermite_blend(math.clamp((variable.used - 0) / 0.15, 0.0, 1.0)) + 2 * math.hermite_blend(math.clamp((variable.used - 0.15) / 0.19, 0.0, 1.0)) + 11 * math.hermite_blend(math.clamp((variable.used - 0.34) / 0.36, 0.0, 1.0))"
+          ]
+        },
+        "strip": {
+          "rotation": [
+            22.16,
+            -26.97,
+            16.88
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_shears.first_person_off_hand": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            -18.6,
+            0.7,
+            17.7
+          ],
+          "rotation": [
+            -30.33,
+            -17.0,
+            26.9
+          ],
+          "scale": 0.42
+        },
+        "strip": {
+          "rotation": [
+            22.16,
+            -26.97,
+            16.88
+          ]
+        }
+      }
+    },
+    "animation.jjk.tool_shears.third_person": {
+      "loop": true,
+      "bones": {
+        "held": {
+          "position": [
+            0,
+            -2,
+            -1
+          ],
+          "rotation": [
+            78.69,
+            14.09,
+            50.6
+          ],
+          "scale": 0.5
+        },
+        "aim": {
+          "rotation": [
+            "0.0 - 10 * math.hermite_blend(math.clamp((variable.used - 0) / 0.07, 0.0, 1.0)) + 24 * math.hermite_blend(math.clamp((variable.used - 0.07) / 0.08, 0.0, 1.0)) - 2 * math.hermite_blend(math.clamp((variable.used - 0.15) / 0.19, 0.0, 1.0)) - 12 * math.hermite_blend(math.clamp((variable.used - 0.34) / 0.36, 0.0, 1.0))",
+            0,
+            0
+          ]
+        },
+        "strip": {
+          "rotation": [
+            -54.0,
+            -52.0,
+            -0.0
+          ]
+        }
+      }
+    }
+  }
+}

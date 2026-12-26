@@ -141,8 +141,64 @@ export const ACID = {
 };
 
 // <flyhead>
-/** The swarm: how Flyheads take turns. */
-export const FLYHEAD = {};
+/**
+ * The swarm: how Flyheads hunt together. Blocks, ticks, degrees and half hearts; speeds in blocks per tick.
+ * The clips are built around `dive.windup` and `dive.dizzy`: change those together with dev/tools/make_flyhead.py.
+ */
+export const FLYHEAD = {
+  think: 5, // between two thoughts; what the whole swarm needs is done once for all of them
+  settle: 30, // after it came into the world, before it joins in
+  notice: 15, // it sees you from here, or
+  mates: 12, // one that is this close tells it
+  leash: 26, // further away than this you are gone
+  look: 10, // between two looks for you while it hunts by itself
+  sight: 20, // and while it circles
+  // ---- the ring
+  ring: { radius: 4.4, loose: 0.7, height: [2, 2.9], bob: 0.35, drift: 0.8, uneven: 17, speed: 0.24, nudge: 0.13, turn: 34 },
+  pair: 70, // two of them hover this far to the left and right of where you look
+  swap: [60, 140], // two neighbours change places
+  bump: { near: 0.95, push: 0.16, again: 60 },
+  slip: { edge: 0.985, chance: 0.5, shift: 30, push: 0.2, again: [50, 120] }, // look straight at one, and it dodges now and then
+  startle: { reach: 4, push: 0.2 }, // one is hit, and its neighbours jump
+  loose: 8, // nobody steers it for this long after a blow
+  thrown: 0.5, // faster than this it was thrown: a technique, not its own wings
+  light: { step: 0.8, back: 0.35, most: 5 }, // where it is too bright for them they give way, by this much per look, up to this far
+  stream: { pace: 0.235, first: 2.6, gap: 1.3, sway: 0.7, height: 1.7, speed: 0.34, nudge: 0.22 }, // you run faster than `pace`: they come after you in a line
+  hole: { peek: 36, round: 1.7, keep: 200 }, // out of their sight: they wait around the last opening, and take turns to look in
+  patience: 110, // that long without sight of you, and each one looks for its own way in
+  stuck: 8, // so do those that ran into a wall in this many thoughts
+  free: 60, // and for this long the script leaves them to it
+  renew: 60, // the pose of the ring times out after 5 seconds, so it is asked for again
+  hum: 24, // from one sound of the ring to the next; each one lasts 34 and they overlap
+  // ---- dives: one at a time
+  dive: {
+    windup: [12, 14], // it hangs still and whines; longer when you do not have it on your screen
+    lock: 4, // for the last ticks of those it no longer follows you, and the ring on the ground shows where it lands
+    speed: 0.62,
+    longest: 18,
+    from: [2.2, 8.5],
+    reach: 0.65, // to the edge of your body
+    damage: 2, // the same as its bite in entities/flyhead.json
+    push: 0.25,
+    lift: 0.12,
+    halt: 2.7, // Infinity stops it here
+    dizzy: 22,
+    rest: 50,
+    pause: [0, 0, 84, 66, 54, 46, 38], // between two dives, by the number of Flyheads; the last one counts for more
+    crowd: 5, // above this number two may dive,
+    apart: 14, // this long after each other,
+    sides: 80, // and from sides that lie this far apart
+    fair: 0.75, // how often it is one that you can see
+  },
+  first: 50, // after the ring has formed, before the first dive
+  retry: 12,
+  jeer: 50, // at most one laugh in this time
+  spit: [90, 150], // between two spits out of the ring; the rest is in ACID
+  // ---- losses
+  burst: { push: 0.42, lift: 0.14, back: [24, 44], calm: [50, 80], nerve: 0.17, least: 0.6, heal: 0.0006 }, // the ring gathers again smaller and lower, by `nerve` per loss
+  flee: { speed: 0.3, far: 17, back: 200 }, // the last one left: it comes back when you have had your back to it for `back`
+  alone: 40, // so long without company, and it keeps its distance
+};
 // </flyhead>
 
 // <lurker>
@@ -159,21 +215,22 @@ export const LURKER = {
   pack: 20, // Lurkers within this of their prey hunt it together
   turned: 70, // the prey has turned this far: the parts are dealt again
   far: 12, // from here on it finds its own way with the goals of the entity file
-  face: { near: 6, far: 9, sway: [35, 75], feint: [100, 170], cover: 0.5, dare: 140 }, // cover: how often it feints while another one strikes; dare: nobody has struck for this long, so it does
-  flank: { near: 4.6, round: 8.5 }, // where a flanker waits behind you, and how wide it goes round
+  face: { near: 6, far: 9, sway: [35, 75], feint: [100, 170], cover: 0.5, dare: 90 }, // cover: how often it feints while another one strikes; dare: nobody has struck for this long, so it does
+  flank: { near: 4.8, round: 7.2 }, // where a flanker waits behind you, and how wide it goes round
   stare: { edge: 0.55, ticks: 60, slip: 26 }, // edge: cosine off the crosshair that still counts as looking at it
   alone: { shows: [80, 130], hides: [110, 160], tries: 50 }, // one Lurker plays both parts in turn
-  speed: { stalk: 0.13, unseen: 0.2, circle: 0.12, back: 0.2, slip: 0.26 },
+  speed: { stalk: 0.13, unseen: 0.24, circle: 0.12, back: 0.2, slip: 0.26 },
   light: 9, // it goes nowhere brighter, and leaves you alone in there
   sulk: { after: 700, ticks: 500 }, // you stay in the light for this long, and it gives up for that long
   // ---- strikes: one at a time, and two at once only below half of your health
-  gap: [46, 26], // between two strikes: as a rule, and below half
+  gap: [30, 18], // from where one strike has ended until the next may begin: as a rule, and below half
+  avenge: 12, // you hit one of them: the next strike comes this soon, from another one
   apart: 24, // never two leaps closer together than this
-  pounce: { damage: 5, behind: 6, least: 2.4, most: 5.7, tell: 14, after: 9, late: 7, opening: 22, push: 0.45, lift: 0.28 }, // after: the rest of the tell when the burst was the first part
-  claw: { reach: 2.7, leave: 4.2, ticks: 42 }, // damage and swing are in the entity file
+  pounce: { damage: 5, behind: 6, least: 2.4, most: 7.2, tell: 14, after: 9, late: 7, opening: 22, push: 0.45, lift: 0.28 }, // after: the rest of the tell when the burst was the first part
+  claw: { reach: 2.7, leave: 4.2, ticks: 24 }, // damage and swing are in the entity file
   feint: { tell: 8, hop: 0.34, ticks: 22 },
   burrow: { dig: 16, speed: 0.21, far: 12, least: 3, again: 320, radius: 1.5, tell: 16, damage: 5, push: 0.25, lift: 0.5, opening: 26, topple: 30 },
-  flee: { below: 0.35, back: 22, heal: 6, lie: 70, again: 110, weary: 0.6, forGood: 0.5 }, // forGood: how often the last of a pack, below `weary` of its health, does not come back
+  flee: { below: 0.35, back: [22, 50], far: 7, heal: 6, lie: 70, again: 110, weary: 0.6, forGood: 0.5 }, // back: it backs off until it is `far` away, at least and at most this long; forGood: how often the last of a pack, below `weary` of its health, does not come back
   stagger: 16,
   learn: 2, // the same answer this often, and it has learned
   // ---- arriving
@@ -364,13 +421,35 @@ export const GANESHA = {
 // <tools>
 /**
  * Cursed tools: what the stronger curses leave behind. They need no technique and never break.
- * again = the chance to get another one after the first, which is certain.
+ * again = the chance to get another one after the first, which is certain. What a plain blow does is in items/tool_*.json.
  */
 export const TOOLS = {
-  shears: { item: "jjk:tool_shears", again: 0.25 }, // the Slit-Mouthed Woman
-  spare_key: { item: "jjk:tool_spare_key", again: 0.25 }, // the Latchkey
-  tusk: { item: "jjk:tool_tusk", again: 0.5 }, // Ganesha
+  // the Slit-Mouthed Woman: every blow opens a wound, and the snip does it to everything in front
+  shears: {
+    item: "jjk:tool_shears", again: 0.25, lore: "jjk.lore.shears", cooldown: 60,
+    delay: 2, range: 3, angle: 60, damage: 5, // the blades meet after `delay`; angle to either side of the crosshair
+    wound: { damage: 1, times: 3, every: 20 }, // a new wound starts the count again
+  },
+  // the Latchkey: locks one curse or monster where it stands
+  spare_key: {
+    item: "jjk:tool_spare_key", again: 0.25, lore: "jjk.lore.key", cooldown: 280,
+    range: 8, aim: 14, // degrees off the crosshair
+    ticks: 50, bossTicks: 10, bossHealth: 200, // a boss: special grade, or anything else with this much health
+    slowness: 7, stir: 0.3, // slower than this, in blocks per tick, it does not move at all; a blow still throws it
+    show: 10, // the lock is drawn again this often, where the body is by then
+  },
+  // Ganesha: a short charge along the ground
+  tusk: {
+    item: "jjk:tool_tusk", again: 0.5, lore: "jjk.lore.tusk", cooldown: 120,
+    range: 5, speed: 0.8, maxTicks: 20, // blocks, blocks per tick, and the end of it if something holds you up
+    reach: 1.4, width: 0.9, damage: 7,
+    push: 1.3, onward: 0.5, lift: 0.38, // to the side, how much of that forward as well, and up
+    heavy: 0.1, // whatever has no more grip than this stops the charge instead of flying
+    drop: 2, // blocks of a step down that do not count as an edge
+  },
 };
+/** A tool that a curse has left: it glints this often, every so many ticks, and with the `tell`th glint a line of text says so. */
+export const TOOL_LEFT = { glints: 15, every: 40, tell: 3 };
 // </tools>
 
 /** Spawn director: keeps the dark reliably dangerous without flooding a phone. */

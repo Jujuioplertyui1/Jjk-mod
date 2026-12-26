@@ -10,7 +10,7 @@
         "events": {
           "ambient": {
             "sound": "jjk.flyhead_ambient",
-            "volume": 0.55,
+            "volume": 0.42,
             "pitch": [
               0.85,
               1.2

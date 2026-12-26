@@ -76,9 +76,75 @@ def lurker_death(i, v):
     return stack((0, 0, cry), (.38, -4, fall), (.62, -13, air), (0, -14, joints(d, (.3, 5, .05, .09, 0), (.95, 4, .07, .11, -11))))
 
 
+def lurker_rattle(i, v):
+    """The call: five beats of loose plates, a pulse of the throat under each, every one a little louder."""
+    d = 1.35
+    beats = [(k * .25, -6.4 + 1.6 * k) for k in range(5)]
+    plates = joints(d, *((t + .004, 5 + k, .034, .017, dB) for k, (t, dB) in enumerate(beats)))
+    knocks = stack(*((t, dB, fracture(.07, 900 + 190 * k, .006, 2600)) for k, (t, dB) in enumerate(beats)))
+    pulse = lev(d, (0, -30), *(at for t, dB in beats for at in ((t + .05, dB), (t + .15, dB - 11), (t + .235, -30))), (d, -62))
+    throat = vowel(growl(hz(d, (0, 58), (1.05, 94), (d, 66)), 1.2, .2), 20, (0, 420, 900, 2300), (.5, 620, 1200, 2500), (1, 780, 1500, 2700), top=4200)
+    return space(stack((0, 0, plates), (0, -5, knocks), (0, -2, drive(throat * pulse, 1.6)), (0, -14, rubble(d, 12, (1500, 4200), (0, 1.)))),
+                 ((23, -17), (41, -20)), .35, -20, ((200, 0), (900, -4), (2600, -14)), pad=.05)
+
+
+def lurker_hiss(i, v):
+    """It draws back: a breath through the teeth that climbs and stops short. The leap comes with the silence after it."""
+    d, end = .74, .67
+    e = lev(d, (0, -26), (.06, -12), (.3, -6), (end - .04, 0), (end + .012, -30), (d, -62))
+    teeth = morph(hiss(d, (900, -16), (2400, -6), (5200, 0), (9000, -7)) * wander(d, 30, .3), lambda u: (("bp", 2300 * 1.9 ** u, .8), ("pk", 5200 * 1.2 ** u, 3, 8)), 10)
+    return stack((0, 0, teeth * e), (0, -8, breath(d, e, .7, (0, 360, 900, 2200), (1, 640, 1500, 2800))), (0, -8, joints(d, (.02, 7, .09, .045, 0))))
+
+
+def lurker_snap(i, v):
+    """Jaws shut on nothing."""
+    d = .26
+    puff = breath(d - .02, lev(d - .02, (0, 0), (.05, -6), (d - .02, -56)), .6, (0, 520, 1200, 2500), (1, 380, 900, 2100))
+    return stack((0, 0, fracture(.06, 1900, .004, 3600)), (0, -4, snap(1.6, (700, -2), (2400, 0), (7000, -5), k=4)), (0, -6, thud(.08, 320, 150, .05)),
+                 (.02, -9, puff), (.03, -12, rubble(.2, 3, (1800, 4200), (0, .05))))
+
+
+def lurker_dig(i, v):
+    """Claws tear the ground open, and what they loosen runs back into the hole."""
+    d, parts = .85, []
+    for k, t in enumerate((0, .17, .32, .46)):
+        scrape = filt(hiss(.16, (300, -4), (900, 0), (2600, -5), (6500, -14)), ("pk", 1240 - 140 * k, 3, 10)) * lev(.16, (0, -14), (.03, 0), (.1, -7), (.16, -50))
+        parts += [(t, -1 - k, scrape), (t, -5, thud(.12, 150, 70, .09)), (t + .02, -8, rubble(.34, 6, (500, 2600), (0, .12)))]
+    run = filt(hiss(d, (250, 0), (900, -3), (3000, -10)), ("lp", 2400, .7)) * wander(d, 40, .5) * lev(d, (0, -24), (.3, -8), (.55, -6), (d, -50))
+    return stack(*parts, (0, -6, run))
+
+
+def lurker_ridge(i, v):
+    """Something goes along under the ground: a low grind, and stones that roll off its back."""
+    d = .72
+    e = lev(d, (0, -22), (.12, -3), (.4, 0), (d, -46))
+    grind = filt(hiss(d, (60, -2), (160, 0), (420, -6), (1500, -18)), ("pk", (184, 208)[i], 3, 9)) * wander(d, 22, .6)
+    mutter = filt(growl(np.full(round(SR * d), (31., 35.)[i]) * wander(d, 6, .2), .8, .4), ("lp", 520, .7))
+    return stack((0, 0, grind * e), (0, -7, mutter * e), (0, -3, rubble(d, (13, 11)[i], (480, 2600), (0, .45))))
+
+
+def lurker_drum(i, v):
+    """Fingers on stone, the little one first, while it waits."""
+    taps = ((0, .07, .135, .2, .33), (0, .062, .12, .175, .3, .36))[i]
+    tones = (1250, 1120, 1010, 930, 1180, 1060)
+    return stack(*((t, (-6, -4.5, -3, 0, -4, -3)[k], fracture(.05, tones[k], .003, 1800)) for k, t in enumerate(taps)), *((t, -12, thud(.04, 330, 210, .03)) for t in taps),
+                 (.02, -20, rubble(.45, 3, (1800, 4000), (0, .3))))
+
+
+def lurker_topple(i, v):
+    """Thrown out and onto its back: the ground breaks, a yelp, a fall, and legs that clatter in the air."""
+    n = .4
+    f = hz(n, (0, 190), (.06, 262), (n, 110)) * (1 + .07 * np.sin(phase(np.full(round(SR * n), 31.))))
+    yelp = drive(vowel(growl(f, 1.2, .16), 10, (0, 760, 1800, 3000), (1, 430, 1000, 2300)) * lev(n, (0, -14), (.03, 0), (.16, -6), (n, -56)), 1.7)
+    return stack((0, 0, fracture(.2, 900, .018, 4200)), (0, -4, thud(.22, 170, 64, .18)), (.04, -3, yelp), (.34, -3, thud(.16, 210, 84, .12)), (.34, -6, fracture(.1, 1250, .01, 2600)),
+                 (.1, -9, rubble(.6, 12, (600, 3000), (0, .35))), (.32, -8, joints(.5, (.08, 7, .045, .07, 0))))
+
+
 # event = (takes, loudness of its loudest 100 ms in dB, blocks it carries[, blocks within which it is at full strength])
 SOUNDS = dict(
-    lurker_ambient=(3, -17, 16), lurker_burst=(1, -11.5, 32, 3), lurker_reach=(2, -16.5, 16), lurker_attack=(1, -13.5, 24), lurker_hurt=(2, -13.5, 24), lurker_death=(1, -13, 24))
+    lurker_ambient=(3, -17, 16), lurker_burst=(1, -11.5, 32, 3), lurker_reach=(2, -16.5, 16), lurker_attack=(1, -13.5, 24), lurker_hurt=(2, -13.5, 24), lurker_death=(1, -13, 24),
+    lurker_rattle=(1, -13, 32, 4), lurker_hiss=(1, -14, 24, 4), lurker_snap=(1, -15, 20), lurker_dig=(1, -14.5, 24, 3), lurker_ridge=(2, -15.5, 24, 3), lurker_drum=(2, -21, 14),
+    lurker_topple=(1, -13.5, 24))
 DULL = set()  # nothing above 10 kHz in these: they are stored at half the rate
 # What the game plays by itself: event = (sound, volume, lowest and highest pitch)
 VOICES = {"lurker": {"ambient": ("lurker_ambient", .6, .85, 1.1), "attack.strong": ("lurker_reach", .8, .95, 1.1), "attack": ("lurker_attack", .9, .9, 1.1),

@@ -8,6 +8,7 @@
       }
     },
     "components": {
+      "jjk:tool": {},
       "minecraft:icon": "jjk_tool_spare_key",
       "minecraft:display_name": {
         "value": "item.jjk:tool_spare_key"

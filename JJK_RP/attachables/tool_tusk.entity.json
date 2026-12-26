@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "jjk:tool_tusk",
+      "materials": {
+        "default": "entity_emissive_alpha",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/entity/tool_tusk",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.jjk.tool_tusk"
+      },
+      "animations": {
+        "idle": "animation.jjk.tool_tusk.idle",
+        "use": "animation.jjk.tool_tusk.use",
+        "first_person": "animation.jjk.tool_tusk.first_person",
+        "first_person_off_hand": "animation.jjk.tool_tusk.first_person_off_hand",
+        "third_person": "animation.jjk.tool_tusk.third_person"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.used = 6.0 - query.cooldown_time_remaining('jjk:tool_tusk');"
+        ],
+        "animate": [
+          {
+            "first_person": "context.is_first_person == 1.0 && context.item_slot == 'main_hand'"
+          },
+          {
+            "first_person_off_hand": "context.is_first_person == 1.0 && context.item_slot != 'main_hand'"
+          },
+          {
+            "third_person": "context.is_first_person == 0.0"
+          },
+          "idle",
+          "use"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

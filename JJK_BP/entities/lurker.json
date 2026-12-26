@@ -33,6 +33,15 @@
           "default": 0,
           "client_sync": true
         },
+        "jjk:side": {
+          "type": "int",
+          "range": [
+            -1,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        },
         "jjk:led": {
           "type": "bool",
           "default": false,

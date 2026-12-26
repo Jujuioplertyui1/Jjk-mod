@@ -1,4 +1,4 @@
-"""Sounds of the Flyhead: wings and an overdriven little voice, and its acid, which is wet. See sound_kit.py and make_sounds.py."""
+"""Sounds of the Flyhead: wings and an overdriven little voice, the hum of a whole ring, and its acid, which is wet. See sound_kit.py and make_sounds.py."""
 from sound_kit import *  # noqa: F403
 
 
@@ -56,6 +56,74 @@ def flyhead_death(i, v):
     return room(mix((band(soft(sweep(glide(d, 620 * v, 120 * v, .8) * (1 + .1 * np.sin(2 * np.pi * 38 * T(d)))) * 3), 200, 3600) * decay(d, 4.5, .008), 0, .8), (band(wings(d, 170, .2), 200, 2600) * decay(d, 5), 0, .6), (moving(noise(d), 1800, 300) * hann(d), .05, .8)), .4, .25)
 
 
+# ================================================================ the swarm
+def drone(f):
+    """A wing beat at a changing pitch (one number per sample)."""
+    ph = phase(f)
+    return soft(np.sin(ph) + .6 * np.sin(2 * ph + .4) + .3 * np.sin(3 * ph), 2.3)
+
+
+def flyhead_whine(i, v):
+    """The sign of a dive: the wings wind up, higher and tighter for 12 ticks, and stop dead just before it drops."""
+    d, end = .68, .6
+    f = hz(d, (0, 150 * v), (.3, (228, 246)[i] * v), (end, (470, 500)[i] * v), (d, 430 * v)) * wander(d, 18, .02)
+    beat = 1 - line(d, (0, .6), (end, .15), (d, .1)) * (.5 + .5 * np.sin(phase(hz(d, (0, 17), (end, 46), (d, 46)))))
+    edge = fly(3 * f, d, (0, -34), (.2, -17), (end - .04, 0), (end, -9), (d, -52))
+    return stack((0, 0, band(drone(f), 230, 4300) * beat * lev(d, (0, -21), (.08, -10), (.4, -3), (end - .03, 0), (end + .012, -26), (d, -60))), (0, -9, edge))
+
+
+def flyhead_dive(i, v):
+    """It comes down past you: a buzz that falls, and the air it pushes."""
+    d = .5
+    air = rush(hz(d, (0, .6), (.2, 1.7), (d, .5)), (500, -10), (1600, 0), (4200, -5), (9000, -16)) * lev(d, (0, -28), (.17, 0), (.3, -9), (d, -58))
+    return stack((0, 0, band(drone(hz(d, (0, 440 * v), (.16, 530 * v), (.34, 300 * v), (d, 180 * v))), 240, 3900) * lev(d, (0, -12), (.15, 0), (.3, -10), (d, -58))), (0, -4, air))
+
+
+def flyhead_crash(i, v):
+    """A slap, a squeak, and wings that stutter to a stop."""
+    d = .55
+    squeak = fly(hz(.2, (0, 860 * v), (.05, (1240, 1120)[i] * v), (.2, 500 * v)), .2, (0, -22), (.02, 0), (.1, -8), (.2, -52))
+    stutter = band(drone(hz(d, (0, 250 * v), (d, 88 * v))), 200, 2700) * np.clip(np.sin(phase(hz(d, (0, 21), (d, 8)))) * 4, 0, 1) * lev(d, (0, -30), (.09, -4), (.3, -10), (d, -46))
+    return stack((0, 0, thud(.16, 240 * v, 92 * v, .11, 2)), (0, -3, snap(2.5, (400, -4), (1500, 0), (4500, -6))), (.02, -5, squeak), (.05, -8, stutter))
+
+
+def flyhead_laugh(i, v):
+    """Chatter: short chirps that fall over each other."""
+    calls, t = [], 0.
+    for k in range((7, 5)[i]):
+        l, f = rng.uniform(.05, .075), (640, 800)[i] * v * rng.uniform(.9, 1.2) * (1 - .04 * k)
+        calls.append((t, -1.3 * k, fly(hz(l, (0, f * .8), (l * .4, f * 1.28), (l, f * .7)), l, (0, -32), (.008, -4), (l * .5, 0), (l, -46))))
+        t += rng.uniform(.06, .095)
+    return stack(*calls)
+
+
+def flyhead_scream(i, v):
+    """The last one left. It is already on its way."""
+    d = 1.05
+    f = hz(d, (0, 680 * v), (.1, 1180 * v), (.45, 1010 * v), (d, 560 * v)) * (1 + .06 * np.sin(2 * np.pi * 9.5 * T(d)))
+    return room(stack((0, 0, fly(f, d, (0, -20), (.05, 0), (.5, -4), (d, -34))), (.04, -9, band(drone(hz(1., (0, 300 * v), (1., 210 * v))), 240, 3200) * lev(1., (0, -12), (.2, 0), (1., -40)))), .5, .22)
+
+
+def flyhead_burst(i, v):
+    """Many wings at once, each on its own way out."""
+    out = []
+    for k in range(5):
+        l, f = rng.uniform(.45, .7), rng.uniform(170, 300) * v
+        out.append((rng.uniform(0, .09), -1.5 * k, band(drone(hz(l, (0, f), (l * .3, f * 1.5), (l, f * .9)) * wander(l, 20, .05)), 220, 3400) * lev(l, (0, -14), (.05, 0), (l * .5, -7), (l, -50))))
+    return stack(*out)
+
+
+def ring_of(n, v):
+    """The voice of a ring: `n` pairs of wings that never agree, close enough to beat against each other."""
+    d, out = 1.7, 0
+    for k in range(n):
+        f = hz(d, (0, 1), (d, 1)) * (138 + 74 * k / max(1, n - 1) + rng.uniform(-6, 6)) * v * (1 + .05 * np.sin(2 * np.pi * rng.uniform(.5, 1.4) * T(d) + rng.uniform(0, 6)))
+        out = out + drone(f) * (.55 + .45 * np.sin(2 * np.pi * rng.uniform(1.1, 3.4) * T(d) + rng.uniform(0, 6)))
+    return band(out, 170, 2500) * lev(d, (0, -40), (.35, 0), (1.2, 0), (d, -44))
+def flyhead_hum_few(i, v): return ring_of(3, v)
+def flyhead_hum_many(i, v): return ring_of(7, v)
+
+
 # ================================================================ acid
 def acid_gulp(i, v):
     """It swells for the 14 ticks of the wind-up. Whoever hears it has that long to step aside."""
@@ -98,8 +166,10 @@ def acid_sizzle(i, v):
 # event = (takes, loudness of its loudest 100 ms in dB, blocks it carries[, blocks within which it is at full strength])
 SOUNDS = dict(
     flyhead_ambient=(3, -16, 24), flyhead_notice=(2, -17, 24), flyhead_snarl=(2, -17, 16), flyhead_bite=(2, -16, 16), flyhead_hurt=(2, -13.5, 24), flyhead_death=(1, -12.5, 24),
+    flyhead_whine=(1, -15, 24, 3), flyhead_dive=(1, -15.5, 20), flyhead_crash=(1, -14.5, 20), flyhead_laugh=(2, -19, 20), flyhead_scream=(1, -13.5, 28), flyhead_burst=(1, -15, 24),
+    flyhead_hum_few=(2, -25, 20, 4), flyhead_hum_many=(2, -22, 24, 5),
     acid_gulp=(1, -15, 24, 3), acid_spit=(1, -14.5, 24), acid_splash=(1, -14, 24), acid_sizzle=(2, -22, 16))
-DULL = {"flyhead_ambient"}  # nothing above 10 kHz in these: they are stored at half the rate
+DULL = {"flyhead_ambient", "flyhead_hum_few", "flyhead_hum_many", "flyhead_burst"}  # nothing above 10 kHz in these: they are stored at half the rate
 # What the game plays by itself: event = (sound, volume, lowest and highest pitch)
-VOICES = {"flyhead": {"ambient": ("flyhead_ambient", .55, .85, 1.2), "mob.warning": ("flyhead_notice", .7, .92, 1.15), "attack.strong": ("flyhead_snarl", .65, .95, 1.15),
+VOICES = {"flyhead": {"ambient": ("flyhead_ambient", .42, .85, 1.2), "mob.warning": ("flyhead_notice", .7, .92, 1.15), "attack.strong": ("flyhead_snarl", .65, .95, 1.15),
                       "attack": ("flyhead_bite", .65, .9, 1.15), "hurt": ("flyhead_hurt", .8, .9, 1.2), "death": ("flyhead_death", .9, .9, 1.1)}}

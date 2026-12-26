@@ -2,7 +2,8 @@
  * The Flyhead's acid spit.
  *
  * The curse itself says when it would like to spit: a timer in entities/flyhead.json fires jjk:want_spit every few seconds
- * while it hunts. This file answers whether there is somebody to spit at and whether it is this one's turn. The pose comes from the
+ * while it hunts alone. In a ring the swarm decides whose turn it is (flyhead.js) and calls gulp().
+ * This file answers whether there is somebody to spit at and whether it is this one's turn. The pose comes from the
  * jjk:mood property, and the curse goes back to hunting on its own timer whatever happens here.
  * Nothing runs while no curse gulps and no puddle lies around.
  */
@@ -25,7 +26,9 @@ const SPIT = "jjk:acid_spit";
 const PUDDLE = "jjk:acid_puddle";
 const SLOWNESS = "minecraft:slowness";
 /** Values of jjk:mood, see entities/flyhead.json. */
-const MOOD = { angry: 1, spitting: 4 };
+const MOOD = { spitting: 4 };
+/** Calm, angry, circling and shy: what it does then can wait. */
+const IDLE = new Set([0, 1, 6, 10]);
 const GLOB_GRAVITY = 0.05; // as in entities/acid_spit.json
 const GLOB_MIDDLE = 0.15; // its position is its underside
 const GULP_FX_TICKS = 3;
@@ -48,8 +51,8 @@ let puddleLoop;
 
 // ---------------------------------------------------------------- the gulp
 
-/** Somebody it could spit at: near, in sight, and nobody else's turn. @param {Entity} curse @returns {Player | undefined} */
-function pickTarget(curse) {
+/** Somebody it could spit at: near, in sight, and nobody else's turn. @param {Entity} curse @param {Player} [only] @returns {Player | undefined} */
+function pickTarget(curse, only) {
   const now = system.currentTick;
   const from = bodyCentre(curse);
   const busy = new Set([...gulps.values()].map(({ target }) => target.id));
@@ -61,14 +64,14 @@ function pickTarget(curse) {
       closest: 4,
       excludeGameModes: [GameMode.Creative, GameMode.Spectator],
     })
-    .find((player) => !busy.has(player.id) && now >= (quietUntil.get(player.id) ?? 0) && canSee(curse.dimension, from, player.getHeadLocation()));
+    .find((player) => (!only || player.id === only.id) && !busy.has(player.id) && now >= (quietUntil.get(player.id) ?? 0) && canSee(curse.dimension, from, player.getHeadLocation()));
 }
 
-/** @param {Entity} curse */
-function startGulp(curse) {
-  if (!curse.isValid || gulps.has(curse.id) || Number(curse.getProperty("jjk:mood")) > MOOD.angry) return;
-  const target = pickTarget(curse);
-  if (!target) return;
+/** It swells up, if it has time and somebody to spit at. @param {Entity} curse @param {Player} [only] nobody but this one @returns {boolean} it has begun */
+export function gulp(curse, only) {
+  if (!curse.isValid || gulps.has(curse.id) || !IDLE.has(Number(curse.getProperty("jjk:mood")))) return false;
+  const target = pickTarget(curse, only);
+  if (!target) return false;
   curse.triggerEvent("jjk:spit");
   // It braces itself: a short hop backwards, longer the closer you are.
   const away = unit({ x: curse.location.x - target.location.x, y: 0, z: curse.location.z - target.location.z });
@@ -78,6 +81,18 @@ function startGulp(curse) {
   gulps.set(curse.id, { curse, target, since: system.currentTick, aim: bodyCentre(target), facing: curse.getRotation() });
   gulpLoop ??= system.runInterval(stepGulps, 1);
   fx.acidGulpSound(curse.dimension, mouthOf(curse));
+  return true;
+}
+
+/** Somebody is about to spit at them. @param {Player} player */
+export function isGulpedAt(player) {
+  for (const { target } of gulps.values()) if (target.id === player.id) return true;
+  return false;
+}
+
+/** Nobody spits at them for a while: something else is on its way. @param {Player} player @param {number} ticks */
+export function hush(player, ticks) {
+  quietUntil.set(player.id, Math.max(quietUntil.get(player.id) ?? 0, system.currentTick + ticks));
 }
 
 function stepGulps() {
@@ -291,7 +306,7 @@ function isMortal(player) {
 // ---------------------------------------------------------------- events
 
 export function registerAcid() {
-  world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity }) => safely(() => startGulp(entity)), {
+  world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity }) => safely(() => gulp(entity)), {
     entityTypes: [FLYHEAD],
     eventTypes: ["jjk:want_spit"],
   });

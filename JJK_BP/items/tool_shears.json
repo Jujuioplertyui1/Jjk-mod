@@ -8,6 +8,7 @@
       }
     },
     "components": {
+      "jjk:tool": {},
       "minecraft:icon": "jjk_tool_shears",
       "minecraft:display_name": {
         "value": "item.jjk:tool_shears"

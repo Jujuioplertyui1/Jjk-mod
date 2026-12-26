@@ -5,125 +5,633 @@
       "initial_state": "hiding",
       "states": {
         "hiding": {
-          "animations": ["hide"],
+          "animations": [
+            "hide"
+          ],
           "transitions": [
             { "dying": "!query.is_alive" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
             { "fading": "variable.mood == 7.0" },
             { "startled": "variable.mood == 8.0" },
-            { "bursting": "variable.mood == 1.0" },
-            { "awake": "variable.mood > 1.0" }
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
           ],
-          "blend_transition": 0.05
+          "blend_transition": 0.1
         },
         "startled": {
-          "animations": ["startle"],
+          "animations": [
+            "startle"
+          ],
           "transitions": [
             { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
             { "bursting": "variable.mood == 1.0" },
-            { "hiding": "variable.mood != 8.0" }
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "bursting": {
+          "animations": [
+            "burst"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "tense": "variable.mood == 15.0" },
+            { "hiding": "variable.mood == 0.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "awake": {
+          "animations": [
+            { "idle": "1.0 - variable.gait" },
+            { "crawl": "variable.gait" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "clawing_left": "query.is_delayed_attacking && variable.side == 0.0" },
+            { "clawing_right": "query.is_delayed_attacking && variable.side == 1.0" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" }
           ],
           "blend_transition": 0.2
         },
-        "bursting": {
-          "animations": ["burst"],
-          "transitions": [
-            { "dying": "!query.is_alive" },
-            { "leaping": "variable.mood == 3.0" },
-            { "awake": "variable.mood > 1.0 && query.all_animations_finished" }
-          ],
-          "blend_transition": 0.08
-        },
-        "awake": {
-          "animations": [{ "idle": "1.0 - variable.gait" }, { "crawl": "variable.gait" }],
-          "transitions": [
-            { "dying": "!query.is_alive" },
-            { "fading": "variable.mood == 7.0" },
-            { "flinching": "variable.mood == 5.0" },
-            { "leaping": "variable.mood == 3.0" },
-            { "coiling": "variable.mood == 2.0 && query.is_interested" },
-            { "clawing_left": "query.is_delayed_attacking && variable.side == 0.0" },
-            { "clawing_right": "query.is_delayed_attacking && variable.side == 1.0" },
-            { "creeping": "variable.mood == 6.0" },
-            { "hiding": "variable.mood == 0.0" }
-          ],
-          "blend_transition": 0.12
-        },
         "creeping": {
-          "animations": [{ "idle": "1.0 - variable.gait" }, { "crawl": "variable.gait" }],
+          "animations": [
+            { "idle": "1.0 - variable.gait" },
+            { "crawl": "variable.gait" }
+          ],
           "transitions": [
             { "dying": "!query.is_alive" },
-            { "fading": "variable.mood == 7.0" },
             { "hiding": "variable.mood == 0.0" },
-            { "awake": "variable.mood != 6.0" }
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
           ],
           "blend_transition": 0.8
         },
-        "coiling": {
-          "animations": ["coil"],
+        "stalking": {
+          "animations": [
+            "stalk"
+          ],
           "transitions": [
             { "dying": "!query.is_alive" },
-            { "flinching": "variable.mood == 5.0" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
             { "leaping": "variable.mood == 3.0" },
-            { "awake": "variable.mood != 2.0 || (!query.is_interested && query.all_animations_finished)" }
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
           ],
-          "blend_transition": 0.06
+          "blend_transition": 0.25
+        },
+        "frozen": {
+          "animations": [
+            "stalk",
+            "freeze"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "circling": {
+          "animations": [
+            { "circle": "variable.gait" },
+            { "drum": "1.0 - variable.gait" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.25
+        },
+        "retreating": {
+          "animations": [
+            "retreat"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.25
+        },
+        "calling": {
+          "animations": [
+            "signal"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "feinting": {
+          "animations": [
+            "feint"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "coiling": {
+          "animations": [
+            "coil"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "tense": "query.all_animations_finished && variable.mood == 15.0" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.08
+        },
+        "tense": {
+          "animations": [
+            "tense"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.08
         },
         "leaping": {
-          "animations": ["leap"],
+          "animations": [
+            "leap"
+          ],
           "transitions": [
             { "dying": "!query.is_alive" },
             { "flinching": "variable.mood == 5.0" },
-            { "landing": "query.all_animations_finished && (query.is_on_ground || variable.mood != 3.0)" }
+            { "toppled": "variable.mood == 20.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "landing": "(query.all_animations_finished && query.is_on_ground) || variable.mood != 3.0" }
+          ],
+          "blend_transition": 0.08
+        },
+        "landing": {
+          "animations": [
+            "land"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "flinching": "variable.mood == 5.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "panting": "query.all_animations_finished && variable.mood == 3.0" },
+            { "hiding": "query.all_animations_finished && variable.mood == 0.0" },
+            { "bursting": "query.all_animations_finished && variable.mood == 1.0" },
+            { "creeping": "query.all_animations_finished && variable.mood == 6.0" },
+            { "startled": "query.all_animations_finished && variable.mood == 8.0" },
+            { "stalking": "query.all_animations_finished && variable.mood == 10.0" },
+            { "frozen": "query.all_animations_finished && variable.mood == 11.0" },
+            { "calling": "query.all_animations_finished && variable.mood == 12.0" },
+            { "circling": "query.all_animations_finished && variable.mood == 13.0" },
+            { "feinting": "query.all_animations_finished && variable.mood == 14.0" },
+            { "coiling": "query.all_animations_finished && variable.mood == 15.0" },
+            { "retreating": "query.all_animations_finished && variable.mood == 16.0" },
+            { "digging": "query.all_animations_finished && variable.mood == 17.0" },
+            { "under": "query.all_animations_finished && variable.mood == 18.0" },
+            { "erupting": "query.all_animations_finished && variable.mood == 19.0" },
+            { "awake": "query.all_animations_finished && (variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0)" }
+          ],
+          "blend_transition": 0.2
+        },
+        "panting": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "clawing_left": {
+          "animations": [
+            "claw_l"
+          ],
+          "on_exit": [
+            "variable.side = 1.0 - variable.side;"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "query.all_animations_finished" }
+          ],
+          "blend_transition": 0.15
+        },
+        "clawing_right": {
+          "animations": [
+            "claw_r"
+          ],
+          "on_exit": [
+            "variable.side = 1.0 - variable.side;"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "query.all_animations_finished" }
+          ],
+          "blend_transition": 0.15
+        },
+        "flinching": {
+          "animations": [
+            "flinch"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "fading": {
+          "animations": [
+            "fade"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" }
+          ],
+          "blend_transition": 0.1
+        },
+        "digging": {
+          "animations": [
+            "burrow_in"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "under": {
+          "animations": [
+            "ridge"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
           ],
           "blend_transition": 0.05
         },
-        "landing": {
-          "animations": ["land"],
-          "transitions": [
-            { "dying": "!query.is_alive" },
-            { "flinching": "variable.mood == 5.0" },
-            { "awake": "query.all_animations_finished" },
-            { "clawing_left": "query.is_delayed_attacking && variable.side == 0.0" },
-            { "clawing_right": "query.is_delayed_attacking && variable.side == 1.0" }
+        "erupting": {
+          "animations": [
+            "burrow_out"
           ],
-          "blend_transition": 0.1
-        },
-        "clawing_left": {
-          "animations": ["claw_l"],
-          "on_exit": ["variable.side = 1.0;"],
           "transitions": [
             { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
             { "flinching": "variable.mood == 5.0" },
-            { "awake": "query.all_animations_finished" }
-          ],
-          "blend_transition": 0.1
-        },
-        "clawing_right": {
-          "animations": ["claw_r"],
-          "on_exit": ["variable.side = 0.0;"],
-          "transitions": [
-            { "dying": "!query.is_alive" },
-            { "flinching": "variable.mood == 5.0" },
-            { "awake": "query.all_animations_finished" }
-          ],
-          "blend_transition": 0.1
-        },
-        "flinching": {
-          "animations": ["flinch"],
-          "transitions": [
-            { "dying": "!query.is_alive" },
+            { "creeping": "variable.mood == 6.0" },
             { "fading": "variable.mood == 7.0" },
-            { "awake": "variable.mood != 5.0" }
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "toppled": "variable.mood == 20.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
           ],
-          "blend_transition": 0.12
+          "blend_transition": 0.2
         },
-        "fading": {
-          "animations": ["fade"],
-          "transitions": [{ "dying": "!query.is_alive" }]
+        "toppled": {
+          "animations": [
+            "topple"
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "hiding": "variable.mood == 0.0" },
+            { "bursting": "variable.mood == 1.0" },
+            { "leaping": "variable.mood == 3.0" },
+            { "flinching": "variable.mood == 5.0" },
+            { "creeping": "variable.mood == 6.0" },
+            { "fading": "variable.mood == 7.0" },
+            { "startled": "variable.mood == 8.0" },
+            { "stalking": "variable.mood == 10.0" },
+            { "frozen": "variable.mood == 11.0" },
+            { "calling": "variable.mood == 12.0" },
+            { "circling": "variable.mood == 13.0" },
+            { "feinting": "variable.mood == 14.0" },
+            { "coiling": "variable.mood == 15.0" },
+            { "retreating": "variable.mood == 16.0" },
+            { "digging": "variable.mood == 17.0" },
+            { "under": "variable.mood == 18.0" },
+            { "erupting": "variable.mood == 19.0" },
+            { "awake": "variable.mood == 2.0 || variable.mood == 4.0 || variable.mood == 9.0" }
+          ],
+          "blend_transition": 0.2
         },
         "dying": {
-          "animations": ["die"],
-          "transitions": [{ "awake": "query.is_alive" }]
+          "animations": [
+            "die"
+          ]
         }
       }
     }

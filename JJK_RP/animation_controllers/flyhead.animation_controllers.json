@@ -4,72 +4,19 @@
     "controller.animation.jjk.flyhead.life": {
       "initial_state": "emerging",
       "states": {
-        "emerging": {
-          "animations": [
-            "emerge"
-          ],
-          "transitions": [
-            {
-              "dying": "!query.is_alive"
-            },
-            {
-              "alive": "query.all_animations_finished"
-            }
-          ]
-        },
-        "alive": {
-          "transitions": [
-            {
-              "dying": "!query.is_alive"
-            },
-            {
-              "fading": "variable.mood == 3.0"
-            }
-          ],
-          "blend_transition": 0.1
-        },
-        "fading": {
-          "animations": [
-            "fade"
-          ],
-          "transitions": [
-            {
-              "dying": "!query.is_alive"
-            }
-          ]
-        },
-        "dying": {
-          "animations": [
-            "die"
-          ],
-          "transitions": [
-            {
-              "alive": "query.is_alive"
-            }
-          ]
-        }
+        "emerging": { "animations": ["emerge"], "transitions": [{"dying": "!query.is_alive"}, {"alive": "query.all_animations_finished"}] },
+        "alive": { "transitions": [{"dying": "!query.is_alive"}, {"fading": "variable.mood == 3.0"}], "blend_transition": 0.1 },
+        "fading": { "animations": ["fade"], "transitions": [{"dying": "!query.is_alive"}] },
+        "dying": { "animations": ["die"], "transitions": [{"alive": "query.is_alive"}] }
       }
     },
     "controller.animation.jjk.flyhead.attack": {
       "initial_state": "default",
       "states": {
-        "default": {
-          "transitions": [
-            {
-              "biting": "query.is_delayed_attacking"
-            }
-          ],
-          "blend_transition": 0.05
-        },
+        "default": { "transitions": [{"biting": "query.is_delayed_attacking"}], "blend_transition": 0.05 },
         "biting": {
-          "animations": [
-            "bite"
-          ],
-          "transitions": [
-            {
-              "default": "!query.is_delayed_attacking && query.all_animations_finished"
-            }
-          ],
+          "animations": ["bite"],
+          "transitions": [{"default": "!query.is_delayed_attacking && query.all_animations_finished"}],
           "blend_transition": 0.1
         }
       }
@@ -77,45 +24,29 @@
     "controller.animation.jjk.flyhead.spit": {
       "initial_state": "default",
       "states": {
-        "default": {
-          "transitions": [
-            {
-              "spitting": "variable.mood == 4.0"
-            },
-            {
-              "choking": "variable.mood == 5.0"
-            }
-          ],
-          "blend_transition": 0.05
-        },
-        "spitting": {
-          "animations": [
-            "spit"
-          ],
-          "transitions": [
-            {
-              "choking": "variable.mood == 5.0"
-            },
-            {
-              "default": "variable.mood != 4.0"
-            }
-          ],
-          "blend_transition": 0.12
-        },
+        "default": { "transitions": [{"spitting": "variable.mood == 4.0"}, {"choking": "variable.mood == 5.0"}], "blend_transition": 0.05 },
+        "spitting": { "animations": ["spit"], "transitions": [{"choking": "variable.mood == 5.0"}, {"default": "variable.mood != 4.0"}], "blend_transition": 0.12 },
         "choking": {
-          "animations": [
-            "choke"
-          ],
-          "transitions": [
-            {
-              "spitting": "variable.mood == 4.0"
-            },
-            {
-              "default": "variable.mood != 5.0"
-            }
-          ],
+          "animations": ["choke"],
+          "transitions": [{"spitting": "variable.mood == 4.0"}, {"default": "variable.mood != 5.0"}],
           "blend_transition": 0.12
         }
+      }
+    },
+    "controller.animation.jjk.flyhead.swarm": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [{"poised": "variable.mood == 7.0"}, {"diving": "variable.mood == 8.0"}, {"dizzy": "variable.mood == 9.0"}],
+          "blend_transition": 0.05
+        },
+        "poised": {
+          "animations": ["poise"],
+          "transitions": [{"diving": "variable.mood == 8.0"}, {"dizzy": "variable.mood == 9.0"}, {"default": "variable.mood != 7.0"}],
+          "blend_transition": 0.06
+        },
+        "diving": { "animations": ["dive"], "transitions": [{"dizzy": "variable.mood == 9.0"}, {"default": "variable.mood != 8.0"}], "blend_transition": 0.05 },
+        "dizzy": { "animations": ["dizzy"], "transitions": [{"default": "variable.mood != 9.0"}], "blend_transition": 0.12 }
       }
     }
   }

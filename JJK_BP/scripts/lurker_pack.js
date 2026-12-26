@@ -38,7 +38,7 @@ const PLAN_EVERY = 10;
 const STRIKES = new Set(["pounce", "claw", "under", "erupt"]);
 /** Ways of moving: they may be left at any moment for something better. */
 export const LED = new Set(["stalk", "freeze", "circle", "retreat", "hunt"]);
-const BEHIND = 100; // degrees off the middle of its view: from here on the prey does not see it coming
+export const BEHIND = 100; // degrees off the middle of its view: from here on the prey does not see it coming
 const KEPT = 40; // degrees by which another one has to be better placed to take over as the face
 const WEARY = 200; // degrees a badly hurt one counts as worse placed
 const LEVEL = 1.6; // blocks up or down that still count as the same floor
@@ -78,7 +78,7 @@ export function packOf(prey) {
 }
 
 /** @param {Lurker} mind */
-const isStriking = (mind) => mind.data.order !== "" || STRIKES.has(mind.doing?.action.name ?? "");
+const isStriking = (mind) => mind.data.order !== "" || (STRIKES.has(mind.doing?.action.name ?? "") && !mind.data.over);
 
 /** @param {Lurker} mind @param {number} now */
 const isFree = (mind, now) => now >= mind.restUntil && now >= mind.data.reel && LED.has(mind.doing?.action.name ?? "");
@@ -214,10 +214,12 @@ export function strikeOver(preyId, now) {
   hunt.openAt = Math.max(hunt.openAt, now + (hunt.prey.isValid && shareOf(hunt.prey) <= 0.5 ? weak : rule));
 }
 
-/** One of them was hurt: the parts are dealt again. @param {Player | undefined} prey */
-export function upset(prey) {
+/** The parts are dealt again. While somebody beats one of them (`now`), the next one does not wait for long. @param {Player | undefined} prey @param {number} [now] */
+export function upset(prey, now) {
   const hunt = prey && hunts.get(prey.id);
-  if (hunt) hunt.stale = true;
+  if (!hunt) return;
+  hunt.stale = true;
+  if (now !== undefined && hunt.size > 1) hunt.openAt = Math.min(hunt.openAt, Math.max(now + LURKER.avenge, hunt.struckAt + LURKER.apart));
 }
 
 /** @param {Player | undefined} prey */

@@ -14,7 +14,7 @@ import { addSpawner, between, crowd, findHide, holdsBody } from "./curses.js";
 import { lurkerBurst } from "./fx.js";
 import * as fx from "./lurker_fx.js";
 import {
-  bearing, isOpenFor, LED, lesson, mourn, planFor, remember, shareOf, strikeBegins, strikeOver, sweep, TYPE, upset, wrap,
+  bearing, BEHIND, isOpenFor, LED, lesson, mourn, planFor, remember, shareOf, strikeBegins, strikeOver, sweep, TYPE, upset, wrap,
 } from "./lurker_pack.js";
 import { add, canSee, dot, unit } from "./space.js";
 
@@ -39,12 +39,14 @@ import { add, canSee, dot, unit } from "./space.js";
  * @property {number} goalsUntil until then the goals of the entity file walk it
  * @property {number} reel until then it goes where it is pushed
  * @property {boolean} coiled in the tell of a leap: a hit breaks it off
+ * @property {boolean} over its strike has landed or missed: the next one may begin while it gets up
  * @property {boolean} below under the ground
  * @property {number} seenAt when it last knew where the prey is
  * @property {number} stared ticks somebody has been looking at it
  * @property {number} slipUntil
  * @property {number} swayAt
- * @property {boolean} still
+ * @property {boolean} still it stands and drums until it sways on
+ * @property {number} drumAt
  * @property {number} feintAt
  * @property {number} wakeAt it has heard a call and gets up then
  * @property {number} digAt not before this tick
@@ -61,7 +63,7 @@ const WAYS = {
 const LONG = 1199; // ticks of one way of moving before it is begun anew
 const THINK = 5; // ticks between two thoughts; the entity's own legs do not wait for them
 const EYE = 0.6; // blocks above the ground
-const AHEAD = 1.1; // blocks it looks ahead: further than it gets until the next thought
+const AHEAD = 1.1; // blocks it looks ahead at least
 const BEND = 40; // degrees it tries to one side when the straight way is shut, and once more
 const DEAD_END = 4; // thoughts in a row
 const DETOUR = 60; // ticks it then leaves to the goals
@@ -73,11 +75,13 @@ const FRONT = 45; // degrees off the middle of the view the face stays within
 const IN_PLACE = 14; // degrees
 const CLOSING = 40; // degrees from its post it comes nearer
 const STILL = 0.45; // how often the face stands and drums instead of swaying on
+const DRUM = 30; // ticks between two runs of the fingers, as in the clip
 const EDGED = 0.7; // cosine: what counts as looking at the face
 const LOCK = 4; // ticks before the leap from which on it does not turn any more
-const AIR = 14; // the longest leap, in ticks
-const HOP = { up: 0.42, ticks: 9.5, most: 0.62 }; // lift, ticks until it comes down on somebody, top speed
-const FLAT_HOP = { up: 0.26, ticks: 6.5, most: 0.72 };
+const AIR = 18; // the longest leap, in ticks
+const HOP = { up: 0.42, ticks: 9.5, most: 0.62 }; // lift, ticks until it comes down on somebody, top speed; further away it leaps higher
+const FLAT_HOP = { up: 0.26, ticks: 6.5, most: 0.9 };
+const LEAD = 0.6; // it leaps this far of the way ahead of somebody who runs: straight on does not help, a turn does
 const BITE = { wide: 0.9, high: 1.1 };
 const ASIDE = 0.6; // blocks: that was a step aside
 const ARRIVED = 1.1;
@@ -106,21 +110,25 @@ const clamp = (v) => Math.max(-1, Math.min(1, v));
  */
 function footing(dimension, at) {
   try {
-    const level = [0, 1].find((y) => holdsBody(dimension, raised(at, y)));
-    if (level !== undefined) return level;
-    if (dimension.getBlock(at)?.isLiquidBlocking(LiquidType.Water) !== false) return undefined;
-    return [-1, -2].find((y) => holdsBody(dimension, raised(at, y)));
+    let level = [0, 1].find((y) => holdsBody(dimension, raised(at, y)));
+    if (level === undefined && dimension.getBlock(at)?.isLiquidBlocking(LiquidType.Water) === false) level = [-1, -2].find((y) => holdsBody(dimension, raised(at, y)));
+    return level !== undefined && dimension.getBlock(raised(at, level))?.isLiquid === false ? level : undefined;
   } catch {
     return undefined; // the edge of the world, or of what is loaded
   }
 }
 
-/** Firm ground one step ahead, and not into the light. @param {Entity} entity @param {Vector3} way */
-function leadsOn({ dimension, location }, way) {
-  const ahead = add(location, way, AHEAD);
-  const step = footing(dimension, ahead);
-  if (step === undefined) return false;
-  const light = dimension.getLightLevel(raised(ahead, step));
+/** Firm ground for as far as it gets until the next thought, and not into the light. @param {Entity} entity @param {Vector3} way @param {number} [speed] */
+function leadsOn({ dimension, location }, way, speed = 0) {
+  const far = Math.max(AHEAD, speed * THINK + 0.3);
+  const steps = Math.ceil(far / 0.6); // close enough together not to miss the corner of a wall or of a pool
+  let step = 0;
+  for (let i = 1; i <= steps; i++) {
+    const level = footing(dimension, add(location, way, (far * i) / steps));
+    if (level === undefined) return false;
+    step = level;
+  }
+  const light = dimension.getLightLevel(raised(add(location, way, far), step));
   return light <= LURKER.light || light < dimension.getLightLevel(location);
 }
 
@@ -128,7 +136,7 @@ function leadsOn({ dimension, location }, way) {
 function steer({ entity, data: me }, want, speed) {
   const side = me.stuck % 2 === 0 ? me.side : -me.side;
   me.speed = speed;
-  me.way = [0, BEND * side, 2 * BEND * side].map((degrees) => () => turned(want, degrees)).map((way) => way()).find((way) => leadsOn(entity, way));
+  me.way = [0, BEND * side, 2 * BEND * side].map((degrees) => turned(want, degrees)).find((way) => leadsOn(entity, way, speed));
   me.stuck = me.way ? 0 : me.stuck + 1;
   return me.way !== undefined;
 }
@@ -292,6 +300,7 @@ function hunt(mind, now) {
   if (now < me.goalsUntil) return;
   if (spot.far > LURKER.far) return walk(mind, now, 4 * THINK);
   if (entity.dimension.getLightLevel(entity.location) > LURKER.light) shun(mind, spot, now);
+  else if (now < me.slipUntil) slip(mind, spot);
   else if (me.role === "face") showItself(mind, spot, now);
   else workRound(mind, spot, seen, lit > 0, now);
 }
@@ -309,9 +318,14 @@ function showItself(mind, { angle, far, out }, now) {
     me.swayAt = now + between(sway[0], sway[1]);
     me.side = -me.side;
     me.still = Math.random() < STILL;
-    if (me.still) fx.drum(entity.dimension, entity.location);
+    me.drumAt = now;
+  }
+  if (me.still && !me.way && now >= me.drumAt) {
+    me.drumAt = now + DRUM;
+    fx.drum(entity.dimension, entity.location);
   }
   if (Math.abs(angle) > FRONT) me.side = angle > 0 ? -1 : 1; // back into their view
+  if (me.feintAt === 0) me.feintAt = now + between(sway[0], gap[0]);
   if (now >= me.feintAt && far < most && far > LURKER.pounce.least) {
     me.feintAt = now + between(gap[0], gap[1]);
     if (isWatched(prey, raised(entity.location, EYE), EDGED)) return feint(mind, prey);
@@ -319,20 +333,24 @@ function showItself(mind, { angle, far, out }, now) {
   const away = far < near ? 1 : far > most ? -1 : 0;
   if (away === 0 && me.still && Math.abs(angle) <= FRONT) me.way = undefined;
   else if (!steer(mind, blend(out, away === 1 ? me.side * 0.4 : me.side, away), away === 1 ? LURKER.speed.back : LURKER.speed.circle) && me.stuck >= DEAD_END) return walk(mind, now, DETOUR);
+  const sidles = me.way ? me.side : 0;
+  if (sidles !== entity.getProperty("jjk:side")) entity.setProperty("jjk:side", sidles);
   go(mind, away === 1 ? "retreat" : "circle");
+}
+
+/** Aside and away, out of the picture and out of reach, faster than one can walk after it. @param {Lurker} mind @param {Spot} spot */
+function slip(mind, { angle, out }) {
+  if (!steer(mind, blend(out, angle >= 0 ? 1 : -1, 1), LURKER.speed.slip)) mind.data.slipUntil = 0;
+  go(mind, "stalk");
 }
 
 /** Round to your back, in a wide curve and then closer. Whoever looks at it sees it stand still in the middle of a step. @param {Lurker} mind @param {Spot} spot @param {boolean} seen @param {boolean} lit @param {number} now */
 function workRound(mind, { angle, far, out }, seen, lit, now) {
   const { data: me } = mind;
   const { speed, stare, flank } = LURKER;
-  if (now < me.slipUntil) {
-    // Sideways out of the picture, faster than one can turn after it.
-    if (!steer(mind, blend(out, angle >= 0 ? 1 : -1, 0.3), speed.slip)) me.slipUntil = 0;
-    return go(mind, "stalk");
-  }
   if (seen) {
     me.way = undefined;
+    if (!isDoing(mind, "freeze") && now >= me.reel) mind.entity.clearVelocity(); // in the middle of the step
     me.stared += THINK;
     if (me.stared >= stare.ticks) {
       me.stared = 0;
@@ -346,7 +364,7 @@ function workRound(mind, { angle, far, out }, seen, lit, now) {
   const closing = Math.abs(rest) < CLOSING && !lit;
   const radius = closing ? flank.near : flank.round;
   if (Math.abs(rest) < IN_PLACE && Math.abs(radius - far) < 1) me.way = undefined;
-  else if (!steer(mind, blend(out, clamp(rest / CLOSING), clamp((radius - far) / 2)), closing ? speed.stalk : speed.unseen) && me.stuck >= DEAD_END) return walk(mind, now, DETOUR);
+  else if (!steer(mind, blend(out, clamp(rest / CLOSING), clamp((radius - far) / 2)), closing && far <= LURKER.pounce.most ? speed.stalk : speed.unseen) && me.stuck >= DEAD_END) return walk(mind, now, DETOUR);
   go(mind, "stalk");
 }
 
@@ -382,6 +400,18 @@ function lookBack(mind, now) {
 }
 
 // ---------------------------------------------------------------- strikes
+
+/** From here on everybody else waits. @param {Memory} me @param {string} id of the prey */
+function begin(me, id) {
+  me.over = false;
+  strikeBegins(id, system.currentTick);
+}
+
+/** It has landed, missed or been stopped: whoever is next may begin while this one gets up. @param {Memory} me @param {string} id */
+function end(me, id) {
+  if (!me.over) strikeOver(id, system.currentTick);
+  me.over = true;
+}
 
 /** Does what the pack wants from it, if that works from here. One ray at most. @param {Lurker} mind @param {Player} prey @param {number} now @returns {boolean} */
 function obey(mind, prey, now) {
@@ -425,7 +455,7 @@ function pounce(mind, prey, { tell = LURKER.pounce.tell, late = 0, lead = false,
     event: "jjk:coil",
     steps: {
       0: () => {
-        strikeBegins(id, system.currentTick);
+        begin(me, id);
         fx.coil(entity.dimension, entity.location);
       },
       [`0-${up - LOCK}`]: () => prey.isValid && turnTo(entity, prey.location, 2 * TURN),
@@ -435,22 +465,25 @@ function pounce(mind, prey, { tell = LURKER.pounce.tell, late = 0, lead = false,
         const { angle, far } = bearing(entity, prey);
         const hop = low ? FLAT_HOP : HOP;
         const step = prey.getVelocity();
-        hard = Math.abs(angle) >= 100; // behind them, as in lurker_pack.js
+        hard = Math.abs(angle) >= BEHIND;
         from = prey.location;
-        const aim = lead ? add(from, { x: step.x, y: 0, z: step.z }, hop.ticks) : from;
+        const aim = add(from, { x: step.x, y: 0, z: step.z }, hop.ticks * (lead ? 1 : LEAD));
         way = heading(entity.location, aim);
-        speed = Math.min(hop.most, Math.max(far, apart(entity.location, aim)) / hop.ticks);
+        const long = Math.max(far, apart(entity.location, aim));
+        const high = Math.max(1, long / hop.ticks / hop.most);
+        speed = long / hop.ticks / high;
         entity.triggerEvent("jjk:leap");
         fx.leap(entity.dimension, entity.location);
         const rise = Math.max(0, from.y - entity.location.y) * 0.1; // a tenth of a block per tick more for every block up
         entity.clearVelocity();
-        entity.applyImpulse({ x: way.x * speed, y: hop.up + rise, z: way.z * speed });
+        entity.applyImpulse({ x: way.x * speed, y: hop.up * high + rise, z: way.z * speed });
       },
       [`${up + 1}-${up + AIR}`]: (tick) => {
         if (state === "down") return;
         if (tick > up + 3 && entity.isOnGround) {
           if (state === "air") learnFrom(id, prey, from, way);
           state = "down";
+          end(me, id);
           fx.landed(entity.dimension, entity.location);
           return;
         }
@@ -466,7 +499,7 @@ function pounce(mind, prey, { tell = LURKER.pounce.tell, late = 0, lead = false,
     length: up + AIR + opening,
     stop: () => {
       me.coiled = false;
-      strikeOver(id, system.currentTick);
+      end(me, id);
       if (mind.entity.isValid) upset(me.prey);
     },
   });
@@ -491,7 +524,7 @@ function claw(mind, prey) {
     name: "claw",
     event: "jjk:close",
     steps: {
-      0: () => strikeBegins(id, system.currentTick),
+      0: () => begin(me, id),
       [`5-${LURKER.claw.ticks}`]: (tick) => {
         if (tick % 5 === 0 && (!isPrey(prey) || bearing(entity, prey).far > LURKER.claw.leave)) breakOff(mind);
       },
@@ -500,7 +533,7 @@ function claw(mind, prey) {
     rest: LURKER.apart,
     stop: () => {
       me.slipUntil = system.currentTick + LURKER.stare.slip; // out again, so that the next one can come in
-      strikeOver(id, system.currentTick);
+      end(me, id);
     },
   });
   return true;
@@ -519,7 +552,7 @@ function feint(mind, prey, then) {
       [tell]: () => {
         fx.feint(entity.dimension, entity.location);
         const way = facing(entity);
-        if (leadsOn(entity, way)) entity.applyImpulse({ x: way.x * hop, y: hop / 2, z: way.z * hop });
+        if (leadsOn(entity, way, hop)) entity.applyImpulse({ x: way.x * hop, y: hop / 2, z: way.z * hop });
       },
     },
     length: ticks,
@@ -585,7 +618,7 @@ function burrow(mind, prey, now) {
   const { id } = prey;
   mind.data.digAt = now + again;
   return dig(mind, () => {
-    strikeBegins(id, system.currentTick);
+    begin(mind.data, id);
     tunnel(mind, "under", Math.round(far / speed), () => (isPrey(prey) && prey.dimension.id === mind.entity.dimension.id ? prey.location : undefined), (there) => surface(mind, there));
   });
 }
@@ -610,11 +643,12 @@ function surface(mind, strikes) {
         fx.erupt(entity.dimension, at, strikes);
         if (!strikes) return;
         for (const victim of victimsNear(entity.dimension, at, radius)) strike(entity, victim, damage, { push, lift });
+        if (me.prey) end(me, me.prey.id);
       },
     },
     length: wait + opening,
     stop: () => {
-      if (strikes && me.prey) strikeOver(me.prey.id, system.currentTick);
+      if (strikes && me.prey) end(me, me.prey.id);
     },
   });
 }
@@ -644,22 +678,26 @@ function topple(mind) {
 function flee(mind, forGood) {
   const { entity, data: me } = mind;
   const { prey } = me;
-  const { back } = LURKER.flee;
+  const { back: [least, most], far } = LURKER.flee;
+  const down = () => {
+    if (!dig(mind, () => escape(mind, forGood))) wade(mind);
+  };
   me.coiled = false;
   entity.setProperty("jjk:spent", true);
   act(mind, {
     name: "flee",
     event: "jjk:retreat",
     steps: {
-      [`0-${back}`]: (tick) => {
-        if (tick % THINK === 0 && prey?.isValid) steer(mind, heading(prey.location, entity.location), LURKER.speed.back);
+      [`0-${most}`]: (tick) => {
+        if (tick % THINK === 0 && prey?.isValid) {
+          if (tick >= least && bearing(entity, prey).far >= far) return down();
+          steer(mind, heading(prey.location, entity.location), LURKER.speed.slip);
+        }
         carry(mind, "prey");
       },
     },
-    length: back,
-    stop: (done) => {
-      if (done && !dig(mind, () => escape(mind, forGood))) wade(mind);
-    },
+    length: most,
+    stop: (done) => done && down(),
   });
   return true;
 }
@@ -742,8 +780,8 @@ export function registerLurker() {
     start(entity) {
       dress(entity);
       return {
-        mood: 0, prey: undefined, role: "flank", post: 180, side: Math.random() < 0.5 ? 1 : -1, order: "", eager: false, way: undefined, speed: 0, stuck: 0, goalsUntil: 0, reel: 0, coiled: false, below: false,
-        seenAt: system.currentTick, stared: 0, slipUntil: 0, swayAt: 0, still: false, feintAt: 0, wakeAt: 0, digAt: 0, sulkUntil: 0,
+        mood: 0, prey: undefined, role: "flank", post: 180, side: Math.random() < 0.5 ? 1 : -1, order: "", eager: false, way: undefined, speed: 0, stuck: 0, goalsUntil: 0, reel: 0, coiled: false, over: false, below: false,
+        seenAt: system.currentTick, stared: 0, slipUntil: 0, swayAt: 0, still: false, drumAt: 0, feintAt: 0, wakeAt: 0, digAt: 0, sulkUntil: 0,
       };
     },
 
@@ -773,7 +811,8 @@ export function registerLurker() {
         return;
       }
       if (me.below || isDoing(mind, "dig")) return topple(mind);
-      upset(me.prey);
+      upset(me.prey, now);
+      me.slipUntil = now + REEL + LURKER.stare.slip; // out of reach, while another one has its chance
       if (isDoing(mind, "burst") || isDoing(mind, "topple") || isDoing(mind, "flee")) return;
       if (entity.getProperty("jjk:spent") !== true && shareOf(entity) < LURKER.flee.below) flee(mind, false);
       else if (me.coiled || isDoing(mind, "call") || isDoing(mind, "feint")) stagger(mind);
