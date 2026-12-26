@@ -2,16 +2,18 @@
  * Entry point: item component, join/leave, and the two slow per-player loops.
  */
 import { GameMode, system, world } from "@minecraft/server";
-import { cancelEffects, castMove, giveKit, registerAbilities } from "./abilities.js";
+import { cancelEffects, castMove, giveKit, registerAbilities, useMaximum } from "./abilities.js";
 import { registerAcid } from "./acid.js";
 import { registerAmbience } from "./ambience.js";
 import { registerBoogieWoogie } from "./boogie_woogie.js";
 import { registerBrain } from "./brain.js";
+import { registerButtons, restHand } from "./buttons.js";
 import { registerCombat } from "./combat.js";
-import { HANDBOOK_ITEM, LOOP, MOVES } from "./config.js";
+import { HANDBOOK_ITEM, LOOP, MAXIMUM, MOVES } from "./config.js";
 import { registerCurses } from "./curses.js";
 import { registerFlyhead } from "./flyhead.js";
 import { registerGanesha } from "./ganesha.js";
+import { forgetPanel } from "./hud.js";
 import { registerInfinity } from "./infinity.js";
 import { registerLatchkey } from "./latchkey.js";
 import { registerLurker } from "./lurker.js";
@@ -67,6 +69,7 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
         attempt("use", () => {
           if (!source.isValid) return;
           if (typeId === HANDBOOK_ITEM) openHandbook(source);
+          else if (typeId === MAXIMUM.item) useMaximum(source);
           else castMove(source, MOVE_BY_ITEM.get(typeId) ?? "");
         }),
       );
@@ -77,6 +80,7 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   attempt("spawn", () => {
     if (!initialSpawn) cancelEffects(player.id);
+    forgetPanel(player.id);
     join(player);
   });
 });
@@ -90,7 +94,10 @@ world.afterEvents.worldLoad.subscribe(() => forEachPlayer("load", join));
 
 system.runInterval(() => {
   const now = system.currentTick;
-  forEachPlayer("hud", (player) => hud(player, getState(player), now));
+  forEachPlayer("hud", (player) => {
+    restHand(player);
+    hud(player, getState(player), now);
+  });
 }, LOOP.hud);
 
 system.runInterval(() => {
@@ -105,6 +112,7 @@ system.runInterval(() => {
 }, LOOP.regen);
 
 attempt("abilities", registerAbilities);
+attempt("buttons", registerButtons);
 attempt("infinity", registerInfinity);
 attempt("shrine", registerShrine);
 attempt("boogie woogie", registerBoogieWoogie);

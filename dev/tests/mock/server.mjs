@@ -14,7 +14,7 @@ const T = parseTypings(pathJoin(here, "../../node_modules/@minecraft/server/inde
 /** @type {any} */
 export const $ = {
   mode: "early", inEvent: false, tick: 0, errors: [], unknown: new Set(), missing: new Set(), warnings: [],
-  particles: [], sounds: [], commands: [], actionbars: [], titles: [], messages: [], shakes: [], damage: [], blockEdits: [], impulses: [], teleports: [], touched: [],
+  particles: [], sounds: [], commands: [], actionbars: [], titles: [], hudParts: [], messages: [], shakes: [], damage: [], blockEdits: [], impulses: [], teleports: [], touched: [],
   entities: new Map(), players: new Map(), saved: new Map(), worldProps: new Map(), difficulty: "Normal", timeOfDay: 18000,
   record: true, counts: { particles: 0, sounds: 0, actionbars: 0, spawns: 0, queries: 0 },
   ASSUMPTIONS: {
@@ -427,16 +427,18 @@ export function gone(e) { if (e.gone) return; for (const r of [...e.riders]) dis
 
 class Ply extends Ent {
   constructor(name, dim, loc, id) {
-    super("minecraft:player", dim, loc, id); this.isPlayer = true; this.name = name; this.nameTag = name; this.selectedSlotIndex = 0; this.inv = new Container(36, this); this.cool = new Map(); this.buttons = {}; this.move = { x: 0, y: 0 }; const self = this;
+    super("minecraft:player", dim, loc, id); this.isPlayer = true; this.name = name; this.nameTag = name; this.slot = 0; this.inv = new Container(36, this); this.cool = new Map(); this.buttons = {}; this.move = { x: 0, y: 0 }; const self = this;
     this.commandPermissionLevel = 0; this.level = 0; this.forms = []; this.formResponder = null;
     this.onScreenDisplay = api("ScreenDisplay", {
       isValid: true, setActionBar(t) { chkRaw(t); $.counts.actionbars++; self.bar = pack.render(t); self.barAt = $.tick; vlog("actionbars", { p: self.name, text: self.bar, raw: t }); },
-      setTitle(t, o) { chkRaw(t); if (o?.subtitle) chkRaw(o.subtitle); vlog("titles", { p: self.name, text: pack.render(t), sub: pack.render(o?.subtitle) }); }, updateSubtitle(t) { chkRaw(t); }, setHudVisibility() {}, getHiddenHudElements: () => [], isForcedHidden: () => false, hideAllExcept() {}, resetHudElementsVisibility() {},
+      setTitle(t, o) { chkRaw(t); if (o?.subtitle) chkRaw(o.subtitle); vlog("titles", { p: self.name, text: pack.render(t), sub: pack.render(o?.subtitle) }); }, updateSubtitle(t) { chkRaw(t); }, setHudVisibility(how, which) { vlog("hudParts", { p: self.name, how, which }); }, getHiddenHudElements: () => [], isForcedHidden: () => false, hideAllExcept() {}, resetHudElementsVisibility() {},
     }, () => !this.gone);
     this.camera = api("Camera", { isValid: true, addShake(o) { vlog("shakes", { p: self.name, o }); }, stopShaking() {}, fade(o) { vlog("shakes", { p: self.name, fade: o }); }, clear() {}, setFov() {}, setCamera() {} }, () => !this.gone);
-    this.inputInfo = api("InputInfo", { lastInputModeUsed: "Touch", touchOnlyAffectsHotbar: true, getButtonState: (b) => self.buttons[b] ?? "Released", getMovementVector: () => ({ ...self.move }) }, () => !this.gone);
+    this.inputInfo = api("InputInfo", { get lastInputModeUsed() { return self.inputMode ?? "Touch"; }, touchOnlyAffectsHotbar: true, getButtonState: (b) => self.buttons[b] ?? "Released", getMovementVector: () => ({ ...self.move }) }, () => !this.gone);
     this.clientSystemInfo = { locale: "en_US", platformType: "Mobile", memoryTier: 2, maxRenderDistance: 16 }; this.graphicsMode = "Simple"; this.inputPermissions = api("PlayerInputPermissions", { setPermissionCategory() { throw new Error("never take the controls away from a player: a script that stops halfway would leave them stuck"); }, isPermissionCategoryEnabled: () => true }); this.playerPermissionLevel = 1;
   }
+  /** Any change of the slot is an event, whoever makes it. W.use writes `slot` itself: that is a hand with a mouse, long since on the right slot. */
+  get selectedSlotIndex() { return this.slot; } set selectedSlotIndex(to) { const from = this.slot; if (to === from) return; this.slot = to; fire("playerHotbarSelectedSlotChange", () => ({ player: this.$h, newSlotSelected: to, previousSlotSelected: from, itemStack: this.inv.getItem(to) })); }
   get isJumping() { return this.jump; } get isFlying() { return this.fly; } get isGliding() { return false; } get isEmoting() { return false; }
   getGameMode() { return this.gameMode; } setGameMode(g) { this.gameMode = g; }
   sendMessage(m) { chkRaw(m); vlog("messages", { p: this.name, text: pack.render(m) }); }

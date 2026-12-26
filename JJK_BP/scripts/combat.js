@@ -7,10 +7,11 @@
 import { EntityDamageCause, EntitySwingSource, GameMode, Player, system, world } from "@minecraft/server";
 import { giveKit } from "./abilities.js";
 import { farewell, isHidden, leaveSpoils } from "./brain.js";
-import { BLACK_FLASH, CURSES, GRADES, LOOP, PVP } from "./config.js";
+import { BLACK_FLASH, CURSES, GRADES, LOOP, MAXIMUM, PVP } from "./config.js";
 import { scatterCurses } from "./curses.js";
 import * as fx from "./fx.js";
 import { infinityBlocks } from "./infinity.js";
+import { chargeMaximum } from "./maximum.js";
 import { addXp, getState, inZone, meet, moveBeat, output, recordKill, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
@@ -59,7 +60,7 @@ function pvpCap(damage) {
 /** @param {Player} attacker @param {number} now */
 function multiplier(attacker, now) {
   const st = getState(attacker);
-  return output(st) * (inZone(st, now) ? 1 + BLACK_FLASH.zoneBonus : 1);
+  return output(st) * (inZone(st, now) ? 1 + BLACK_FLASH.zoneBonus : 1) * (now < st.boostUntil ? MAXIMUM.damage : 1);
 }
 
 /**
@@ -221,6 +222,7 @@ function commitFlash(attacker, targetId, survivor) {
   fx.blackFlash(attacker, flash.loc, flash.dir, st.chain, survivor);
   if (survivor) launch(survivor, flash.dir);
   toast(attacker, "jjk.toast.black_flash", [String(st.chain)], "epic");
+  chargeMaximum(attacker, MAXIMUM.blackFlash);
   scatterCurses(world.getDimension(flash.dimension), flash.loc, SCATTER_RADIUS, targetId);
 }
 
@@ -312,8 +314,12 @@ export function registerCombat() {
   world.beforeEvents.entityHurt.subscribe((event) => attempt("hurt", () => onHurt(event)));
 
   // Only hits that got past hurt immunity and shields reach this, so a flash never fires for no damage.
-  world.afterEvents.entityHurt.subscribe(({ damageSource, hurtEntity }) => {
+  world.afterEvents.entityHurt.subscribe(({ damage, damageSource, hurtEntity }) => {
     const attacker = damageSource.damagingEntity;
+    if (attacker?.isValid && attacker.id !== hurtEntity.id) {
+      if (attacker instanceof Player) attempt("maximum", () => chargeMaximum(attacker, damage * MAXIMUM.dealt));
+      if (hurtEntity instanceof Player) attempt("maximum", () => chargeMaximum(hurtEntity, damage * MAXIMUM.taken));
+    }
     if (attacker instanceof Player && damageSource.cause === EntityDamageCause.entityAttack) {
       attempt("black flash", () => commitFlash(attacker, hurtEntity.id, hurtEntity));
     }

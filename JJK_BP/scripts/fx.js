@@ -670,6 +670,23 @@ export function gradeUp(player) {
   });
 }
 
+/** The MAX gauge is full. @param {import("@minecraft/server").Player} player */
+export function maximumFull(player) {
+  safe(() => {
+    emit(player.dimension, "grade_ring", up(player.location, 0.15));
+    soundTo(player, "grade_up", 0.45);
+  });
+}
+
+/** The next move will be a maximum one. @param {import("@minecraft/server").Player} player */
+export function maximumArmed(player) {
+  safe(() => {
+    emit(player.dimension, "grade_fleck", up(player.location, 0.1));
+    extra(player.dimension, "grade_wisp", up(player.location, 0.2));
+    soundTo(player, "flash_near", 0.6);
+  });
+}
+
 export function denied(player) {
   safe(() => {
     if (!every(player, "denied", 6)) return;

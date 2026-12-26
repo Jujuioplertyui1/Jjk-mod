@@ -1,0 +1,2382 @@
+{
+  "namespace": "jjk_hud",
+  "data": {
+    "type": "panel",
+    "size": [0, 0],
+    "property_bag": {"#preserved_text": ""},
+    "bindings": [
+      {"binding_name": "#hud_title_text_string"},
+      {"binding_name": "#hud_title_text_string", "binding_name_override": "#preserved_text", "binding_condition": "visibility_changed"},
+      {
+        "binding_type": "view",
+        "target_property_name": "#visible",
+        "source_property_name": "(not (#hud_title_text_string = #preserved_text) and not ((#hud_title_text_string - 'jjk:') = #hud_title_text_string))"
+      }
+    ]
+  },
+  "touched": {"type": "image", "texture": "textures/ui/jjk_hud/press", "size": ["100%", "100%"], "bilinear": true},
+  "tap@hud.gui_hotbar_slot_button_prototype": {
+    "$hotbar_collection_name": "hotbar_items",
+    "size": ["100%", "100%"],
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "pressed",
+    "controls": [{"default": {"type": "panel"}}, {"hover": {"type": "panel"}}, {"pressed@jjk_hud.touched": {}}]
+  },
+  "panel": {
+    "type": "panel",
+    "size": [137.6, 48.0],
+    "controls": [
+      {
+        "housing": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [0, 0],
+          "size": [137.6, 48.0],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.19s' * #preserved_text) - ('%.17s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 1
+        }
+      },
+      {
+        "lost": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [27.2, 12.8],
+          "size": [108.0, 9.6],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.11s' * #preserved_text) - ('%.8s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 2
+        }
+      },
+      {
+        "health": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [27.2, 12.8],
+          "size": [108.0, 9.6],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.8s' * #preserved_text) - ('%.5s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 3
+        }
+      },
+      {
+        "energy": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [27.2, 24.8],
+          "size": [93.6, 5.6],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.14s' * #preserved_text) - ('%.11s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 2
+        }
+      },
+      {
+        "maximum": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [27.2, 32.8],
+          "size": [78.4, 3.2],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.17s' * #preserved_text) - ('%.14s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 2
+        }
+      },
+      {
+        "emblem": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [9.6, 8.0],
+          "size": [28.8, 28.8],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.23s' * #preserved_text) - ('%.21s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 4
+        }
+      },
+      {
+        "crest": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [0, 0],
+          "size": [48.0, 48.0],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.21s' * #preserved_text) - ('%.19s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 5
+        }
+      },
+      {
+        "state": {
+          "type": "image",
+          "texture": "#texture",
+          "keep_ratio": false,
+          "bilinear": true,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [0, 0],
+          "size": [48.0, 48.0],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "('textures/ui/jjk_hud/' + (('%.25s' * #preserved_text) - ('%.23s' * #preserved_text)))",
+              "target_property_name": "#texture"
+            }
+          ],
+          "layer": 6
+        }
+      },
+      {
+        "name": {
+          "type": "label",
+          "text": "#text",
+          "localize": false,
+          "shadow": true,
+          "color": [1, 1, 1],
+          "font_scale_factor": 0.8,
+          "text_alignment": "left",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [44, 2],
+          "size": [96, 10],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "(#preserved_text - ('%.89s' * #preserved_text))",
+              "target_property_name": "#text"
+            }
+          ],
+          "layer": 7
+        }
+      },
+      {
+        "health_text": {
+          "type": "label",
+          "text": "#text",
+          "localize": false,
+          "shadow": true,
+          "color": [1, 1, 1],
+          "font_scale_factor": 0.8,
+          "text_alignment": "right",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [77.2, 13.700000000000001],
+          "size": [50, 10],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "(('%.32s' * #preserved_text) - ('%.25s' * #preserved_text))",
+              "target_property_name": "#text"
+            }
+          ],
+          "layer": 7
+        }
+      },
+      {
+        "energy_text": {
+          "type": "label",
+          "text": "#text",
+          "localize": false,
+          "shadow": true,
+          "color": [1, 1, 1],
+          "font_scale_factor": 0.7,
+          "text_alignment": "left",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [124.04000000000002, 24.2],
+          "size": [36, 10],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "(('%.39s' * #preserved_text) - ('%.32s' * #preserved_text))",
+              "target_property_name": "#text"
+            }
+          ],
+          "layer": 7
+        }
+      },
+      {
+        "maximum_text": {
+          "type": "label",
+          "text": "#text",
+          "localize": false,
+          "shadow": true,
+          "color": [1, 0.86, 0.5],
+          "font_scale_factor": 0.7,
+          "text_alignment": "left",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [109.68, 31.200000000000003],
+          "size": [24, 10],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "(('%.42s' * #preserved_text) - ('%.39s' * #preserved_text))",
+              "target_property_name": "#text"
+            }
+          ],
+          "layer": 7
+        }
+      }
+    ]
+  },
+  "status": {
+    "type": "panel",
+    "size": [154, 52],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "jjk_data",
+        "source_property_name": "(not ((#preserved_text - 'jjk:+') = #preserved_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [{"panel@jjk_hud.panel": {"anchor_from": "top_left", "anchor_to": "top_left", "offset": [2, 1]}}]
+  },
+  "buttons": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "layer": 6,
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "jjk_data",
+        "source_property_name": "(not ((#preserved_text - 'jjk:+') = #preserved_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "right": {
+          "type": "panel",
+          "size": [64, 98],
+          "anchor_from": "right_middle",
+          "anchor_to": "right_middle",
+          "offset": [-10, -46],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "(not ((#preserved_text - '~r') = #preserved_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "buttons": {
+                "type": "panel",
+                "size": ["100%", "100%"],
+                "offset": [0, 17.0],
+                "controls": [
+                  {
+                    "button0": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [-17.0, -17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~0-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.46s' * #preserved_text) - ('%.42s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.48s' * #preserved_text) - ('%.46s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button1": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [17.0, -17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~1-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.52s' * #preserved_text) - ('%.48s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.54s' * #preserved_text) - ('%.52s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button2": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [-17.0, 17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~2-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.58s' * #preserved_text) - ('%.54s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.60s' * #preserved_text) - ('%.58s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button3": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [17.0, 17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~3-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.64s' * #preserved_text) - ('%.60s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.66s' * #preserved_text) - ('%.64s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button4": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [0, -51.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~4-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.70s' * #preserved_text) - ('%.66s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.72s' * #preserved_text) - ('%.70s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "left": {
+          "type": "panel",
+          "size": [64, 98],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [10, -46],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "jjk_data",
+              "source_property_name": "(not ((#preserved_text - '~l') = #preserved_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "buttons": {
+                "type": "panel",
+                "size": ["100%", "100%"],
+                "offset": [0, 17.0],
+                "controls": [
+                  {
+                    "button0": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [-17.0, -17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~0-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.46s' * #preserved_text) - ('%.42s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.48s' * #preserved_text) - ('%.46s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~0i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button1": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [17.0, -17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~1-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.52s' * #preserved_text) - ('%.48s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.54s' * #preserved_text) - ('%.52s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~1i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button2": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [-17.0, 17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~2-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.58s' * #preserved_text) - ('%.54s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.60s' * #preserved_text) - ('%.58s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~2i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button3": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [17.0, 17.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~3-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.64s' * #preserved_text) - ('%.60s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.66s' * #preserved_text) - ('%.64s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~3i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "button4": {
+                      "type": "panel",
+                      "size": [30, 30],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [0, -51.0],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "jjk_data",
+                          "source_property_name": "((#preserved_text - '~4-') = #preserved_text)",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "face": {
+                            "type": "image",
+                            "texture": "#texture",
+                            "keep_ratio": false,
+                            "bilinear": true,
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [0, 0],
+                            "size": [30, 30],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "('textures/ui/jjk_hud/' + (('%.70s' * #preserved_text) - ('%.66s' * #preserved_text)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "layer": 1
+                          }
+                        },
+                        {
+                          "wait": {
+                            "type": "label",
+                            "text": "#text",
+                            "localize": false,
+                            "shadow": true,
+                            "color": [1, 1, 1],
+                            "font_scale_factor": 1.2,
+                            "text_alignment": "center",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "offset": [0, 0],
+                            "size": [30, 12],
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "jjk_data",
+                                "source_property_name": "(('%.72s' * #preserved_text) - ('%.70s' * #preserved_text))",
+                                "target_property_name": "#text"
+                              }
+                            ],
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "taps": {
+                            "type": "collection_panel",
+                            "collection_name": "hotbar_items",
+                            "size": ["100%", "100%"],
+                            "layer": 2,
+                            "controls": [
+                              {
+                                "tap0@jjk_hud.tap": {
+                                  "collection_index": 0,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4a') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap1@jjk_hud.tap": {
+                                  "collection_index": 1,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4b') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap2@jjk_hud.tap": {
+                                  "collection_index": 2,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4c') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap3@jjk_hud.tap": {
+                                  "collection_index": 3,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4d') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap4@jjk_hud.tap": {
+                                  "collection_index": 4,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4e') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap5@jjk_hud.tap": {
+                                  "collection_index": 5,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4f') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap6@jjk_hud.tap": {
+                                  "collection_index": 6,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4g') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap7@jjk_hud.tap": {
+                                  "collection_index": 7,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4h') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "tap8@jjk_hud.tap": {
+                                  "collection_index": 8,
+                                  "bindings": [
+                                    {"binding_type": "collection_details", "binding_collection_name": "hotbar_items"},
+                                    {
+                                      "binding_type": "view",
+                                      "source_control_name": "jjk_data",
+                                      "source_property_name": "(not ((#preserved_text - '~4i') = #preserved_text))",
+                                      "target_property_name": "#visible"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

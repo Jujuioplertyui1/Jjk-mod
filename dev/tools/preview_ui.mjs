@@ -26,15 +26,15 @@ export const SCREENS = { phone: [640, 295], phone_large: [512, 236], tablet: [48
 // ---------------------------------------------------------------- the language
 
 /** What we take from the game, as far as the layout needs it. Both are the same in 26.60.5, 26.70.3 and 1.27.0.22. */
-const GAME = { "common.button": { type: "button", size: ["100%", "100%"], layer: 1 }, "common.scrolling_panel": { type: "scrolling_panel" } };
+const GAME = { "common.button": { type: "button", size: ["100%", "100%"], layer: 1 }, "common.scrolling_panel": { type: "scrolling_panel" }, "hud.gui_hotbar_slot_button_prototype": { type: "button", layer: 2, "$pressed_button_name|default": "button.hotbar_select" } };
 const TYPES = new Set(["panel", "collection_panel", "stack_panel", "image", "label", "button", "scrolling_panel"]);
 const ANCHORS = { top_left: [0, 0], top_middle: [0.5, 0], top_right: [1, 0], left_middle: [0, 0.5], center: [0.5, 0.5], right_middle: [1, 0.5], bottom_left: [0, 1], bottom_middle: [0.5, 1], bottom_right: [1, 1] };
-const KEYS = new Set(["type", "size", "min_size", "max_size", "offset", "anchor_from", "anchor_to", "layer", "alpha", "controls", "bindings", "texture", "keep_ratio", "text", "color", "font_scale_factor", "text_alignment", "orientation", "collection_name", "collection_index", "factory"]);
-const SOURCES = { "#title_text": "title", "#form_text": "body" };
+const KEYS = new Set(["type", "size", "min_size", "max_size", "offset", "anchor_from", "anchor_to", "layer", "alpha", "controls", "bindings", "texture", "keep_ratio", "text", "color", "font_scale_factor", "text_alignment", "orientation", "collection_name", "collection_index", "factory", "property_bag", "bilinear", "shadow", "localize", "default_control", "hover_control", "pressed_control"]);
+const SOURCES = { "#title_text": "title", "#form_text": "body", "#hud_title_text_string": "title" };
 
 /** Every control of our files by its full name. */
 export function loadUi() {
-  const files = ["ui/server_form.json", ...json(join(RP, "ui/_ui_defs.json")).ui_defs], ui = new Map();
+  const files = ["ui/server_form.json", "ui/hud_screen.json", ...json(join(RP, "ui/_ui_defs.json")).ui_defs], ui = new Map();
   for (const file of files) {
     const { namespace, ...controls } = json(join(RP, file));
     for (const [key, props] of Object.entries(controls)) { const [name, base] = key.split("@"); ui.set(`${namespace}.${name}`, { base, props }); }
@@ -48,7 +48,7 @@ export function parse(source) {
   const take = (want) => { const t = tokens[i++]; if (t === undefined || (want && t !== want)) throw new Error(`malformed binding: ${source}`); return t; };
   const level = (ops, next) => () => { let a = next(); while (ops.includes(tokens[i])) { const op = take(); a = [op, a, next()]; } return a; };
   const one = () => { const t = take(); if (t === "(") { const inner = any(); take(")"); return inner; } if (t === "not") return ["not", one()]; if (t[0] === "'") return ["text", t.slice(1, -1)]; if (t[0] === "#" && t.length > 1) return ["get", t]; if (/^[\d.]+$/.test(t)) return ["number", Number(t)]; throw new Error(`malformed binding: ${source}`); };
-  const sum = level(["+", "-"], one), same = level(["=", "<", ">"], sum), both = level(["and"], same), any = level(["or"], both);
+  const product = level(["*", "/"], one), sum = level(["+", "-"], product), same = level(["=", "<", ">"], sum), both = level(["and"], same), any = level(["or"], both);
   const tree = any(); if (i < tokens.length) throw new Error(`malformed binding: ${source}`); return tree;
 }
 function evaluate([op, a, b], bag) {
@@ -61,6 +61,7 @@ function evaluate([op, a, b], bag) {
     case "=": return evaluate(a, bag) === evaluate(b, bag);
     case "-": { const x = evaluate(a, bag), y = evaluate(b, bag); return typeof x === "string" ? x.split(String(y)).join("") : x - y; }
     case "+": return evaluate(a, bag) + evaluate(b, bag);
+    case "*": { const x = evaluate(a, bag), y = evaluate(b, bag), cut = /^%\.(\d+)s$/.exec(String(x)); return cut ? Buffer.from(String(y)).subarray(0, Number(cut[1])).toString() : x * y; }
     default: return op === "<" ? evaluate(a, bag) < evaluate(b, bag) : evaluate(a, bag) > evaluate(b, bag);
   }
 }
@@ -89,7 +90,7 @@ function make(ui, form, key, own, scope, parent) {
 
 /** Fills in what the form and the view bindings say. */
 function bind(node, form) {
-  const bag = (node.bag = {}), view = [];
+  const bag = (node.bag = { ...node.props.property_bag }), view = []; (form.named ??= {})[node.path.split("/").at(-1)] = bag;
   for (const b of node.props.bindings ?? []) {
     if (b.binding_type === "view") { view.push(b); continue; }
     if (b.binding_type === "collection" || b.binding_type === "collection_details") {
@@ -100,8 +101,11 @@ function bind(node, form) {
     } else if (b.binding_name in SOURCES) bag[b.binding_name_override ?? b.binding_name] = form[SOURCES[b.binding_name]] ?? "";
     else if (b.binding_name !== "#form_button_contents") throw new Error(`${node.path}: ${b.binding_name} is nothing the game offers`);
   }
-  for (const b of view) for (const other of view) if (parseNames(b.source_property_name).includes(other.target_property_name)) throw new Error(`${node.path}: view bindings feed each other`);
-  for (const b of view) bag[b.target_property_name] = evaluate(parse(b.source_property_name), bag);
+  for (const b of view) for (const other of view) if (!b.source_control_name && parseNames(b.source_property_name).includes(other.target_property_name)) throw new Error(`${node.path}: view bindings feed each other`);
+  for (const b of view) {
+    const from = b.source_control_name ? form.named[b.source_control_name] : bag; if (!from) throw new Error(`${node.path}: there is no control called ${b.source_control_name}`);
+    bag[b.target_property_name] = evaluate(parse(b.source_property_name), from);
+  }
   node.shown = node.props.visible !== false && bag["#visible"] !== false;
 }
 const parseNames = (source) => source.match(/#\w+/g) ?? [];
@@ -156,8 +160,8 @@ function size(node, axis, form) {
  * Every visible thing on the screen, back to front: { kind: "image" | "label" | "tap", x, y, w, h, clip, … }.
  * @param {{ title: string, body?: string, buttons: { text: string, icon?: string }[] }} form
  */
-export function layout(ui, form, [w, h]) {
-  const screen = { path: "", props: { collection_name: undefined }, sizes: [w, h], busy: [], children: [] }, root = make(ui, form, "look@jjk_book.look", {}, {}, screen), out = []; let order = 0;
+export function layout(ui, form, [w, h], first = "jjk_book.look") {
+  const screen = { path: "", props: { collection_name: undefined }, sizes: [w, h], busy: [], children: [] }, root = make(ui, form, `look@${first}`, {}, {}, screen), out = []; let order = 0;
   const walk = (node, x, y, z, clip, alpha) => {
     if (!node.shown) return; const W = size(node, 0, form), H = size(node, 1, form), { props } = node, add = (kind, more) => out.push({ kind, path: node.path, x, y, w: W, h: H, z, order: order++, clip, index: node.index, node, ...more });
     if (node.outside) throw new Error(`${node.path} shows a button the form does not have`);
@@ -188,8 +192,8 @@ export function complaints(ui) {
     for (const k of ["anchor_from", "anchor_to"]) if (props[k] !== undefined && !ANCHORS[props[k]]) out.push(`${where}: unknown anchor ${props[k]}`);
     if (props.type && !TYPES.has(props.type)) out.push(`${where}: unknown type ${props.type}`);
     if (JSON.stringify([props.size, props.min_size, props.max_size] ?? "").includes("fill")) out.push(`${where}: "fill" is not used here, the previewer cannot check it`);
-    for (const t of [props.texture, props.$press]) if (typeof t === "string" && t[0] !== "$" && !existsSync(join(RP, `${t}.png`))) out.push(`${where}: there is no picture ${t}`);
-    for (const m of props.modifications ?? []) for (const v of m.value) if (m.array_name === "controls") for (const [k, p] of Object.entries(v)) seen(k, p, `${where}/${k}`); else seen("", { bindings: [v] }, where);
+    for (const t of [props.texture, props.$press]) if (typeof t === "string" && !/^[$#]/.test(t) && !existsSync(join(RP, `${t}.png`))) out.push(`${where}: there is no picture ${t}`);
+    for (const m of props.modifications ?? []) for (const v of m.value) if (m.array_name !== "bindings") for (const [k, p] of Object.entries(v)) seen(k, p, `${where}/${k}`); else seen("", { bindings: [v] }, where);
     for (const child of props.controls ?? []) for (const [k, p] of Object.entries(child)) seen(k, p, `${where}/${k}`);
   };
   for (const [name, { base, props }] of ui) seen(`${name}${base ? `@${base}` : ""}`, props, name);
@@ -271,7 +275,7 @@ export function draw(sheet, items, [w, h], k, left = 0, top = 0) {
   }
 }
 /** Something to stand behind a small panel: the edge of a wood at night, in blocks. */
-function scene(sheet, w, h, left, top) {
+export function scene(sheet, w, h, left, top) {
   const b = w / 64, noise = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }, rows = Math.ceil(h / b), line = Math.round(rows * 0.56);
   for (let y = 0; y < rows; y++) for (let x = 0; x < 64; x++) {
     const far = line - 3 - Math.round(3 * noise(x >> 2, 1) + noise(x, 2)), near = line - 7 - Math.round(5 * noise(x >> 3, 5) + noise(x >> 1, 6)), n = noise(x, y), wood = (x >> 3) % 2 === 0;

@@ -1,0 +1,37 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_maximum.idle": {
+      "loop": true,
+      "bones": {
+        "rim": {
+          "rotation": [
+            0,
+            "query.life_time * 24.0",
+            0
+          ],
+          "scale": "1.0 + math.pow(math.abs(math.sin(query.life_time * 70.0)), 4.0) * 0.06"
+        },
+        "cross": {
+          "rotation": [
+            0,
+            "90.0 + query.life_time * 24.0",
+            0
+          ],
+          "scale": "1.0 + math.pow(math.abs(math.sin(query.life_time * 70.0)), 4.0) * 0.06"
+        },
+        "rays": {
+          "rotation": [
+            0,
+            "query.life_time * -36.0",
+            0
+          ],
+          "scale": "0.74 + math.pow(math.abs(math.sin(query.life_time * 70.0)), 4.0) * 0.22"
+        },
+        "heart": {
+          "scale": "1.0 + math.pow(math.abs(math.sin(query.life_time * 70.0)), 4.0) * 0.35"
+        }
+      }
+    }
+  }
+}

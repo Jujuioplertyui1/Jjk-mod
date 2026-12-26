@@ -77,6 +77,17 @@ export const TECHNIQUES = {
   shrine: ["dismantle", "cleave", "spiderweb", "fuga"],
   boogie_woogie: ["clap", "fake_clap", "partner_swap", "pebble"],
 };
+/**
+ * The MAX gauge: it fills in a fight, and once it is full the next move goes out at maximum output.
+ */
+export const MAXIMUM = {
+  item: "jjk:maximum", gradeIndex: 1, full: 100, cooldown: 10,
+  dealt: 1.1, // for each point of damage you do
+  taken: 2.2, // for each point done to you
+  blackFlash: 18,
+  most: 20, // no single blow fills more than this
+  damage: 1.6, boostTicks: 60, restTicks: 80, // moves without a maximum form of their own simply hit this much harder for this long
+};
 export const DEFAULT_TECHNIQUE = "limitless";
 export const HANDBOOK_ITEM = "jjk:handbook";
 

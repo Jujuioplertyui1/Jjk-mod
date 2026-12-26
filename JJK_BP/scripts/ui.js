@@ -1,10 +1,12 @@
 /**
- * What the player reads while playing: the action-bar HUD and toasts. The Handbook is in handbook.js and journal.js.
+ * What the player reads above the hotbar: toasts, what the move in the hand is up to, and with the simple HUD the energy bar as well.
+ * The panel at the top left is in hud.js, the Handbook in handbook.js and journal.js.
  * Glyph cells are drawn by dev/tools/make_ui_art.py (glyph_E2.png); keep the two maps in step.
  */
 import { EquipmentSlot, system, world } from "@minecraft/server";
 import { pebbleOut } from "./boogie_woogie.js";
 import { CE, GRADES, HANDBOOK_ITEM, MOVES } from "./config.js";
+import { drawPanel } from "./hud.js";
 import { getState, hasMove, inZone, maxCe, movesOf } from "./state.js";
 
 export { openHandbook } from "./handbook.js";
@@ -181,10 +183,11 @@ export function hud(player, st, now) {
     screen.toast = next ? { ...next, from: now, until: now + next.lasts } : null;
   }
   const toastPart = screen.toast?.message;
+  drawPanel(player, st, now);
 
   /** @type {RawMessage[]} */
   const parts = [];
-  if (st.settings.hud) {
+  if (st.settings.hud === "simple") {
     const held = heldItem(player);
     const max = maxCe(st);
     const zone = inZone(st, now);
@@ -201,6 +204,8 @@ export function hud(player, st, now) {
     }
   } else if (toastPart) {
     parts.push(toastPart);
+  } else if (st.settings.hud === "new") {
+    parts.push(...detailParts(st, heldItem(player), now));
   }
 
   if (parts.length === 0) {

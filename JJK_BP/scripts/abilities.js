@@ -16,10 +16,11 @@ import {
   world,
 } from "@minecraft/server";
 import { castClap, castFakeClap, castPartnerSwap, castPebble, pebbleOut } from "./boogie_woogie.js";
-import { DASH, GRADES, HANDBOOK_ITEM, LOOP, MOVES } from "./config.js";
+import { DASH, GRADES, HANDBOOK_ITEM, LOOP, MAXIMUM, MOVES } from "./config.js";
 import * as fx from "./fx.js";
 import { castBlue, castPurple, castRed } from "./limitless.js";
 import { toggleInfinity } from "./infinity.js";
+import { closeMaximum, openMaximum, pressMaximum } from "./maximum.js";
 import { castCleave, castDismantle, castFuga, castSpiderweb } from "./shrine.js";
 import { getState, hasMove, movesOf, setTechnique, spendCe } from "./state.js";
 import { toast } from "./ui.js";
@@ -39,7 +40,8 @@ import { toast } from "./ui.js";
  */
 /**
  * What a move hands back: a lang key when it refused (nothing is paid), or how this use differs from the numbers in config.
- * @typedef {string | { ce?: number, cooldown?: number } | undefined} CastResult
+ * kept: this use has no maximum form, so the gauge stays full.
+ * @typedef {string | { ce?: number, cooldown?: number, kept?: boolean } | undefined} CastResult
  */
 
 const DENY_QUIET_TICKS = 12; // a held Use button must not spam denials
@@ -48,7 +50,7 @@ const KIT_REMIND_TICKS = 200; // while there is no room, say so every ten second
 const SWITCH_QUIET_TICKS = 100; // no changing technique this soon after a hit
 const ROOTED = new Set(["purple", "fuga"]); // the big charges hold you in place, so no dashing out of them
 
-/** @type {Record<MoveKey, (player: Player, st: PlayerState) => CastResult | void>} */
+/** The last argument says whether the player armed MAX for this one. @type {Record<MoveKey, (player: Player, st: PlayerState, maximum: boolean) => CastResult | void>} */
 const CASTS = {
   blue: castBlue,
   red: castRed,
@@ -178,6 +180,10 @@ export function castMove(player, key) {
     else deny(player, move, "jjk.toast.other_technique");
     return;
   }
+  if (system.currentTick < st.burnoutUntil) {
+    deny(player, move, "jjk.toast.burnout_left", [String(Math.ceil((st.burnoutUntil - system.currentTick) / 20))]);
+    return;
+  }
   const wait = (st.cooldowns[move] ?? 0) - system.currentTick;
   if (wait > 0) {
     deny(player, move, "jjk.toast.cooldown", [String(Math.ceil(wait / 20))]);
@@ -194,13 +200,27 @@ export function castMove(player, key) {
     return;
   }
 
-  const result = CASTS[move](player, st);
+  const maximum = openMaximum(st, move);
+  const result = CASTS[move](player, st, maximum);
+  if (maximum) closeMaximum(st, typeof result !== "string" && !result?.kept);
   if (typeof result === "string") {
     deny(player, move, result);
     return;
   }
   spendCe(st, result?.ce ?? MOVES[move].ce);
   startCooldown(player, st, move, result?.cooldown);
+}
+
+/** The MAX item, from the hand or from its button. @param {Player} player */
+export function useMaximum(player) {
+  if (!isAlive(player) || player.getGameMode() === GameMode.Spectator) return;
+  const st = getState(player);
+  st.freeCe = player.getGameMode() === GameMode.Creative;
+  const now = system.currentTick;
+  if (now < (st.cooldowns.maximum ?? 0)) return; // a held press is one press
+  st.cooldowns.maximum = now + MAXIMUM.cooldown;
+  const refused = pressMaximum(player);
+  if (refused) deny(player, "maximum", refused);
 }
 
 /**
@@ -215,6 +235,7 @@ export function changeTechnique(player, technique) {
     return;
   }
   cancelEffects(player.id);
+  st.armed = false;
   setTechnique(player, technique);
   giveKit(player);
   toast(player, "jjk.toast.technique", [technique], "epic");
@@ -269,7 +290,8 @@ export function giveKit(player) {
   const st = getState(player);
   const wanted = new Set(movesOf(st).filter((key) => hasMove(st, key)).map((key) => MOVES[key].item));
   wanted.add(HANDBOOK_ITEM);
-  const ours = new Set([HANDBOOK_ITEM, ...Object.values(MOVES).map((move) => move.item)]);
+  if (st.gradeIndex >= MAXIMUM.gradeIndex) wanted.add(MAXIMUM.item);
+  const ours = new Set([HANDBOOK_ITEM, MAXIMUM.item, ...Object.values(MOVES).map((move) => move.item)]);
 
   // Items can also be mid-drag or in the off hand.
   const held = [

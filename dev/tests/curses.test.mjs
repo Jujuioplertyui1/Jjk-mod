@@ -10,6 +10,8 @@ import { ROOT } from "./mock/packdata.mjs";
 import { CURSES } from "../../JJK_BP/scripts/config.js";
 
 const TYPES = Object.keys(CURSES).filter((t) => existsSync(`${ROOT}/JJK_BP/entities/${t.slice(4)}.json`) && (!process.env.CURSE || t.slice(4) === process.env.CURSE));
+/** What belongs to no single curse runs once: in a whole run, and in the part CURSE=shared when tools/test_all.sh splits this file. */
+const shared = !process.env.CURSE || process.env.CURSE === "shared" ? test : () => {};
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const ours = (W) => [...W.$.entities.values()].filter((e) => !e.gone && e.typeId.startsWith("jjk:"));
 
@@ -62,14 +64,14 @@ for (const type of TYPES) {
   });
 }
 
-test("warning marks: on the floor, at most 40 live, and still there on Low", async () => {
+shared("warning marks: on the floor, at most 40 live, and still there on Low", async () => {
   for (const level of ["high", "low"]) {
     const { W, st } = await solo(); st().settings.particles = level; st().settings.ambience = false; const g = gauge(W);
     W.fx_kit.warnRing(W.ov.$h, { x: .5, y: 65.4, z: 6 }, 3, 30); await W.run(2); assert.equal(g.ids.size, 3); assert.ok(W.$.particles.every((x) => Math.abs(x.loc.y - 64.06) < .03), "not on the floor"); await W.run(60); g.reset();
     W.fx_kit.warnLane(W.ov.$h, { x: .5, y: 64, z: 2 }, { x: 0, y: 0, z: 1 }, 14, 3, 30); await W.run(2); assert.ok(g.peak("Yuji") <= 40 && g.peak("Yuji") >= 16, `${level}: ${g.peak("Yuji")} live`); clean(W);
   }
 });
-test("brain: attacks run their steps on time, break off, rest, and never repeat while there is a choice", async () => {
+shared("brain: attacks run their steps on time, break off, rest, and never repeat while there is a choice", async () => {
   const { W } = await solo(); const log = []; W.brain.think("minecraft:zombie", { every: 2, start: () => ({ n: 0 }), step(mind) { mind.data.n++; }, end: () => log.push("end") });
   const z = W.spawn("minecraft:zombie", { x: 5, y: 64, z: 5 }); const mind = W.brain.mindOf(z.$h); await W.run(10); const thoughts = mind.data.n; assert.ok(thoughts >= 4);
   const from = W.tick; W.brain.act(mind, { name: "slam", steps: { 0: () => log.push("tell"), "3-5": (t) => log.push(t), 8: () => log.push(`hit ${W.tick - from}`) }, length: 10, rest: 20, stop: (done) => log.push(done) });
@@ -78,7 +80,7 @@ test("brain: attacks run their steps on time, break off, rest, and never repeat 
   for (let i = 0; i < 50; i++) { mind.last = "a"; assert.equal(W.brain.pick(mind, { a: 5, b: 1, c: 0 }), "b"); } assert.equal(W.brain.pick(mind, { a: 1, b: 0 }), "a"); assert.equal(W.brain.pick(mind, { a: 0 }), undefined);
   log.length = 0; W.brain.act(mind, { name: "x", steps: {}, length: 100, stop: (done) => log.push(done) }); W.mc.gone(z); await W.run(3); assert.deepEqual(log, [false, "end"]); clean(W);
 });
-test("brain: seen means on the screen with nothing in between, gliding sets the speed, a wound drips and never adds up", async () => {
+shared("brain: seen means on the screen with nothing in between, gliding sets the speed, a wound drips and never adds up", async () => {
   const { W, p } = await solo(); const { isSeen, isWatched, glide, bleed } = W.brain; const at = { x: .5, y: 65, z: 8.5 }; W.look(p, 0, 0); await W.run(1);
   assert.ok(isSeen(p.$h, at)); assert.ok(!isSeen(p.$h, { x: .5, y: 65, z: -8 }), "behind"); for (const y of [64, 65, 66]) for (const x of [-1, 0, 1]) W.ov.blocks.set(`${x},${y},4`, "minecraft:stone"); assert.ok(!isSeen(p.$h, at), "through a wall"); assert.ok(isWatched(p.$h, at));
   const z = W.spawn("minecraft:zombie", { x: 5, y: 64, z: 5 }); z.vel = { x: .3, y: 0, z: -.2 }; glide(z.$h, { x: 0, y: 0, z: 1 }, .5); assert.ok(Math.abs(z.vel.x) < 1e-6 && Math.abs(z.vel.z - .5) < 1e-6);

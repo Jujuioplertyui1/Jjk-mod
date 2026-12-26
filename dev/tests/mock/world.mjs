@@ -48,8 +48,10 @@ export async function boot(o = {}) {
     use(p, item, { sneak = false } = {}) {
       let i = p.inv.slots.findIndex((s) => s?.typeId === item);
       if (i < 0) { p.inv.setItem(8, new mc.ItemStack(item)); i = 8; }
-      if (i > 8) { p.inv.swapItems(i, 8, p.inv.$h); i = 8; } p.selectedSlotIndex = i; const was = p.isSneaking; p.isSneaking = sneak; p.buttons.Sneak = sneak ? "Pressed" : "Released"; mc.useItem(p, p.inv.getItem(i)); mc.flush(); if (!sneak) p.isSneaking = was; return W;
+      if (i > 8) { p.inv.swapItems(i, 8, p.inv.$h); i = 8; } p.slot = i; const was = p.isSneaking; p.isSneaking = sneak; p.buttons.Sneak = sneak ? "Pressed" : "Released"; mc.useItem(p, p.inv.getItem(i)); mc.flush(); if (!sneak) p.isSneaking = was; return W;
     },
+    /** A finger on a slot of the hotbar, or on a HUD button, which is the same thing to the game. */
+    touch(p, slot) { p.selectedSlotIndex = slot; mc.flush(); },
     press(p, b, st = "Pressed") { p.buttons[b] = st; mc.fire("playerButtonInput", () => ({ player: p.$h, button: b, newButtonState: st })); mc.flush(); },
     die(p) { p.kill(); mc.flush(); }, respawn(p, l = { x: .5, y: 64, z: .5 }) { mc.respawn(p, l); mc.flush(); },
     changeDim(p, d, l = { x: .5, y: 64, z: .5 }) { p.teleport(l, { dimension: mc.dimRaw(d).$h }); mc.flush(); },
@@ -63,7 +65,7 @@ export async function boot(o = {}) {
     ov: mc.dimRaw("overworld"), emitterCost,
     /** Everything that must be clean at the end of any test. */
     problems() { return [...$.errors.map((e) => e.text), ...$.console.filter(([k]) => k === "error" || k === "warn").map((c) => c.join(": ")), ...[...$.missing].map((m) => `mock lacks ${m}`), ...[...$.unknown].map((m) => `not in typings: ${m}`), ...new Set($.warnings)]; },
-    resetLogs() { for (const k of ["particles", "sounds", "commands", "actionbars", "titles", "messages", "damage", "blockEdits", "impulses", "teleports", "touched"]) $[k].length = 0; },
+    resetLogs() { for (const k of ["particles", "sounds", "commands", "actionbars", "titles", "hudParts", "messages", "damage", "blockEdits", "impulses", "teleports", "touched"]) $[k].length = 0; },
     since(k, t) { return $[k].filter((x) => x.tick >= t); },
   };
   return W;

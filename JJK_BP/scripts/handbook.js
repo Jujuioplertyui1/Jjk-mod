@@ -11,7 +11,7 @@ import { changeTechnique, giveKit } from "./abilities.js";
 import { BLACK_FLASH, DASH, GRADES, HANDBOOK_ITEM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
 import { show, SKIN } from "./forms.js";
 import { journalPage } from "./journal.js";
-import { getState, hasMove, maxCe, movesOf, output, saveState, setGrade } from "./state.js";
+import { BUTTON_SIDES, getState, hasMove, HUD_STYLES, maxCe, movesOf, output, saveState, setGrade } from "./state.js";
 import { gradeName, join, moveName, seconds, techniqueName, toast, tr, txt } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -358,7 +358,8 @@ const settingsPage = ({ player }) => async () => {
     .dropdown(tr("jjk.settings.particles"), LEVELS.map((level) => tr(`jjk.settings.particles.${level}`)), {
       defaultValueIndex: Math.max(0, LEVELS.indexOf(settings.particles)),
     })
-    .toggle(tr("jjk.settings.hud"), { defaultValue: settings.hud })
+    .dropdown(tr("jjk.settings.hud"), HUD_STYLES.map((style) => tr(`jjk.settings.hud.${style}`)), { defaultValueIndex: HUD_STYLES.indexOf(settings.hud) })
+    .dropdown(tr("jjk.settings.buttons"), BUTTON_SIDES.map((side) => tr(`jjk.settings.buttons.${side}`)), { defaultValueIndex: BUTTON_SIDES.indexOf(settings.buttons) })
     .toggle(tr("jjk.settings.ambience"), { defaultValue: settings.ambience })
     .toggle(tr("jjk.settings.plain"), { defaultValue: settings.plain })
     .submitButton(tr("jjk.settings.save"));
@@ -368,9 +369,10 @@ const settingsPage = ({ player }) => async () => {
   st.settings = {
     ...st.settings,
     particles: LEVELS[Number(values[0])] ?? st.settings.particles,
-    hud: values[1] === true,
-    ambience: values[2] === true,
-    plain: values[3] === true,
+    hud: HUD_STYLES[Number(values[1])] ?? st.settings.hud,
+    buttons: BUTTON_SIDES[Number(values[2])] ?? st.settings.buttons,
+    ambience: values[3] === true,
+    plain: values[4] === true,
   };
   saveState(player);
   toast(player, "jjk.toast.saved", undefined, "good");

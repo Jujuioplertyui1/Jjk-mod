@@ -137,12 +137,12 @@ for (const key of Object.keys(CONFIG.PARTICLE_LEVELS ?? {})) need(`jjk.settings.
 // ---------------------------------------------------------------- PNG
 const pngs = new Map();
 /** Largest side per kind of texture, from the contract. Particle sheets hold many frames; every creature has the same grain, so big ones need more. */
-const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/(latchkey|ganesha)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman)/, 128], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
+const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/(latchkey|ganesha)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman)/, 128], [/^textures\/ui\/jjk_hud\//, 768], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
 const particleBytes = inDir(RP, "textures/particle", ".png").reduce((n, f) => n + statSync(f).size, 0); if (particleBytes > 420 * 1024) err(null, `particle textures total ${(particleBytes / 1024).toFixed(0)} KB, budget 420 KB`);
 for (const f of files.filter((x) => x.endsWith(".png"))) {
   let p; try { p = PNG.sync.read(readFileSync(f)); } catch (e) { err(f, `unreadable PNG: ${e.message}`); continue; }
   pngs.set(f, p); const { width: w, height: h } = p, pow = (n) => (n & (n - 1)) === 0;
-  if (/pack_icon/.test(f)) { if (w !== h || w < 64 || w > 256) err(f, `pack icon is ${w}x${h}`); } else if (/glyph_/.test(f)) { if (w !== h || w % 16 || !pow(w)) err(f, `glyph sheet is ${w}x${h}, must be square, a power of two and divisible by 16`); if (w > 256) warn(f, `${w} px is large for a phone`); } else { const most = budgetOf(relative(RP, f)); if (w > most || h > most) err(f, `${w}x${h} is over the ${most} px budget`); if (!pow(w) || !pow(h)) (/textures\/items/.test(f) ? warn : err)(f, `${w}x${h} is not a power of two`); }
+  if (/pack_icon/.test(f)) { if (w !== h || w < 64 || w > 256) err(f, `pack icon is ${w}x${h}`); } else if (/glyph_/.test(f)) { if (w !== h || w % 16 || !pow(w)) err(f, `glyph sheet is ${w}x${h}, must be square, a power of two and divisible by 16`); if (w > 256) warn(f, `${w} px is large for a phone`); } else { const most = budgetOf(relative(RP, f)); if (w > most || h > most) err(f, `${w}x${h} is over the ${most} px budget`); if ((!pow(w) || !pow(h)) && !/textures\/ui\/jjk_hud\//.test(f)) (/textures\/items/.test(f) ? warn : err)(f, `${w}x${h} is not a power of two`); }
 }
 const tex = (p, from) => { if (!["png", "tga"].some((e) => existsSync(join(RP, `${p}.${e}`)))) err(from, `texture ${p} does not exist`); else usedTex.add(`${p}.png`); };
 const usedTex = new Set(["pack_icon.png"]);
@@ -168,7 +168,7 @@ for (const [f, j] of docs(BP, "items")) {
   const ms = c["minecraft:max_stack_size"]; if ((ms?.value ?? ms) !== 1) err(f, "max_stack_size must be 1"); if (!tools.has(id)) { if (!("jjk:cast" in c)) err(f, "lacks the jjk:cast component"); if (c["minecraft:cooldown"]?.category !== id) err(f, "cooldown category must equal the item id"); } else if ("minecraft:durability" in c) err(f, "a cursed tool never breaks"); if (id.startsWith("minecraft:")) err(f, "overrides a vanilla item");
 }
 for (const k of registered) if (!usedComp.has(k)) warn(null, `component ${k} is registered but no item uses it`);
-const kit = new Set(["jjk:handbook", ...Object.values(CONFIG.MOVES).map((m) => m.item), ...tools]);
+const kit = new Set(["jjk:handbook", CONFIG.MAXIMUM.item, ...Object.values(CONFIG.MOVES).map((m) => m.item), ...tools]);
 for (const id of kit) if (!itemIds.has(id)) err(null, `item ${id} is missing`); for (const id of itemIds) if (!kit.has(id)) err(null, `item ${id} belongs to no move`);
 for (const [t, moves] of Object.entries(CONFIG.TECHNIQUES)) { if (moves.length !== 4) err(null, `${t} has ${moves.length} moves`); moves.forEach((k, i) => { if (!CONFIG.MOVES[k]) err(null, `${t}: move ${k} does not exist`); else if (CONFIG.MOVES[k].gradeIndex !== i) err(null, `${t}: ${k} unlocks at grade index ${CONFIG.MOVES[k].gradeIndex}, but is move ${i + 1}`); }); }
 
@@ -254,6 +254,10 @@ for (const m of allCode.matchAll(/playSound\(\s*["']([^"']+)["']/g)) { usedSound
 for (const id of Object.keys(sd)) if (!usedSounds.has(id) && !modelSounds.has(id) && !allStrings.some(([, s]) => s === id || `jjk.${s}` === id)) warn(sdFile, `${id} is never played`);
 
 // ---------------------------------------------------------------- leftovers and size
+/** The HUD puts the names of its pictures together from what the script sends, e.g. 'h' and the step of the health bar. Every such name has to have its picture. */
+{ const steps = (k, n) => [...Array(n).keys()].map((i) => `${k}${String(i).padStart(n > 10 ? 2 : 1, "0")}`), moves = [0, 1, 2].flatMap((t) => [0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3, 4].map((s) => `b${t}${m}${s}`)));
+  const want = new Set(["press", ...moves, ...steps("h", 41), ...steps("g", 41), ...steps("c", 41), ...steps("m", 21), ...steps("f", 5), ...steps("k", 5), ...steps("t", 3), ...steps("s", 5), ...[0, 1, 2, 3].map((s) => `bmx${s}`)]);
+  for (const n of want) tex(`textures/ui/jjk_hud/${n}`, join(RP, "ui/jjk_hud.json")); }
 for (const [, s] of allStrings) if (/^textures\//.test(s)) usedTex.add(`${s.replace(/\.png$/, "")}.png`);
 for (const [f, s] of allStrings) { const n = /^(jjk_\w+)(\.png)?$/.exec(s)?.[1]; if (n && !itemTex[n]) { if (existsSync(join(RP, `textures/items/${n}.png`))) usedTex.add(`textures/items/${n}.png`); else err(f, `icon ${n} does not exist`); } }
 for (const [f, s] of allStrings) if (/^textures\/.*jjk/.test(s) && !existsSync(join(RP, `${s.replace(/\.png$/, "")}.png`))) err(f, `icon ${s} does not exist`);
@@ -303,6 +307,7 @@ if (!process.argv.includes("--no-mct")) {
     ["JSONF", /random_hover\.hover_height/, "vanilla bee.json writes hover_height as [min, max]"],
     ["JSONF", /acid_spit\.json.*impact_damage\.damage/, "the game takes a plain number as well as [min, max]; the 2 HP were measured on the real server"],
     ["STRICT", /(acid_spit|pebble|fuga_arrow)\.json Uses a runtime_identifier/, "the three projectiles fly with the game's own snowball and arrow code on purpose"],
+    ["UNLINK", /#texture/, "a binding: the HUD script says which picture it is, and the check above knows every name it can make"],
     ["UNLINK", /textures\/misc\/enchanted_item_glint/, "every vanilla attachable names this texture for the enchanted look"],
     ["FORMATVER", /.*/, "asks for 26.70 formats; we target 26.60 on purpose"], ["ITEMTYPE", /format version/, "same"], ["ENTITYTYPE", /format version/, "same"], ["PATHLENGTH", /non-lowercase/, "pack folder names JJK_BP/JJK_RP and glyph_E2.png (the game requires that name)"],
   ];

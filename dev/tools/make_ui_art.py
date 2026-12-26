@@ -497,6 +497,22 @@ def crest_boogie_woogie():
     return crest(rgb("0B2E2D"), *hands)
 
 
+def icon_maximum():
+    """All of it at once: a burst in the octagon of the HUD button. The same on both sides of every axis, so it reads as nothing but a burst."""
+    def f(dx, dy):
+        r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+        side = max(abs(dx), abs(dy), (abs(dx) + abs(dy)) * 0.7071)  # distance in an octagon
+        if side < 12.2:
+            ray = 9.6 * abs(math.cos(2 * a)) ** 7 + 6.6 * abs(math.sin(2 * a)) ** 12 + 1.6
+            if r < 2.7:
+                return rgb("FFFFFF")
+            return GOLD_HI if r < ray * 0.55 else GOLD if r < ray else rgb("2A1C0A")
+        if side < 14.6:
+            return GOLD_HI if dx + dy < -9 else GOLD_LO if dx + dy > 9 else GOLD
+        return None
+    return outline(shade(f), BROWN)
+
+
 # ---- form-only icons -----------------------------------------------------------------------------------
 
 def icon_locked():
@@ -964,7 +980,7 @@ def main():
         "jjk_spiderweb": icon_spiderweb(), "jjk_fuga": icon_fuga(), "jjk_ui_stats": icon_stats(), "jjk_ui_guide": icon_guide(),
         "jjk_ui_boogie_woogie": crest_boogie_woogie(), "jjk_clap": icon_clap(), "jjk_fake_clap": icon_fake_clap(),
         "jjk_partner_swap": icon_partner_swap(), "jjk_pebble": icon_pebble(), "jjk_ui_settings": icon_settings(),
-        "jjk_ui_test": icon_test(),
+        "jjk_ui_test": icon_test(), "jjk_maximum": icon_maximum(),
     }
     for name, im in icons.items():
         save(im, ITEMS, name + ".png")

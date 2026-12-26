@@ -27,6 +27,11 @@
         "textures/items/jjk_handbook"
       ]
     },
+    "jjk_maximum": {
+      "textures": [
+        "textures/items/jjk_maximum"
+      ]
+    },
     "jjk_dismantle": {
       "textures": [
         "textures/items/jjk_dismantle"

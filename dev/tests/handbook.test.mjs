@@ -67,8 +67,8 @@ test("handbook: plain lists put what can be tapped first and the tabs last; Back
 test("handbook: sneaking and the setting both open plain menus, and the setting can be switched back there", async () => {
   const { W, p, st } = await solo(); const mark = (form) => render(form.title).includes(W.forms.SKIN.book);
   assert.ok(mark(await follow(W, p, []))); assert.ok(!mark(await follow(W, p, [], true))); assert.ok(p.inv.slots.some((s) => s?.typeId === "jjk:handbook"));
-  const settings = async (sneak, plain) => { const list = await crawl(W, p, sneak); const { path } = list.find(({ form }) => form.kind === "modal"); let step = 0; p.formResponder = (form) => form.kind === "modal" ? { formValues: [1, false, true, plain] } : { selection: path[step++] }; W.use(p, "jjk:handbook", { sneak }); await W.run(40); p.isSneaking = false; };
-  await settings(false, true); assert.deepEqual(st().settings, { particles: "medium", hud: false, ambience: true, plain: true }); assert.ok(!mark(await follow(W, p, []))); assert.ok(toastSeen(W, p, "saved"));
+  const settings = async (sneak, plain) => { const list = await crawl(W, p, sneak); const { path } = list.find(({ form }) => form.kind === "modal"); let step = 0; p.formResponder = (form) => form.kind === "modal" ? { formValues: [1, 2, 1, true, plain] } : { selection: path[step++] }; W.use(p, "jjk:handbook", { sneak }); await W.run(40); p.isSneaking = false; };
+  await settings(false, true); assert.deepEqual(st().settings, { particles: "medium", hud: "off", buttons: "left", ambience: true, plain: true }); assert.ok(!mark(await follow(W, p, []))); assert.ok(toastSeen(W, p, "saved"));
   await settings(false, false); assert.equal(st().settings.plain, false); assert.ok(mark(await follow(W, p, []))); clean(W);
 });
 

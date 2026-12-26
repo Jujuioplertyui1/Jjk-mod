@@ -777,7 +777,7 @@ def hook():
 
 def main():
     pictures()
-    write(RP / "ui" / "_ui_defs.json", {"ui_defs": ["ui/jjk_book.json"]})
+    write(RP / "ui" / "_ui_defs.json", {"ui_defs": ["ui/jjk_book.json", "ui/jjk_hud.json"]})
     write(RP / "ui" / "server_form.json", hook())
     write(RP / "ui" / "jjk_book.json", book())
     size = sum(f.stat().st_size for f in OUT.glob("*.png"))

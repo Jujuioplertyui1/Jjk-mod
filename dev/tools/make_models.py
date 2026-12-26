@@ -41,7 +41,7 @@ GONE = {"jjk:gone": {"minecraft:instant_despawn": {}}}
 def entity(name, components, seconds):
     """Every model cleans itself up after `seconds` if the script does not, and is never saved with the world."""
     write(BP / "entities" / f"{name}.json", {
-        "format_version": "1.21.0",
+        "format_version": "1.21.50",
         "minecraft:entity": {
             "description": {"identifier": f"jjk:{name}", "is_spawnable": False, "is_summonable": True, **components.pop("description", {})},
             "component_groups": GONE,
@@ -109,6 +109,7 @@ RED = ramp("#FFF0E0", "#FFB08C", "#FF5A36", "#BF3325", "#5E1712")
 PURPLE = ramp("#F6E8FF", "#D2A2FF", "#A24BFF", "#6A22BE", "#2C1152")
 PALE = ramp("#F8FDFF", "#DDF3FA", "#BFE6F2", "#7F9FAC", "#33454F")
 BONE = ramp("#FFFFFF", "#F4EDE4", "#D8BDB2", "#A8434F", "#7A1F2B")
+GOLD = ramp("#FFFDF2", "#FFE9A8", "#F2C14E", "#A9741F", "#4B2E0C")
 FIRE = ramp("#FFF8E2", "#FFD98C", "#FFB23E", "#EE6A1C", "#8A2C10")
 
 
@@ -630,6 +631,27 @@ def blade(x, y, length, bend, thick):
     return None if abs(off) > half + 0.3 else bands(off / max(half, 0.6), [(0.3, "w"), (0.75, "l"), (9, "d")])
 
 
+def held_maximum():
+    """Everything at once: a burst that keeps pushing against the octagon around it."""
+    sheet = Sheet()
+    octagon = lambda x, y: max(abs(x), abs(y), (abs(x) + abs(y)) * 0.7071)
+    rim = outlined(paint(26, 26, lambda x, y: ("l" if x + y < -6 else "m") if 10.3 < octagon(x, y) < 11.9 else None, GOLD), GOLD["d"])
+    rays = hollow(outlined(paint(22, 22, star, GOLD), GOLD["k"]), 5)
+    push = f"math.pow(math.abs(math.sin({LIFE} * 70.0)), 4.0)"
+    bones = [
+        bone("rim", [card(sheet, rim)]),
+        bone("cross", [card(sheet, rim)]),
+        bone("rays", [card(sheet, rays), card(sheet, rays, turn=(0, 90, 0))]),
+        bone("heart", ball(sheet, heart_of(6, GOLD, 2.2, 3.2))),
+    ]
+    held("maximum", sheet, bones, {
+        "rim": {"rotation": [0, f"{LIFE} * 24.0", 0], "scale": f"1.0 + {push} * 0.06"},
+        "cross": {"rotation": [0, f"90.0 + {LIFE} * 24.0", 0], "scale": f"1.0 + {push} * 0.06"},
+        "rays": {"rotation": [0, f"{LIFE} * -36.0", 0], "scale": f"0.74 + {push} * 0.22"},
+        "heart": {"scale": f"1.0 + {push} * 0.35"},
+    })
+
+
 def held_dismantle():
     """One long blade that slowly turns about itself, and two thin echoes of it."""
     sheet = Sheet()
@@ -836,5 +858,5 @@ if __name__ == "__main__":
     pebble()
     hold_clips()
     for model in (held_blue, held_red, held_infinity, held_hollow_purple, held_dismantle, held_cleave, held_spiderweb, held_fuga,
-                  held_clap, held_fake_clap, held_partner_swap, held_pebble, held_handbook):
+                  held_clap, held_fake_clap, held_partner_swap, held_pebble, held_maximum, held_handbook):
         model()

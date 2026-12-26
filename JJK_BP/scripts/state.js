@@ -2,10 +2,12 @@
  * Per-player progress and runtime state. Saved as one JSON string on the player.
  */
 import { system } from "@minecraft/server";
-import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MAXIMUM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"low" | "medium" | "high"} ParticleLevel */
+/** @typedef {"new" | "simple" | "off"} HudStyle new = the panel, simple = one line above the hotbar */
+/** @typedef {"right" | "left" | "off"} ButtonSide */
 /** @typedef {keyof typeof MOVES} MoveKey */
 /** @typedef {keyof typeof TECHNIQUES} TechniqueKey */
 /**
@@ -19,9 +21,15 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
  * @property {number} blackFlashes
  * @property {number} bestChain
  * @property {Record<string, number>} journal how many of each curse this player exorcised, by type id. 0 = met, but not beaten yet
- * @property {{ particles: ParticleLevel, hud: boolean, ambience: boolean, plain: boolean }} settings plain = menus without our own look
+ * @property {number} maximum the MAX gauge, 0 to MAXIMUM.full
+ * @property {{ particles: ParticleLevel, hud: HudStyle, buttons: ButtonSide, ambience: boolean, plain: boolean }} settings plain = menus without our own look
  * @property {number} bookTries how often the Handbook was closed before a single tap ever came from our own look. -1: a tap came, the look works here
  * @property {boolean} infinity
+ * @property {boolean} armed runtime only: the next move goes out at maximum output
+ * @property {number} boostUntil runtime only: until then every blow is a maximum one
+ * @property {number} chargeFrom runtime only: until then the gauge rests
+ * @property {number} burnoutUntil runtime only: after a domain the technique is gone for a while
+ * @property {number} domainUntil runtime only: how long the player's own domain stands
  * @property {number} zoneUntil
  * @property {number} chain
  * @property {number} chainAt
@@ -34,6 +42,11 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
  * @property {boolean} freeCe runtime only: true in creative, where spendCe costs nothing
  * @property {boolean} isNew runtime only: no save existed when this player was loaded
  */
+
+/** @type {HudStyle[]} */
+export const HUD_STYLES = ["new", "simple", "off"];
+/** @type {ButtonSide[]} */
+export const BUTTON_SIDES = ["right", "left", "off"];
 
 const SAVE_KEY = "jjk:save";
 const SAVE_VERSION = 1;
@@ -110,6 +123,7 @@ function serialize(st) {
     kills: st.kills,
     blackFlashes: st.blackFlashes,
     bestChain: st.bestChain,
+    maximum: Math.round(st.maximum),
     journal: st.journal,
     settings: st.settings,
     bookTries: st.bookTries,
@@ -137,17 +151,24 @@ export function getState(player) {
     kills: count(data.kills, 0),
     blackFlashes: count(data.blackFlashes, 0),
     bestChain: count(data.bestChain, 0),
+    maximum: Math.min(MAXIMUM.full, count(data.maximum, 0)),
     journal: readJournal(data.journal),
     settings: {
       particles: /** @type {ParticleLevel} */ (
         Object.hasOwn(PARTICLE_LEVELS, settings.particles) ? settings.particles : DEFAULT_PARTICLES
       ),
-      hud: settings.hud !== false,
+      hud: HUD_STYLES.includes(settings.hud) ? settings.hud : settings.hud === false ? "off" : "new", // before v0.4 it was only on or off
+      buttons: BUTTON_SIDES.includes(settings.buttons) ? settings.buttons : "right",
       ambience: settings.ambience !== false,
       plain: settings.plain === true,
     },
     bookTries: data.bookTries === -1 ? -1 : count(data.bookTries, 0),
     infinity: false,
+    armed: false,
+    boostUntil: 0,
+    chargeFrom: 0,
+    burnoutUntil: 0,
+    domainUntil: 0,
     zoneUntil: 0,
     chain: 0,
     chainAt: LONG_AGO,

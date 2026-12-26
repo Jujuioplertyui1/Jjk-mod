@@ -42,9 +42,9 @@ test("a Black Flash scatters flyheads nearby", async () => { const q = await sol
 
 const BAD = /jjk\.|%s|%\d|undefined|NaN|\[object|null/;
 test("HUD: readable, no raw keys, sent when it changes or every 2 s, off when switched off", async () => {
-  const { W, p, st } = await solo({ grade: 2 }); await W.run(200); const idle = W.$.actionbars.length; assert.ok(idle >= 3 && idle <= 12, `${idle} action bars in 10 idle seconds`);
+  const { W, p, st } = await solo({ grade: 2 }); st().settings.hud = "simple"; await W.run(200); W.resetLogs(); await W.run(200); const idle = W.$.actionbars.length; assert.ok(idle >= 3 && idle <= 12, `${idle} action bars in 10 idle seconds`);
   const full = p.bar; st().ce = 60; await W.run(6); assert.notEqual(p.bar, full, "HUD ignores CE"); W.use(p, "jjk:blue"); await W.run(60); for (const a of W.$.actionbars) assert.doesNotMatch(strip(a.text), BAD);
-  st().settings.hud = false; await W.run(100); W.resetLogs(); await W.run(200); assert.equal(W.$.actionbars.filter((a) => a.text.trim()).length, 0, "HUD still drawn"); clean(W);
+  st().settings.hud = "off"; await W.run(100); W.resetLogs(); await W.run(200); assert.equal(W.$.actionbars.filter((a) => a.text.trim()).length, 0, "HUD still drawn"); clean(W);
 });
 test("toast: shares the action bar, goes away after about 2 s, survives a storm and a leave", async () => { const { W, p } = await solo(); W.ui.toast(p.$h, "jjk.toast.busy"); await W.run(6); const text = p.bar; await W.run(90); assert.notEqual(p.bar, text); for (let i = 0; i < 50; i++) W.ui.toast(p.$h, "jjk.toast.cooldown", ["3"], ["info", "good", "bad", "epic"][i % 4]); await W.run(10); assert.doesNotMatch(strip(p.bar), BAD); W.leave(p); assert.doesNotThrow(() => W.ui.toast(p.$h, "jjk.toast.busy")); await W.run(60); clean(W); });
 test("handbook: 400 random walks through every page keep settings valid, text localised, icons real", async () => {
@@ -55,7 +55,7 @@ test("handbook: 400 random walks through every page keep settings valid, text lo
     if (f.kind === "modal") return { formValues: f.parts.map((x) => x.type === "toggle" ? Math.random() < .5 : x.type === "dropdown" ? Math.floor(Math.random() * x.items.length) : x.type === "slider" ? x.value : undefined) };
     const b = f.parts.filter((x) => x.type === "button"); if (f.kind === "custom") { for (const x of f.parts) if (x.ob && x.type === "toggle") x.ob.setData(!x.ob.getData()); if (b.length) b[Math.floor(Math.random() * b.length)].onClick(); return {}; } return b.length ? { selection: Math.floor(Math.random() * b.length) } : { canceled: true };
   };
-  for (let i = 0; i < 400; i++) { W.use(p, "jjk:handbook"); await W.run(30); const s = st().settings; assert.ok(["low", "medium", "high"].includes(s.particles)); assert.equal(typeof s.hud, "boolean"); assert.equal(typeof s.ambience, "boolean"); }
+  for (let i = 0; i < 400; i++) { W.use(p, "jjk:handbook"); await W.run(30); const s = st().settings; assert.ok(["low", "medium", "high"].includes(s.particles)); assert.ok(["new", "simple", "off"].includes(s.hud) && ["right", "left", "off"].includes(s.buttons)); assert.equal(typeof s.ambience, "boolean"); }
   assert.ok(pages.size >= 3, `pages: ${[...pages]}`); assert.deepEqual([...new Set(texts.filter((t) => BAD.test(t)))].slice(0, 5), []); for (const i of icons) if (/jjk/.test(i)) assert.ok(existsSync(`${ROOT}/JJK_RP/${i.replace(/\.png$/, "")}.png`), `icon ${i}`); clean(W);
 });
 test("handbook: leaving, dying and changing world with the form open", async () => { for (const how of ["leave", "die", "dim"]) { const { W, p } = await solo(); p.formResponder = () => { if (how === "die") W.die(p); if (how === "dim") W.changeDim(p, "nether"); return { selection: 0 }; }; W.use(p, "jjk:handbook"); await W.run(2); if (how === "leave") W.leave(p); await W.run(60); clean(W); } });
@@ -69,7 +69,7 @@ const FX = (W, p) => {
     dismantle: [h, dir, 16, 30, 4], cut: [d, l, dir, 30], barrage: [h, dir, 6], cleave: [d, l, dir, 1.6], spiderweb: [h, 6], fugaCharge: [h, .5], fugaRelease: [h, dir], fugaBlast: [d, l, 6],
     clap: [h], swap: [d, l, { x: 4, y: 64, z: 2 }], fooled: [d, l], pebbleThrow: [h], pebbleGone: [d, l],
     dash: [h, dir], warp: [d, { x: .5, y: 64, z: .5 }, l], hit: [d, l], blackFlash: [h, l, dir, 3], flashNear: [h, l], zoneAura: [h], zoneEnd: [h],
-    curseSpawn: [d, l], exorcise: [d, l], lurkerBurst: [d, floor], acidGulp: [d, l], acidGulpSound: [d, l], acidSpit: [d, l, dir], acidChoke: [d, l], acidSplash: [d, floor], acidSimmer: [d, floor], acidBurn: [d, floor], gradeUp: [h], denied: [h],
+    curseSpawn: [d, l], exorcise: [d, l], lurkerBurst: [d, floor], acidGulp: [d, l], acidGulpSound: [d, l], acidSpit: [d, l, dir], acidChoke: [d, l], acidSplash: [d, floor], acidSimmer: [d, floor], acidBurn: [d, floor], gradeUp: [h], maximumFull: [h], maximumArmed: [h], denied: [h],
   };
 };
 const FX_HELPERS = ["particleLevel", "dustTint", "groundUnder", "model"];
