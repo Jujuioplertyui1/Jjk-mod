@@ -92,7 +92,7 @@
       "minecraft:fire_immune": {},
       "minecraft:nameable": {},
       "minecraft:damage_sensor": {
-        "triggers": [{ "cause": "fall", "deals_damage": "no" }]
+        "triggers": [{ "cause": "fall", "deals_damage": "no" }, { "cause": "suffocation", "deals_damage": "no" }]
       },
       "minecraft:experience_reward": { "on_death": "query.last_hit_by_player ? 50 : 0" },
       "minecraft:despawn": { "despawn_from_distance": { "min_distance": 48, "max_distance": 96 }, "min_range_random_chance": 2400, "min_range_inactivity_timer": 60 },

@@ -27,6 +27,7 @@ import * as fx from "./ganesha_fx.js";
  * @property {Vector3} spot where it stood when it last got on
  * @property {number} since and when that was
  * @property {string | undefined} archer who hurt it from far away
+ * @property {number} turns how often in a row it had to turn after its prey
  */
 /** @typedef {import("./brain.js").Mind<Memory>} Mind */
 /** @typedef {{ from: Vector3, way: Vector3, long: number, floor: number[] }} Path a straight way, with the height of the ground at every block of it */
@@ -77,7 +78,7 @@ function breath({ entity }) {
 
 /** @param {Mind} mind */
 function calm({ entity, data }) {
-  if (!entity.isValid) return;
+  if (!isAlive(entity)) return;
   entity.triggerEvent("jjk:calm");
   data.walking = true;
   data.spot = entity.location;
@@ -115,7 +116,7 @@ function pathAhead(dimension, from, way, most) {
     if (!under) break;
     const y = Math.round(under.at.y * 16) / 16;
     if (Math.abs(y - floor[i - 1]) > 1.05) break;
-    if ([-1, 0, 1].some((k) => [1.2, 2.4].some((up) => !isOpen(dimension, add({ ...at, y: y + up }, side, k))))) break;
+    if ([-1, 0, 1].some((k) => [1.2, 2.4, 3.4].some((up) => !isOpen(dimension, add({ ...at, y: y + up }, side, k))))) break;
     floor.push(y);
   }
   return { from, way, long: Math.min(most, floor.length - 1), floor };
@@ -275,6 +276,9 @@ function sweep(mind) {
   });
 }
 
+/** Where a body hears. */
+const ear = { x: 0, y: 1, z: 0 };
+
 /** Bell: a ring runs out along the ground. Where it is, it hurts, and only there. @param {Mind} mind */
 function bell(mind) {
   const { entity } = mind;
@@ -295,7 +299,7 @@ function bell(mind) {
           if (passed.has(victim.id)) continue;
           passed.add(victim.id); // it has one chance to jump: the moment the ring gets there
           if (flat(from, victim.location) + victim.getAABB().extent.x < edge - speed) continue; // the ring was past already
-          if (!isOver(victim, high)) strike(entity, victim, damage, { push, lift, from });
+          if (!isOver(victim, high) && canSee(dimension, add(from, ear), add(victim.location, ear))) strike(entity, victim, damage, { push, lift, from }); // a wall holds it off
         }
         if (tick % 3 === 0) fx.tollDust(dimension, from, edge);
       },
@@ -312,7 +316,7 @@ function noose(mind, prey) {
   const from = entity.location;
   const aim = add(prey.location, { x: 0, y: 1, z: 0 });
   const way = heading(from, aim);
-  const start = add(add(from, { x: 0, y: hand.up, z: 0 }), rightOf(way), -hand.left);
+  const start = add(add({ ...from, y: from.y + hand.up }, rightOf(way), -hand.left), way, hand.ahead);
   let caught = false;
   perform(mind, {
     name: "noose",
@@ -327,7 +331,7 @@ function noose(mind, prey) {
         if (!isPrey(prey) || prey.dimension.id !== dimension.id) return;
         const { along, beside } = onPath(from, way, prey.location);
         const half = prey.getAABB().extent.x;
-        if (along < 0 || along > flat(from, aim) + half + 1 || Math.abs(beside) > width / 2 + half) return; // stepped out of the line
+        if (along < 0 || along > flat(from, aim) + half || Math.abs(beside) > width / 2 + half) return; // stepped out of the line
         caught = canSee(dimension, start, add(prey.location, { x: 0, y: 1, z: 0 })) && strike(entity, prey, damage);
         if (caught) fx.caught(dimension, prey.location);
       },
@@ -411,10 +415,10 @@ function sinkAway(thing) {
   });
 }
 
-/** @param {Dimension} dimension @param {string} type @param {Vector3} at @param {number} yaw @param {string} [event] @returns {Entity | undefined} */
+/** Something comes out of the ground: only where there is ground, and room above it. @param {Dimension} dimension @param {string} type @param {Vector3} at @param {number} yaw @param {string} [event] @returns {Entity | undefined} */
 function raise(dimension, type, at, yaw, event) {
-  const floor = floorUnder(dimension, add(at, { x: 0, y: 3, z: 0 }), 8);
-  if (!floor) return undefined;
+  const floor = floorUnder(dimension, add(at, { x: 0, y: event ? 0.5 : 3, z: 0 }), 8);
+  if (!floor || !isOpen(dimension, add(floor.at, ear))) return undefined;
   const thing = dimension.spawnEntity(type, floor.at, event ? { spawnEvent: event } : undefined);
   thing.setRotation({ x: 0, y: yaw });
   return thing;
@@ -427,7 +431,7 @@ function raise(dimension, type, at, yaw, event) {
 function gate(mind) {
   const { entity, data } = mind;
   const { dimension } = entity;
-  const { radius, hands, open, eye, eyeAt, lasts, every, tell, fall, hit, damage, push, lift, high, keep, seals: count, inset, shows, back, solid } = K.gate;
+  const { radius, hands, open, eye, eyeAt, lasts, every, tell, fall, hit, damage, push, lift, high, keep, seals: count, inset, shows, breathes, back, solid } = K.gate;
   const middle = entity.location;
   const spin = Math.random() * 360;
   /** @type {(Entity | undefined)[]} */
@@ -497,7 +501,7 @@ function gate(mind) {
       if (tick !== hand.due) continue;
       for (const victim of victimsNear(dimension, hand.at, hit, high)) strike(entity, victim, damage, { push, lift, from: hand.at });
       fx.slam(dimension, hand.at, hit);
-      fallen.push(hand);
+      if (hand.thing) fallen.push(hand);
     }
     while (coming[0]?.due <= tick) coming.shift();
     while (fallen.length > keep) sinkAway(fallen.shift()?.thing);
@@ -546,6 +550,7 @@ function gate(mind) {
         land(tick);
         if (tick % back.every === 0) hold();
         if (tick % shows === 0) for (const { at } of seals) fx.sealShows(dimension, at);
+        if (tick % breathes === 0) fx.gateBreathes(dimension, middle);
       },
     },
     length: open + lasts + 1,
@@ -574,23 +579,23 @@ function roped(entity, prey) {
   });
 }
 
-/** @param {Mind} mind @param {Player[]} prey nearest first */
-function attack(mind, prey) {
+/** @param {Mind} mind @param {Player[]} prey nearest first @param {boolean} ahead they are in front of it. If not, only what reaches all around is any use */
+function attack(mind, prey, ahead) {
   const { entity, data } = mind;
   const [near] = prey;
   const far = flat(entity.location, near.location);
   const { weights } = K;
   const caught = roped(entity, prey);
   const goal = prey.find((player) => player.id === data.archer) ?? near;
-  const path = flat(entity.location, goal.location) >= K.procession.from
+  const path = ahead && flat(entity.location, goal.location) >= K.procession.from
     ? pathAhead(entity.dimension, entity.location, heading(entity.location, goal.location), K.procession.length)
     : undefined;
   const name = pick(mind, {
-    sweep: far <= K.sweep.radius ? weights.sweep : 0,
+    sweep: ahead && far <= K.sweep.radius ? weights.sweep : 0,
     drop: far <= K.drop.from ? weights.drop : 0,
-    axe: far <= K.axe.reach ? weights.axe : 0,
+    axe: ahead && far <= K.axe.reach ? weights.axe : 0,
     bell: far <= K.bell.from ? weights.bell : 0,
-    noose: caught ? weights.noose * (far > K.noose.from ? 2 : 1) : 0,
+    noose: ahead && caught ? weights.noose * (far > K.noose.from ? 2 : 1) : 0,
     procession: path && path.long >= K.procession.least ? weights.procession * (far > K.noose.from ? 2 : 1) : 0,
   });
   if (name === "sweep") sweep(mind);
@@ -601,8 +606,7 @@ function attack(mind, prey) {
   else if (name === "procession" && path) {
     data.archer = undefined;
     procession(mind, path);
-  }
-  else if (system.currentTick - data.fought > K.again) mind.last = ""; // nothing else reaches that far: then the same once more
+  } else if (system.currentTick - data.fought > K.again) mind.last = ""; // nothing else reaches that far: then the same once more
   return name !== undefined;
 }
 
@@ -656,7 +660,7 @@ export function registerGanesha() {
       const now = system.currentTick;
       const share = healthShare(entity);
       /** @type {Memory} */
-      const memory = { gates: K.gate.at.filter((at) => share <= at).length, seen: now, fought: now, risen: false, walking: false, spot: entity.location, since: now, archer: undefined };
+      const memory = { gates: K.gate.at.filter((at) => share <= at).length, seen: now, fought: now, risen: false, walking: false, spot: entity.location, since: now, archer: undefined, turns: 0 };
       return memory;
     },
     always(mind, now) {
@@ -679,9 +683,15 @@ export function registerGanesha() {
         return;
       }
       if (prey.length === 0) return;
-      if (data.gates < K.gate.at.length && healthShare(entity) <= K.gate.at[data.gates]) gate(mind);
-      else if (!isBefore(entity, prey[0].location, K.walk.aim)) face(mind, prey[0].location);
-      else if (!attack(mind, prey)) goOn(mind, prey[0], now);
+      if (data.gates < K.gate.at.length && healthShare(entity) <= K.gate.at[data.gates]) {
+        gate(mind);
+        return;
+      }
+      const ahead = isBefore(entity, prey[0].location, K.walk.aim);
+      data.turns = ahead ? 0 : data.turns + 1; // running in circles around it helps only for a moment
+      if ((ahead || data.turns > K.walk.turns) && attack(mind, prey, ahead)) return;
+      if (ahead) goOn(mind, prey[0], now);
+      else face(mind, prey[0].location);
     },
     hurt(mind, { attacker }) {
       const now = system.currentTick;

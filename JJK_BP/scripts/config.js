@@ -220,7 +220,7 @@ export const SLIT_WOMAN = {
   confused: 120, // how long "so-so" keeps her busy
   doubts: 2, // after so many she shrugs and goes
   letGo: 12, // or when they are this far away by then
-  sweets: ["sugar", "cookie", "honey_bottle", "cake", "pumpkin_pie", "sweet_berries", "glow_berries", "honeycomb", "melon_slice", "apple", "golden_apple"],
+  sweets: ["sugar", "cookie", "honey_bottle", "cake", "pumpkin_pie", "sweet_berries", "glow_berries", "honeycomb", "melon_slice", "apple"], // nothing anybody would miss
   sweetXp: 12,
   takes: 17, // (clip) it is in her hand
   taking: 48, // (clip)
@@ -300,8 +300,8 @@ export const GANESHA = {
   /** It leaves when nobody was near for so long, or by daylight after so long without a blow. First a short walk, then down. */
   leaving: { lonely: 600, quiet: 300, walk: 60, sink: 52 },
   day: { until: 12500, light: 12 },
-  /** It stops this near and goes on when they are this far. `stuck`: it did not get on for so long, so the script carries it for a `slice`. */
-  walk: { stop: 3.6, go: 5, stuck: 32, slice: 8, speed: 0.08, turn: 7, aim: 25 },
+  /** It stops this near and goes on when they are this far. `stuck`: it did not get on for so long, so the script carries it for a `slice`. After so many `turns` without getting them in front of it, it strikes all around. */
+  walk: { stop: 3.6, go: 5, stuck: 32, slice: 8, speed: 0.08, turn: 7, aim: 25, turns: 3 },
   /** A path of 14 by 3. `front`: how far the body reaches ahead of its middle; `least`: a shorter path is not worth it; `lag`: further behind and it is set where it should be. */
   procession: { from: 4.5, length: 14, width: 3, least: 6, tell: 30, speed: 0.7, front: 1.6, high: 2.6, lag: 1, damage: 10, push: 0.9, ahead: 0.25, lift: 0.5, stuck: 40 },
   /** `high`: feet this far above the ground are over it. */
@@ -309,7 +309,7 @@ export const GANESHA = {
   /** The ring runs `speed` blocks in a tick. It is chosen for prey nearer than `from`. */
   bell: { from: 8.5, reach: 9, tell: 20, speed: 0.5, high: 0.3, damage: 6, push: 0.15, lift: 0.7, length: 46 },
   /** For players between `from` and `reach`. The pull lasts `pull` ticks, a tug at every `every`, `force` for every block that is left, between `least` and `most`. */
-  noose: { from: 6, reach: 14, tell: 12, width: 0.9, damage: 3, pull: 17, every: 4, to: 2.8, force: 0.13, least: 0.25, most: 1.1, lift: 0.3, length: 48, hand: { up: 2.7, left: 1.1 } },
+  noose: { from: 6, reach: 14, tell: 12, width: 0.9, damage: 3, pull: 17, every: 4, to: 2.8, force: 0.13, least: 0.25, most: 1.1, lift: 0.3, length: 48, hand: { up: 2.4, left: 0.9, ahead: 1.3 } },
   axe: { reach: 5, width: 1.5, tell: 20, damage: 9, push: 0.5, lift: 0.3, length: 48 },
   drop: { from: 3.4, radius: 4, tell: 24, damage: 9, push: 0.5, lift: 0.45, length: 56 },
   /** The Narrow Gate, once at each of these shares of its health. */
@@ -318,7 +318,7 @@ export const GANESHA = {
     radius: 12, hands: 14, eye: 13, eyeAt: { up: 3.4, ahead: 0.8 }, open: 30, lasts: 300,
     every: 25, tell: 20, fall: 8, hit: 2, high: 2.2, damage: 8, push: 0.5, lift: 0.4, keep: 5, sink: 25,
     seals: 3, inset: [11, 9, 7], kneel: 80,
-    shows: 40, // a light over every seal, this often
+    shows: 40, breathes: 75, // a light over every seal, and a breath over the whole arena, this often
     /** Whoever was inside and is no more than `lost` beyond the ring is led back; a hand that stands there cannot be walked through. */
     back: { every: 4, slack: 0.4, lost: 6, force: 0.45, more: 0.06, lift: 0.12 }, solid: { radius: 0.8, force: 0.18 },
   },

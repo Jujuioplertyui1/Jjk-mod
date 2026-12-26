@@ -104,6 +104,11 @@ test("far away and shooting is no safe place, and it never does the same twice w
     assert.ok(new Set(log).size === 6, `it used ${[...new Set(log)]}`); const again = log.filter((n, i) => n === log[i - 1] && n !== "axe"); assert.deepEqual(again, []); clean(W); }
 });
 
+test("running in circles does not help, a wall against the bell does", async () => {
+  { const { W, p, e } = await met({ far: 3, only: ATTACKS }); await W.run(70); let t = 0; for (; t < 400 && !dealtTo(W, p).length; t++) { const a = t * .21; p.loc = { x: e.loc.x + Math.sin(a) * 1.8, y: 64, z: e.loc.z - Math.cos(a) * 1.8 }; await W.run(1); } assert.ok(t < 300, "nothing reached somebody who ran around it"); clean(W); }
+  { const { W, p, begins, nothing } = await met({ far: 6, only: ["bell"] }); for (let x = -3; x <= 3; x++) for (let y = 64; y <= 67; y++) W.ov.blocks.set(`${x},${y},3`, "minecraft:stone"); const t = await begins("bell"); await W.run(50); assert.equal(dealtTo(W, p, t).length, 0, "through a wall"); await nothing(); }
+});
+
 test("below half its health the pauses get shorter, the signs before a blow never do", async () => {
   const run = async (hp) => {
     const { W, p, e, doing } = await met({ far: 3, only: ["axe", "drop"], hp }), blows = ["axe", "drop"], gaps = [], tells = {}; await W.run(60); W.brain.mindOf(e.$h).data.gates = 2; let name, since = 0, ended = 0;
@@ -117,7 +122,7 @@ test("below half its health the pauses get shorter, the signs before a blow neve
 });
 
 /** Into the Narrow Gate. */
-async function gate(o = {}) { const S = await met({ far: 5, hp: 150, ...o }); const t = await S.begins("gate"); await S.W.run(S.K.gate.open + 1); return { ...S, t, eye: { ...S.e.loc } }; }
+async function gate({ quiet, ...o } = {}) { const S = await met({ far: 5, hp: 150, ...o }); if (quiet) S.K.gate.every = 1e6; const t = await S.begins("gate"); await S.W.run(S.K.gate.open + 1); return { ...S, t, eye: { ...S.e.loc } }; }
 
 test("the Narrow Gate: fourteen hands, three seals; all three broken end it at once, and it kneels for four seconds", async () => {
   const { W, p, e, K, eye, doing, mood, nothing } = await gate(); const ring = of(W, "ganesha_hand"), seals = of(W, "ganesha_seal"); assert.equal(ring.length, 14); assert.equal(seals.length, 3); for (const h of ring) assert.ok(Math.abs(flat(h.loc, eye) - 12) < .1);
@@ -133,8 +138,8 @@ test("the Narrow Gate: hands come down where a player stands, on the mark, a sec
 });
 
 test("the Narrow Gate: who leaves is led back unharmed, who died is let go", async () => {
-  { const { W, p, eye, K, nothing } = await gate(); K.gate.every = 1e6; p.loc = { x: eye.x, y: 64, z: eye.z - 13 }; let far = 0; for (let i = 0; i < 40; i++) { p.loc.z -= .2; await W.run(1); far = Math.max(far, flat(p.loc, eye)); } assert.ok(far < 15.5, `got ${far} away`); await W.run(20); assert.ok(flat(p.loc, eye) < 12.6, `still outside: ${flat(p.loc, eye)}`); assert.equal(dealtTo(W, p).length, 0); assert.equal(W.$.teleports.filter((x) => x.id === p.id).length, 0); await nothing(); }
-  { const { W, p, eye, K, nothing } = await gate(); K.gate.every = 1e6; W.die(p); await W.run(5); W.respawn(p); p.loc = { x: eye.x, y: 64, z: eye.z - 19 }; await W.run(6); p.loc = { x: eye.x, y: 64, z: eye.z - 15 }; await W.run(40); assert.ok(flat(p.loc, eye) > 14.5, "dragged back in after dying"); await nothing(); }
+  { const { W, p, eye, nothing } = await gate({ quiet: true }); p.loc = { x: eye.x, y: 64, z: eye.z - 13 }; let far = 0; for (let i = 0; i < 40; i++) { p.loc.z -= .2; await W.run(1); far = Math.max(far, flat(p.loc, eye)); } assert.ok(far < 15.5, `got ${far} away`); await W.run(20); assert.ok(flat(p.loc, eye) < 12.6, `still outside: ${flat(p.loc, eye)}`); assert.equal(dealtTo(W, p).length, 0); assert.equal(W.$.teleports.filter((x) => x.id === p.id).length, 0); await nothing(); }
+  { const { W, p, eye, nothing } = await gate({ quiet: true }); W.die(p); await W.run(5); W.respawn(p); p.loc = { x: eye.x, y: 64, z: eye.z - 19 }; await W.run(6); p.loc = { x: eye.x, y: 64, z: eye.z - 15 }; await W.run(40); assert.ok(flat(p.loc, eye) > 14.5, "dragged back in after dying"); await nothing(); }
 });
 
 test("the Narrow Gate: killed in it, or everybody dead, gone or in another world: nothing stays", async () => {
@@ -142,8 +147,8 @@ test("the Narrow Gate: killed in it, or everybody dead, gone or in another world
 });
 
 test("the Narrow Gate opens at half and at a fifth, once each, also after its chunk was unloaded", async () => {
-  const { W, p, e, doing, until, nothing } = await met({ far: 5, hp: 149 }); p.maxHp = p.hp = 1e5; let n = 0, was; const count = async (k) => { for (let i = 0; i < k; i++) { const now = doing(); if (now === "gate" && was !== "gate") n++; was = now; await W.run(1); } };
-  await count(900); assert.equal(n, 1); e.hp = 59; await count(900); assert.equal(n, 2); W.reload(e); await count(500); assert.equal(n, 2); void until; await nothing();
+  const { W, p, e, doing, nothing } = await met({ far: 5, hp: 149 }); p.maxHp = p.hp = 1e5; let n = 0, was; const count = async (k) => { for (let i = 0; i < k; i++) { const now = doing(); if (now === "gate" && was !== "gate") n++; was = now; await W.run(1); } };
+  await count(900); assert.equal(n, 1); e.hp = 59; await count(900); assert.equal(n, 2); W.reload(e); await count(500); assert.equal(n, 2); await nothing();
 });
 
 test("it falls apart for four seconds, and then nothing is left", async () => {
@@ -154,16 +159,16 @@ test("it announces itself, comes only by night to level ground, and goes when no
   const only = (c) => { c.SPAWN.chance = 1; for (const k of Object.keys(c.SPAWN.kinds)) c.SPAWN.kinds[k].chance = 0; Object.assign(c.SPAWN.kinds[TYPE], { chance: 1, grade: 0 }); };
   const W = await boot({ noCurses: false, config: only }), p = await W.join("Yuji"); await W.run(20); W.ov.light = W.ov.sky = 15; W.$.timeOfDay = 1000; await W.run(400); assert.equal(of(W, "ganesha").length, 0, "by day"); night(W); W.$.creatureTimers = true; W.resetLogs();
   for (let i = 0; i < 1500 && !of(W, "ganesha").length; i++) await W.run(1); const [e] = of(W, "ganesha"); assert.ok(e, "never came"); const tolls = W.$.sounds.filter((s) => /ganesha_toll/.test(s.id)).map((s) => s.tick), came = W.tick; assert.equal(new Set(tolls).size, 2); assert.ok(came - Math.min(...tolls) > 80, "no time to get ready"); const far = flat(e.loc, p.loc); assert.ok(far > 14 && far < 28, `${far} blocks away`);
-  W.config.SPAWN.chance = 0; await W.run(100); assert.notEqual(e.$h.getProperty("jjk:mood"), 1, "still rising"); p.loc = { x: 300.5, y: 64, z: 300.5 }; await W.run(470); assert.ok(!e.gone, "it hurried"); await W.run(270); assert.ok(e.gone, "it stays for nobody"); clean(W); await W.run(200); assert.deepEqual(ours(W).map((x) => x.typeId), []);
+  W.config.SPAWN.chance = 0; await W.run(100); assert.notEqual(e.$h.getProperty("jjk:mood"), 1, "still rising"); p.loc = { x: 300.5, y: 64, z: 300.5 }; await W.run(470); assert.ok(!e.gone, "it hurried"); await W.run(270); assert.ok(e.gone, "it stays for nobody"); clean(W); await W.run(200); assert.deepEqual(ours(W).map((x) => x.typeId).filter((id) => /ganesha/.test(id)), []);
   const S = await met({ far: 20 }); await S.W.run(80); S.W.$.timeOfDay = 1000; S.W.ov.light = S.W.ov.sky = 15; S.K.weights.procession = 0; await S.W.run(520); assert.ok(S.e.gone, "it stays by daylight"); await S.nothing();
 });
 
 test("effects: on the floor, inside the budget, still there on Low; and a whole fight stays light", async () => {
   const at = { x: .5, y: 65, z: 6 }, way = { x: 0, y: 0, z: 1 };
-  await checkEffects("ganesha_fx", (W, p) => { const d = p.dim.$h; return {
+  const calls = (W, p) => { const d = p.dim.$h; return {
     omen: [d, at, 0], rise: [d, at], sink: [d, at], brace: [d, at, way, 14, 3, 30], dig: [d, at, way], setOff: [d, at, way], rush: [d, at, way], thrown: [d, at], wedged: [d, at, way], sweepTell: [d, at, way, 4, 14], sweep: [d, at, way, 4], tollTell: [d, at, 9, 20], toll: [d, at, 9, 18], tollDust: [d, at, 5],
     nooseTell: [d, at, way, 12, .9, 12], rope: [d, at, { x: .5, y: 66, z: 16 }], caught: [d, at], axeTell: [d, at, way, 5, 1.5, 20], axe: [d, at, way, 5], dropTell: [d, at, 4, 24], drop: [d, at, 4], gateShut: [d, at], gateOpen: [d, at, way], handRises: [d, at], sealRises: [d, at], sealShows: [d, at], sealBreaks: [d, at],
-    slamTell: [d, at, 2, 20], slam: [d, at, 2], heldBack: [d, at], gateCloses: [d, at, 12], kneel: [d, at], fallApart: [d, at, way] }; });
-  if (checkEffectsAnywhere.length) void 0;
-  const { W, p, e, K } = await met({ far: 5, only: ATTACKS, seed: 5 }); const g = gauge(W); void K; let peak = 0; for (let i = 0; i < 2400; i++) { if (i === 900) e.hp = 140; p.hp = 20; if (i % 200 === 0) p.loc = { x: e.loc.x, y: 64, z: e.loc.z - 3 - (i % 600) / 100 }; await W.run(1); } peak = g.peak("Yuji"); process.stdout.write(`# ganesha: at most ${Math.round(peak)} live particles in a fight\n`); assert.ok(peak < 110, `${peak} live`); clean(W);
+    slamTell: [d, at, 2, 20], slam: [d, at, 2], heldBack: [d, at], gateCloses: [d, at, 12], kneel: [d, at], fallApart: [d, at, way], gateBreathes: [d, at] }; };
+  await checkEffects("ganesha_fx", calls); await checkEffectsAnywhere("ganesha_fx", calls);
+  const { W, p, e } = await met({ far: 5, only: ATTACKS, seed: 5 }), g = gauge(W); for (let i = 0; i < 2400; i++) { if (i === 900) e.hp = 140; p.hp = 20; if (i % 200 === 0) p.loc = { x: e.loc.x, y: 64, z: e.loc.z - 3 - (i % 600) / 100 }; await W.run(1); } const peak = g.peak("Yuji"); process.stdout.write(`# ganesha: at most ${Math.round(peak)} live particles in a fight\n`); assert.ok(peak < 110, `${peak} live`); clean(W);
 });

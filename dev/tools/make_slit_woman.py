@@ -432,7 +432,7 @@ def unmask(t):  # 1.5 s: one finger behind the edge, and the mask comes down
     mask = {"mask": {"position": (3.5 * u + 3 * v, -6.5 * u - 6 * v, -3.5 * u + 3 * v), "rotation": (18 * u, -30 * u, -34 * u), "scale": (1 - v,) * 3}}
     grin = float(track(t, (0.9, 0), (1.5, 1)))
     nod = head(float(track(t, (0, 4), (0.5, 9), (0.95, 14), (1.5, 6))), float(track(t, (0, 0), (0.5, 8), (0.95, -6), (1.5, 0))), float(track(t, (0, 25), (0.5, 8), (0.95, 2), (1.5, -13))))
-    return add({"body": {"rotation": (3.5, 0, 0)}, "chest": {"rotation": (2, 0, -3 + 3 * grin)}, "jaw": {"rotation": (4 * grin, 0, 0)}}, mask, nod, fingers("l", float(track(t, (0.35, 0), (0.6, 24), (1.2, 10), (1.5, 0))), None, 5 * u)), {"arm_l": arm}
+    return add({"body": {"rotation": (3.5, 0, 0)}, "chest": {"rotation": (2, 0, -3 + 3 * grin)}, "jaw": {"rotation": (4 * grin, 0, 0)}, "teeth_l": {"position": (0, -0.6 * grin, 0)}}, mask, nod, fingers("l", float(track(t, (0.35, 0), (0.6, 24), (1.2, 10), (1.5, 0))), None, 5 * u)), {"arm_l": arm}
 
 
 def grin(t):  # 4 s: the second question, a little too close

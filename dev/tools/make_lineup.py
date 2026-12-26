@@ -23,7 +23,7 @@ RP = ROOT / "JJK_RP"
 CAST = [
     ("flyhead", "fly@0.1", -24, 1.5, {}, ""),
     ("lurker", "idle@0.4", -22, 0, {}, ""),
-    ("mimic", "idle@0.4", -20, 0, {}, "villager"),
+    ("mimic", "idle@0.4", -20, 0, {}, "man"),
     ("slit_woman", "idle@0.4", -14, 0, {}, ""),
     ("latchkey", "idle@0.4", -16, 0, {}, ""),
     ("ganesha", "idle@0.4", -10, 0, {}, ""),
@@ -65,9 +65,9 @@ def main():
         x += hi[0] - lo[0]
     width, tall, far = x + gap, max(2.0, *(t[4] for t in things)), 40.0
     w = 1700
-    high = tall + 1.6
+    high = tall + 2.3
     h = round(high * w / width)
-    eye, target = np.array((-width / 2, tall / 2 + 5, -far)), np.array((-width / 2, tall / 2 - 0.35, 0))
+    eye, target = np.array((-width / 2, tall / 2 + 5, -far)), np.array((-width / 2, tall / 2 - 0.75, 0))
     canvas = Canvas(w, h, 2, eye, target, np.degrees(np.arctan(high / 2 / np.linalg.norm(eye - target))) * 2, a.night, ground=False)
     dim = 0.22 if a.night else 1.0
     canvas.box((-9, -0.3, -1.9), (width + 9, 0, 3.2), tuple(int(c * dim) for c in (96, 101, 90)))

@@ -183,6 +183,11 @@ export function gateOpen(dim, eye, way) {
   extra(dim, "ganesha_shred", eye);
 }
 
+/** While the eye is open, the place itself seems to breathe. @param {Dimension} dim @param {Vector3} middle */
+export function gateBreathes(dim, middle) {
+  sound(dim, "ganesha_ambient", up(middle, 3), 1.4, 0.7);
+}
+
 /** @param {Dimension} dim @param {Vector3} loc */
 export function handRises(dim, loc) {
   breakGround(dim, up(loc, 1), 0.8, undefined, 0.3);
