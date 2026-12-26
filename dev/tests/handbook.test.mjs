@@ -79,7 +79,7 @@ test("handbook: the item says how to get plain menus, and is still the only one"
 test("handbook: taking a technique, and jumping to a grade in creative only", async () => {
   const { W, p, st } = await solo(); const pages = await crawl(W, p, false), shrine = pages.find(({ form }) => title(form) === "Shrine"); assert.ok(!pages.some(({ form }) => title(form) === "Test grade"));
   const use = buttons(shrine.form).findIndex((b) => first(b) === "Use this technique"); assert.equal(use, 6); assert.equal(await follow(W, p, [...shrine.path, use]), undefined); assert.equal(st().technique, "shrine"); await W.run(100);
-  W.creative?.(p); if (W.creative) { const test = (await crawl(W, p, false)).find(({ form }) => title(form) === "Test grade"); assert.ok(test); await follow(W, p, [...test.path, 8]); assert.equal(st().gradeIndex, 3); } clean(W);
+  p.gameMode = "Creative"; { const test = (await crawl(W, p, false)).find(({ form }) => title(form) === "Test grade"); assert.ok(test); await follow(W, p, [...test.path, 8]); assert.equal(st().gradeIndex, 3); } clean(W);
 });
 
 test("handbook: the tree says what comes next and the beads count the way there", async () => {

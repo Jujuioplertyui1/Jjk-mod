@@ -154,7 +154,7 @@ export const FLYHEAD = {
   look: 10, // between two looks for you while it hunts by itself
   sight: 20, // and while it circles
   // ---- the ring
-  ring: { radius: 4.4, loose: 0.7, height: [2, 2.9], bob: 0.35, drift: 0.8, uneven: 17, speed: 0.24, nudge: 0.13, turn: 34 },
+  ring: { radius: 4.4, loose: 0.7, least: 0.5, height: [2, 2.9], bob: 0.35, drift: 0.8, uneven: 17, speed: 0.24, nudge: 0.13, turn: 34 },
   pair: 70, // two of them hover this far to the left and right of where you look
   swap: [60, 140], // two neighbours change places
   bump: { near: 0.95, push: 0.16, again: 60 },
@@ -164,11 +164,13 @@ export const FLYHEAD = {
   thrown: 0.5, // faster than this it was thrown: a technique, not its own wings
   light: { step: 0.8, back: 0.35, most: 5 }, // where it is too bright for them they give way, by this much per look, up to this far
   stream: { pace: 0.235, first: 2.6, gap: 1.3, sway: 0.7, height: 1.7, speed: 0.34, nudge: 0.22 }, // you run faster than `pace`: they come after you in a line
-  hole: { peek: 36, round: 1.7, keep: 200 }, // out of their sight: they wait around the last opening, and take turns to look in
+  hole: { peek: 36, round: 1.7, near: 1.7, over: 2.7, keep: 40 }, // most of them have lost sight of you: they wait around the last opening, and take turns to look in
+  roof: { high: 5, every: 20 }, // they stay under a ceiling that is lower than this
   patience: 110, // that long without sight of you, and each one looks for its own way in
   stuck: 8, // so do those that ran into a wall in this many thoughts
   free: 60, // and for this long the script leaves them to it
-  renew: 60, // the pose of the ring times out after 5 seconds, so it is asked for again
+  renew: 60, // the pose of the ring times out after 10 seconds, so it is asked for again
+  sink: 0.2, // it lost this much speed upwards between two thoughts: the game pulls at it
   hum: 24, // from one sound of the ring to the next; each one lasts 34 and they overlap
   // ---- dives: one at a time
   dive: {
@@ -181,6 +183,8 @@ export const FLYHEAD = {
     damage: 2, // the same as its bite in entities/flyhead.json
     push: 0.25,
     lift: 0.12,
+    on: 0.3, // after the bite it flies on, and up
+    up: 0.24,
     halt: 2.7, // Infinity stops it here
     dizzy: 22,
     rest: 50,

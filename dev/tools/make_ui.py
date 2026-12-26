@@ -38,7 +38,7 @@ SKIN, PAGE, FLAG = marks("forms.js", "SKIN"), marks("handbook.js", "PAGE"), mark
 
 EMBLEM = (40, 50)
 OWN = [(57, 50), (66.1, 31), (75.2, 69), (84.3, 31), (93.4, 69)]  # the crest, then four moves; the last one is the big one
-COLUMNS = (25.5, 19.8, 14.1, 8.4, 2.7)
+COLUMNS = (24.4, 19.2, 14, 8.8, 3.6)
 OTHERS = [[(x, y) for x, y in zip(COLUMNS, rows)] for rows in ((31, 11, 31, 11, 31), (69, 89, 69, 89, 69))]
 
 # ================================================================ pictures
@@ -420,8 +420,11 @@ def pictures():
     for lit in range(13):
         save(emblem(lit), f"jjk_ring_{lit}")
     cells = glyph_cells()
-    for i, grade in enumerate(GRADES):
-        save(cells[0x30 + i].resize((32, 32), Image.NEAREST), f"jjk_grade_{grade}")
+    for i, grade in enumerate(GRADES):  # the badge of the HUD, twice as large and in the middle: it stands inside the ring of beads
+        badge = cells[0x30 + i].crop(cells[0x30 + i].getbbox())
+        badge, im = badge.resize((badge.width * 2, badge.height * 2), Image.NEAREST), Image.new("RGBA", (32, 32), NONE)
+        im.paste(badge, ((32 - badge.width) // 2, (32 - badge.height) // 2))
+        save(im, f"jjk_grade_{grade}")
     for name, rising in (("up", True), ("down", False)):
         save(way(rising, True), f"jjk_way_{name}")
         save(way(rising, False), f"jjk_dots_{name}")
@@ -510,7 +513,7 @@ def tree():
     out.append(place(5, (64, 64), (pct(ex), pct(ey)), [
         {"ring@jjk_book.icon": {"size": [64, 64], "layer": 2}},
         {"words@jjk_book.words": {"font_scale_factor": SMALL, "text_alignment": "center", "size": [84, "default"], "offset": [0, 34], **at("center", "top_middle")}},
-        tap("jjk_press_node"),
+        tap("jjk_press_node", 64, 48),
     ], **at("top_left", "center")))
     out.append(place(4, (32, 32), (pct(ex), pct(ey)), [{"grade@jjk_book.icon": {"size": [32, 32], "layer": 4}}], **at("top_left", "center")))
     # The player's own branch.
@@ -669,6 +672,8 @@ def talk():
                 ], **at("left_middle"))},
                 {"right": panel(("52%", "100%"), [{"answers@jjk_book.answers": {}}], **at("right_middle"))},
             ], offset=[-14, 0], **at("right_middle"), layer=3)},
+            # On a phone nothing else closes a form. It stands on the panel's edge, away from the answers.
+            {"leave": panel((28, 26), [{"box": img("jjk_button")}, {"close@jjk_book.close": {"size": ["100%", "100%"]}}], offset=[0, -27], **at("top_right"), layer=2)},
         ],
     }
 

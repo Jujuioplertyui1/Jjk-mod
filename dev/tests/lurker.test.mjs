@@ -72,6 +72,13 @@ test("looked at, it stands still in the middle of a step; looked at for long, it
   e.loc = around(62, 8); W.look(p, 40); await W.run(8); const from = { ...e.loc }; let gone = 0; for (let i = 0; i < 2 * L.stare.ticks + 30; i++) { await W.run(1); gone = Math.max(gone, flat(from, e.loc)); } assert.ok(gone > 1.5, `after six seconds it is ${gone.toFixed(1)} blocks away`); clean(W);
 });
 
+test("when it slips away it goes behind something, if there is something on either side", async () => {
+  for (const side of [1, -1]) {
+    const { W, p, all: [e] } = await stage([[0, 8]], { strikes: false }); immortal(p); for (let x = 1; x <= 5; x++) for (let y = 64; y <= 66; y++) W.ov.blocks.set(`${side > 0 ? x : -x},${y},6`, "minecraft:stone"); await W.run(6);
+    e.loc = around(0, 8); const me = data(W, e); W.lurker_pack.planFor(p.$h, W.tick).partUntil = 1e9; me.role = "flank"; me.slipUntil = W.tick + L.stare.slip; me.looked = 0; await W.run(L.stare.slip); assert.ok((e.loc.x - .5) * side > 1.5, `it went to ${e.loc.x.toFixed(1)}, the wall is at ${side * 3}`); clean(W);
+  }
+});
+
 test("one strike at a time, always with its sound first; two only when you are at half health, and never at the same moment", async () => {
   for (const share of [1, .4]) {
     const { W, p, all } = await stage([[0, 7], [90, 7], [-90, 7]]), leaps = [], struck = new Set(); immortal(p); let most = 0, before = [0, 0, 0];
@@ -161,7 +168,7 @@ test("they come alone, in twos and in threes, each to a place of its own", async
   } process.stdout.write(`# arriving: ${JSON.stringify(sizes)}\n`); assert.ok(sizes[1] && sizes[2], JSON.stringify(sizes));
 });
 
-const calls = (W) => { const d = W.ov.$h, l = { x: .5, y: 65, z: 5 }; return { rise: [d, l], call: [d, l, true], coil: [d, l], leap: [d, l], bite: [d, l], landed: [d, l], feint: [d, l], drum: [d, l], dig: [d, l], ridge: [d, l, true], swell: [d, l, L.burrow.radius, L.burrow.tell], erupt: [d, l, true], topple: [d, l] }; };
+const calls = (W) => { const d = W.ov.$h, l = { x: .5, y: 65, z: 5 }; return { rise: [d, l], call: [d, l, true], coil: [d, l], leap: [d, l], bite: [d, l], landed: [d, l], feint: [d, l], drum: [d, l], dig: [d, l, true], ridge: [d, l, true], swell: [d, l, L.burrow.radius, L.burrow.tell], erupt: [d, l, true], topple: [d, l] }; };
 test("lurker_fx: every effect stays small", () => checkEffects("lurker_fx", calls));
 test("lurker_fx: nothing throws anywhere", () => checkEffectsAnywhere("lurker_fx", calls));
 

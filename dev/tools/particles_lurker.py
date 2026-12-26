@@ -43,8 +43,8 @@ def rattle(t, u, v, seed):
         if late < 0: continue
         a = math.pi * (-.12 + 1.24 * k / 10) + g.uniform(-.06, .06) + .05 * (-1) ** round(t * 7)
         near = .34 + .42 * (1 - (1 - late) ** 2)
-        far = near + (.1 + .12 * (k % 3 == 1)) * (1 - .8 * late)
-        stroke = polyline(u, v, [(near * math.cos(a), near * math.sin(a) - .16), (far * math.cos(a), far * math.sin(a) - .16)], [.05 * (1.1 - late), .02])
+        far = near + (.15 + .14 * (k % 3 == 1)) * (1 - .7 * late)
+        stroke = polyline(u, v, [(near * math.cos(a), near * math.sin(a) - .16), (far * math.cos(a), far * math.sin(a) - .16)], [.1 * (1.15 - late), .035])
         heat = np.maximum(heat, stroke * (1.05 - .5 * smooth(.45, 1, late)))
     return heat
 

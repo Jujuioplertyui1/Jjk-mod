@@ -13303,7 +13303,8 @@
       "0.6": [26.51, 27.86, 33.68]
      }
     }
-   }
+   },
+   "anim_time_update": "variable.walk * 0.4"
   },
   "animation.jjk.lurker.burrow_out": {
    "loop": "hold_on_last_frame",

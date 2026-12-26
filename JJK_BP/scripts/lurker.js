@@ -43,7 +43,8 @@ import { add, canSee, dot, unit } from "./space.js";
  * @property {boolean} below under the ground
  * @property {number} seenAt when it last knew where the prey is
  * @property {number} stared ticks somebody has been looking at it
- * @property {number} slipUntil
+ * @property {number} slipUntil until then it gets out of reach and out of sight
+ * @property {number} looked to how many sides it has looked for cover meanwhile
  * @property {number} swayAt
  * @property {boolean} still it stands and drums until it sways on
  * @property {number} drumAt
@@ -81,6 +82,7 @@ const LOCK = 4; // ticks before the leap from which on it does not turn any more
 const AIR = 18; // the longest leap, in ticks
 const HOP = { up: 0.42, ticks: 9.5, most: 0.62 }; // lift, ticks until it comes down on somebody, top speed; further away it leaps higher
 const FLAT_HOP = { up: 0.26, ticks: 6.5, most: 0.9 };
+const COVER = 3; // blocks to the side where it looks for something to hide behind
 const LEAD = 0.6; // it leaps this far of the way ahead of somebody who runs: straight on does not help, a turn does
 const BITE = { wide: 0.9, high: 1.1 };
 const ASIDE = 0.6; // blocks: that was a step aside
@@ -293,7 +295,7 @@ function hunt(mind, now) {
   lookAtPrey(mind);
   if (me.order && obey(mind, prey, now)) return;
 
-  const seen = isStaredAt(entity);
+  const seen = now >= me.slipUntil && isStaredAt(entity); // one ray per thought: while it slips away it looks for cover instead
   // It hears you when you are near, it knows when you look at it, and now and then it looks for itself.
   if (seen || spot.far < NEAR || (Math.floor(now / THINK) % 4 === 0 && sees(entity, prey))) me.seenAt = now;
   if (now - me.seenAt > LURKER.patience) return lose(mind);
@@ -338,9 +340,24 @@ function showItself(mind, { angle, far, out }, now) {
   go(mind, away === 1 ? "retreat" : "circle");
 }
 
-/** Aside and away, out of the picture and out of reach, faster than one can walk after it. @param {Lurker} mind @param {Spot} spot */
+/** @param {Memory} me @param {number} ticks */
+function slipAway(me, ticks) {
+  me.slipUntil = system.currentTick + ticks;
+  me.looked = 0;
+}
+
+/** Aside and away, faster than one can walk after it, and behind something if there is something to either side. @param {Lurker} mind @param {Spot} spot */
 function slip(mind, { angle, out }) {
-  if (!steer(mind, blend(out, angle >= 0 ? 1 : -1, 1), LURKER.speed.slip)) mind.data.slipUntil = 0;
+  const { entity, data: me } = mind;
+  if (me.looked === 0) me.side = angle >= 0 ? 1 : -1; // towards their back
+  if (me.looked < 2 && me.prey) {
+    const there = raised(add(entity.location, blend(out, me.side, 0.3), COVER), EYE);
+    if (canSee(entity.dimension, me.prey.getHeadLocation(), there)) {
+      me.side = -me.side; // the other side at the next thought, and after that back to the first one
+      me.looked++;
+    } else me.looked = 2;
+  }
+  if (!steer(mind, blend(out, me.side, 1), LURKER.speed.slip)) me.slipUntil = 0;
   go(mind, "stalk");
 }
 
@@ -354,7 +371,7 @@ function workRound(mind, { angle, far, out }, seen, lit, now) {
     me.stared += THINK;
     if (me.stared >= stare.ticks) {
       me.stared = 0;
-      if (me.eager || Math.random() < 0.5) me.slipUntil = now + stare.slip;
+      if (me.eager || Math.random() < 0.5) slipAway(me, stare.slip);
       else me.eager = true;
     }
     return go(mind, "freeze");
@@ -532,7 +549,7 @@ function claw(mind, prey) {
     length: LURKER.claw.ticks,
     rest: LURKER.apart,
     stop: () => {
-      me.slipUntil = system.currentTick + LURKER.stare.slip; // out again, so that the next one can come in
+      slipAway(me, LURKER.stare.slip); // out again, so that the next one can come in
       end(me, id);
     },
   });
@@ -573,7 +590,7 @@ function dig(mind, then) {
   act(mind, {
     name: "dig",
     event: "jjk:dig",
-    steps: { 0: () => fx.dig(entity.dimension, entity.location), 8: () => fx.dig(entity.dimension, entity.location) },
+    steps: { 0: () => fx.dig(entity.dimension, entity.location, true), 8: () => fx.dig(entity.dimension, entity.location, false) },
     length: LURKER.burrow.dig,
     stop: (done) => {
       if (!done) return;
@@ -781,7 +798,7 @@ export function registerLurker() {
       dress(entity);
       return {
         mood: 0, prey: undefined, role: "flank", post: 180, side: Math.random() < 0.5 ? 1 : -1, order: "", eager: false, way: undefined, speed: 0, stuck: 0, goalsUntil: 0, reel: 0, coiled: false, over: false, below: false,
-        seenAt: system.currentTick, stared: 0, slipUntil: 0, swayAt: 0, still: false, drumAt: 0, feintAt: 0, wakeAt: 0, digAt: 0, sulkUntil: 0,
+        seenAt: system.currentTick, stared: 0, slipUntil: 0, looked: 0, swayAt: 0, still: false, drumAt: 0, feintAt: 0, wakeAt: 0, digAt: 0, sulkUntil: 0,
       };
     },
 
@@ -812,7 +829,7 @@ export function registerLurker() {
       }
       if (me.below || isDoing(mind, "dig")) return topple(mind);
       upset(me.prey, now);
-      me.slipUntil = now + REEL + LURKER.stare.slip; // out of reach, while another one has its chance
+      slipAway(me, REEL + LURKER.stare.slip); // out of reach, while another one has its chance
       if (isDoing(mind, "burst") || isDoing(mind, "topple") || isDoing(mind, "flee")) return;
       if (entity.getProperty("jjk:spent") !== true && shareOf(entity) < LURKER.flee.below) flee(mind, false);
       else if (me.coiled || isDoing(mind, "call") || isDoing(mind, "feint")) stagger(mind);

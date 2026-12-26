@@ -301,7 +301,7 @@
                       "anchor_to": "top_middle"
                     }
                   },
-                  {"tap@jjk_book.tap": {"$press": "textures/ui/jjk_press_node"}}
+                  {"tap@jjk_book.tap": {"$press": "textures/ui/jjk_press_node", "$press_size": [64, 64], "size": [48, 48]}}
                 ]
               }
             },
@@ -616,7 +616,7 @@
               "place_11@jjk_book.slot": {
                 "collection_index": 11,
                 "size": [28, 28],
-                "offset": ["25.5%", "31%"],
+                "offset": ["24.4%", "31%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -633,7 +633,7 @@
               "place_12@jjk_book.slot": {
                 "collection_index": 12,
                 "size": [28, 28],
-                "offset": ["19.8%", "11%"],
+                "offset": ["19.2%", "11%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -647,7 +647,7 @@
               "place_13@jjk_book.slot": {
                 "collection_index": 13,
                 "size": [28, 28],
-                "offset": ["14.1%", "31%"],
+                "offset": ["14%", "31%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -661,7 +661,7 @@
               "place_14@jjk_book.slot": {
                 "collection_index": 14,
                 "size": [28, 28],
-                "offset": ["8.4%", "11%"],
+                "offset": ["8.8%", "11%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -675,7 +675,7 @@
               "place_15@jjk_book.slot": {
                 "collection_index": 15,
                 "size": [28, 28],
-                "offset": ["2.7%", "31%"],
+                "offset": ["3.6%", "31%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -689,7 +689,7 @@
               "place_16@jjk_book.slot": {
                 "collection_index": 16,
                 "size": [28, 28],
-                "offset": ["25.5%", "69%"],
+                "offset": ["24.4%", "69%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -706,7 +706,7 @@
               "place_17@jjk_book.slot": {
                 "collection_index": 17,
                 "size": [28, 28],
-                "offset": ["19.8%", "89%"],
+                "offset": ["19.2%", "89%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -720,7 +720,7 @@
               "place_18@jjk_book.slot": {
                 "collection_index": 18,
                 "size": [28, 28],
-                "offset": ["14.1%", "69%"],
+                "offset": ["14%", "69%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -734,7 +734,7 @@
               "place_19@jjk_book.slot": {
                 "collection_index": 19,
                 "size": [28, 28],
-                "offset": ["8.4%", "89%"],
+                "offset": ["8.8%", "89%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -748,7 +748,7 @@
               "place_20@jjk_book.slot": {
                 "collection_index": 20,
                 "size": [28, 28],
-                "offset": ["2.7%", "69%"],
+                "offset": ["3.6%", "69%"],
                 "anchor_from": "top_left",
                 "anchor_to": "center",
                 "controls": [
@@ -2377,6 +2377,20 @@
                 "controls": [{"answers@jjk_book.answers": {}}]
               }
             }
+          ]
+        }
+      },
+      {
+        "leave": {
+          "type": "panel",
+          "size": [28, 26],
+          "offset": [0, -27],
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "layer": 2,
+          "controls": [
+            {"box": {"type": "image", "texture": "textures/ui/jjk_button", "size": ["100%", "100%"]}},
+            {"close@jjk_book.close": {"size": ["100%", "100%"]}}
           ]
         }
       }

@@ -4,7 +4,7 @@
  * mock game, and finds what the game would complain about.
  *
  *   node dev/tools/preview_ui.mjs                        docs/preview/gui_*.png
- *   node dev/tools/preview_ui.mjs --sheet out.png [512x236] [page,page]   pages at one screen size in one picture
+ *   node dev/tools/preview_ui.mjs --sheet out.png [512x236] [page,page] [columns]   pages at one screen size in one picture
  *   node dev/tools/preview_ui.mjs --game <folder>        are the names we use in the game's own files? one folder in it for each version
  *
  * It knows as much of the game's UI language as our files use: inheritance, variables, sizes (px, %, %c, %cm, %x, %y, default), anchors,
@@ -270,10 +270,15 @@ export function draw(sheet, items, [w, h], k, left = 0, top = 0) {
     });
   }
 }
-/** Something to stand behind a small panel: a road at night. */
+/** Something to stand behind a small panel: the edge of a wood at night, in blocks. */
 function scene(sheet, w, h, left, top) {
-  for (let y = 0; y < h; y++) { const u = y / h, c = u < 0.62 ? [18 + 26 * u, 24 + 32 * u, 40 + 38 * u] : [40 - 14 * (u - 0.62), 45 - 14 * (u - 0.62), 38]; sheet.rect(left, top + y, left + w, top + y + 1, c); }
-  for (let i = 0; i < 9; i++) { const x = ((i * 0.137 + 0.04) % 1) * w, s = w / 60; sheet.rect(left + x, top + h * 0.2, left + x + s, top + h * 0.63, [20, 22, 24]); sheet.rect(left + x - s * 2.5, top + h * 0.1, left + x + s * 3.5, top + h * 0.34, [23, 30, 28]); }
+  const b = w / 64, noise = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }, rows = Math.ceil(h / b), line = Math.round(rows * 0.56);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < 64; x++) {
+    const far = line - 3 - Math.round(3 * noise(x >> 2, 1) + noise(x, 2)), near = line - 7 - Math.round(5 * noise(x >> 3, 5) + noise(x >> 1, 6)), n = noise(x, y), wood = (x >> 3) % 2 === 0;
+    let c = [16 + y * 0.9, 21 + y * 1.1, 38 + y * 1.5]; if (y >= far) c = [20 + n * 3, 27 + n * 3, 34 + n * 3];
+    if (wood && y >= near && y < line - 2) c = [16 + n * 5, 25 + n * 6, 21 + n * 5]; if (wood && x % 8 === 4 && y >= line - 2 && y < line) c = [27, 22, 18]; if (y >= line) { const path = Math.abs(x - 34 + (y - line) * 0.5) < 3 + (y - line) * 0.55; c = path ? [50 + n * 7, 44 + n * 6, 36 + n * 5] : [24 + n * 6, 34 + n * 8, 25 + n * 5]; }
+    sheet.rect(left + x * b, top + y * b, left + Math.min(w, (x + 1) * b), top + Math.min(h, (y + 1) * b), c);
+  }
 }
 
 // ---------------------------------------------------------------- the forms, from the real scripts
@@ -300,7 +305,7 @@ async function main() {
   for (const [name, form] of Object.entries(forms)) for (const [screen, dim] of Object.entries(SCREENS)) for (const m of misfits(layout(ui, form, dim), dim)) wrong.push(`${name}, ${screen}: ${m}`);
   for (const m of wrong) console.log(m);
   const paint = (names, dim, k, columns, path) => { const gap = names.length > 1 ? 8 : 0, w = dim[0] * k, h = dim[1] * k, rows = Math.ceil(names.length / columns), sheet = new Sheet(columns * (w + gap) - gap, rows * (h + gap) - gap); names.forEach((name, i) => { const x = (i % columns) * (w + gap), y = Math.floor(i / columns) * (h + gap); if (name.startsWith("talk")) scene(sheet, w, h, x, y); draw(sheet, layout(ui, forms[name], dim), dim, k, x, y); }); sheet.write(path); console.log(path); };
-  if (args[0] === "--sheet") return paint(args[3] ? args[3].split(",") : Object.keys(forms), (args[2] ?? "512x236").split("x").map(Number), 2, 2, args[1]);
+  if (args[0] === "--sheet") return paint(args[3] ? args[3].split(",") : Object.keys(forms), (args[2] ?? "512x236").split("x").map(Number), 2, Number(args[4] ?? 2), args[1]);
   for (const name of ["tree", "moves", "journal", "curse", "talk"]) paint([name], SCREENS.phone_large, 3, 1, join(ROOT, `docs/preview/gui_${name}.png`));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

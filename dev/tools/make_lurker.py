@@ -579,7 +579,7 @@ def burrow_in(t):
 
 
 def ridge(t):
-    """Under the ground: only the stones on its back look out, and they go along like the back of something that swims."""
+    """Under the ground, by distance: only the stones on its back look out, and they go along like the back of something that swims. When it waits, they lie still."""
     a = 2 * math.pi * t / 0.6
     body = add(FLAT, eyes(0, 0, 0), {
         "body": {"position": (0.5 * math.sin(a), -1.6 + 0.4 * math.cos(2 * a), 0), "rotation": (1.5 * math.sin(2 * a), 0, 3.5 * math.sin(a))},
@@ -685,7 +685,7 @@ def animations(rig):
         "stalk": clip(stalk, 1, 24, True, "variable.walk"), "freeze": rig.bake(freeze, 3, 20, True), "circle": clip(circle, 1, 32, True, "variable.crab"), "drum": clip(drum, 3, 30, True, "variable.still"),
         "retreat": clip(retreat, 1, 24, True, "variable.walk"), "signal": clip(signal, 1.05, 30, HOLD), "feint": clip(feint, 1.1, 30, HOLD), "coil": clip(coil, 0.6, 30, HOLD), "tense": clip(lambda t: coil(0.5 + t), 0.3, 30, True),
         "leap": clip(leap, 0.5, 30, HOLD), "land": clip(land, 0.65, 30, HOLD), "claw_l": clip(slash(1), 0.95, 32, HOLD), "claw_r": clip(slash(-1), 0.95, 32, HOLD),
-        "burrow_in": clip(burrow_in, 0.8, 30, HOLD), "ridge": clip(ridge, 0.6, 20, True), "burrow_out": clip(burrow_out, 1.3, 30, HOLD), "topple": clip(topple, 1.5, 24, HOLD),
+        "burrow_in": clip(burrow_in, 0.8, 30, HOLD), "ridge": clip(ridge, 0.6, 20, True, "variable.walk * 0.4"), "burrow_out": clip(burrow_out, 1.3, 30, HOLD), "topple": clip(topple, 1.5, 24, HOLD),
         "flinch": clip(flinch, 0.8, 30, HOLD), "fade": clip(fade, 0.9, 24, HOLD), "die": clip(die, 1.0, 24, HOLD),
     }
     yaw, pitch = "variable.yaw", "variable.pitch"  # set in the client entity, from the goals or from the script

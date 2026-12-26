@@ -1613,6 +1613,105 @@
         }
       ]
     },
+    "jjk.tools_snip": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 20,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_snip1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/tools_snip2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.tools_nick": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_nick1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/tools_nick2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.tools_lock": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_lock1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.tools_unlock": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_unlock1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.tools_ram": {
+      "category": "hostile",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_ram1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.tools_crash": {
+      "category": "hostile",
+      "min_distance": 3,
+      "max_distance": 28,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_crash1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/tools_crash2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.tools_left": {
+      "category": "hostile",
+      "min_distance": 4,
+      "max_distance": 28,
+      "sounds": [
+        {
+          "name": "sounds/jjk/tools_left1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
     "jjk.lurker_ambient": {
       "category": "hostile",
       "min_distance": 2,
@@ -1794,105 +1893,6 @@
       "sounds": [
         {
           "name": "sounds/jjk/lurker_topple1",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_snip": {
-      "category": "hostile",
-      "min_distance": 2,
-      "max_distance": 20,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_snip1",
-          "volume": 1.0,
-          "is3D": true
-        },
-        {
-          "name": "sounds/jjk/tools_snip2",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_nick": {
-      "category": "hostile",
-      "min_distance": 2,
-      "max_distance": 16,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_nick1",
-          "volume": 1.0,
-          "is3D": true
-        },
-        {
-          "name": "sounds/jjk/tools_nick2",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_lock": {
-      "category": "hostile",
-      "min_distance": 2,
-      "max_distance": 24,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_lock1",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_unlock": {
-      "category": "hostile",
-      "min_distance": 2,
-      "max_distance": 16,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_unlock1",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_ram": {
-      "category": "hostile",
-      "min_distance": 2,
-      "max_distance": 24,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_ram1",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_crash": {
-      "category": "hostile",
-      "min_distance": 3,
-      "max_distance": 28,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_crash1",
-          "volume": 1.0,
-          "is3D": true
-        },
-        {
-          "name": "sounds/jjk/tools_crash2",
-          "volume": 1.0,
-          "is3D": true
-        }
-      ]
-    },
-    "jjk.tools_left": {
-      "category": "hostile",
-      "min_distance": 4,
-      "max_distance": 28,
-      "sounds": [
-        {
-          "name": "sounds/jjk/tools_left1",
           "volume": 1.0,
           "is3D": true
         }

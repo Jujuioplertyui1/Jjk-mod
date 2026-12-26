@@ -74,11 +74,11 @@ export function drum(dim, loc) {
   sound(dim, "lurker_drum", loc, 0.7);
 }
 
-/** @param {Dimension} dim @param {Vector3} loc */
-export function dig(dim, loc) {
+/** Two handfuls of earth, one after the other; the sound is as long as both. @param {Dimension} dim @param {Vector3} loc @param {boolean} first */
+export function dig(dim, loc, first) {
   safe(() => {
     breakGround(dim, up(loc, 0.3), 1, undefined, 0.6);
-    sound(dim, "lurker_dig", loc, 1);
+    if (first) sound(dim, "lurker_dig", loc, 1);
   });
 }
 

@@ -45,7 +45,7 @@ test("journal: a curse without a portrait still has its card and its page", asyn
 
 test("journal: a save from before the journal opens with every page dark", async () => {
   const { W, p } = await solo(); W.leave(p); p.dyn?.set?.("jjk:save", JSON.stringify({ v: 1, ce: 80, xp: 40, gradeIndex: 0, technique: "shrine", kills: 9, blackFlashes: 1, bestChain: 1, settings: { particles: "low", hud: true, ambience: false } }));
-  const q = await W.join("Yuji"); await W.run(60); const page = await open(W, q, [JOURNAL]); assert.equal(body(page), "Met 0 and exorcised 0 of 6"); clean(W);
+  const q = await W.join("Yuji"); await W.run(60); const page = await open(W, q, [JOURNAL]); assert.equal(body(page), "Met 0 and exorcised 0 of 6"); assert.equal(W.state.getState(q.$h).kills, 9, "the old save was not read"); clean(W);
 });
 
 test("journal: every curse has its two pictures", () => { for (const key of KEYS) for (const end of ["", "_dark"]) assert.ok(existsSync(`${RP}textures/ui/jjk_curse_${key}${end}.png`), `${key}${end}`); });

@@ -28,14 +28,14 @@ FACE = "head jaw hair mask"
 # picture: model, poses (the first that works), view (yaw/pitch), zoom, look at (share of the figure's width and height from its middle),
 # bones that have to fit in (none: all), bones left out with everything on them, values for the animations
 CAST = {
-    "curse_flyhead": ("flyhead", ["hover+flap@0.1", "fly@0.1"], "-26/6", 1.05, (0, 0), "", "gob after_l after_r", {"variable.size": 1, "variable.flap": 1}),
+    "curse_flyhead": ("flyhead", ["hover+flap@0.1", "fly@0.1"], "12/3", 1.05, (0, 0), "", "gob after_l after_r", {"variable.size": 1, "variable.flap": 1}),
     "curse_lurker": ("lurker", ["idle@0.4"], "-34/10", 1.1, (0, 0), "", "", {}),
     "curse_mimic": ("mimic", ["idle@0.4"], "-28/12", 1.08, (0, 0), "", "man", {}),
-    "curse_slit_woman": ("slit_woman", ["bare+grin+alive@0.4", "idle+alive@0.4"], "-16/2", 0.95, (0, -0.12), f"{FACE} chest", "", {}),
+    "curse_slit_woman": ("slit_woman", ["bare+grin+alive@0.4", "idle+alive@0.4"], "6/1", 0.95, (0, -0.12), f"{FACE} chest", "", {}),
     "curse_latchkey": ("latchkey", ["idle@0.4"], "-26/6", 1.05, (0, 0), "", "", {}),
     "curse_ganesha": ("ganesha", ["idle@0.4"], "-18/2", 1.35, (0, 0.12), "", "", {}),
-    "talk_masked": ("slit_woman", ["idle+alive@0.4"], "-12/0", 0.95, (0, 0), FACE, "", {}),
-    "talk_bare": ("slit_woman", ["bare+grin+alive@0.4", "idle+alive@0.4"], "-12/0", 0.95, (0, 0), FACE, "", {}),
+    "talk_masked": ("slit_woman", ["idle+alive@0.4"], "5/0", 0.95, (0, 0), FACE, "", {}),
+    "talk_bare": ("slit_woman", ["bare+grin+alive@0.4", "idle+alive@0.4"], "5/0", 0.95, (0, 0), FACE, "", {}),
 }
 
 

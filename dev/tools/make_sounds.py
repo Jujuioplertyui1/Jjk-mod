@@ -339,7 +339,7 @@ AMBIENT = dict(amb_heartbeat=(1, -15, 0), amb_drone=(2, -19, 24), amb_hush=(1, -
 DULL = {"infinity_on", "infinity_off", "infinity_hum", "purple_charge", "purple_merge", "zone_beat", "zone_end", "curse_spawn", "denied", "grade_up", *AMBIENT}      # nothing above 10 kHz in them
 OWN = PLAYER | AMBIENT
 # One module per curse. The game plays the sounds in VOICES by itself: event = (sound, volume, lowest and highest pitch).
-# "mob.warning" comes when it finds a target, "attack.strong" when it winds up (0.3 s before a Flyhead's bite, 0.4 s before a Lurker's), "attack" when it hits.
+# "mob.warning" comes when it finds a target, "attack.strong" when it winds up (0.3 s before a Flyhead's bite, 0.5 s before a Lurker's), "attack" when it hits.
 # A low pitch also makes a sound longer, so what must end before the hit is never pitched far down.
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))

@@ -162,9 +162,9 @@ def shown(test):
     return {"scale": [f"{test} ? 1.0 : 0.0"] * 3}
 
 
-def lid(v):
-    """A lid lies a little proud of the eye, and is not there at all while the eye is open."""
-    return {"scale": [f"{v} > 0.03 ? 1.06 : 0.0", v, f"{v} > 0.03 ? 1.16 : 0.0"]}
+def lid(v, way=1):
+    """A lid lies a little proud of the eye, and is not there at all while the eye is open. `way` is 1 for the upper one, -1 for the lower."""
+    return {"scale": [f"{v} > 0.03 ? 1.06 : 0.0", v, f"{v} > 0.03 ? 1.16 : 0.0"], "position": [0, f"{0.14 * way} * {v}", 0]}
 
 
 T = "variable.t"
@@ -173,7 +173,7 @@ KIND = lambda which, size: {"scale": [f"variable.kind == {which}.0 ? {size} : 1.
 
 SELF = loop({  # who it is, how far its lids are down, and whether its wings are fast enough to blur; plays always, also while it dies
     "ground": {"scale": ["variable.size"] * 3}, "eye_big": KIND(2, 1.08), "eye_small": KIND(1, 1.2),
-    "lid_big": lid("variable.lid_a"), "lid_big_low": lid("variable.lid_a"), "lid_small": lid("variable.lid_b"), "lid_small_low": lid("variable.lid_b"),
+    "lid_big": lid("variable.lid_a"), "lid_big_low": lid("variable.lid_a", -1), "lid_small": lid("variable.lid_b"), "lid_small_low": lid("variable.lid_b", -1),
     "fang": shown("variable.kind == 1.0"), "gap": shown("variable.kind == 2.0"),
     "pupil_big": {"scale": [1, 1, "variable.lid_a > 0.6 ? 0.1 : 1.0"]}, "pupil_small": {"scale": [1, 1, "variable.lid_b > 0.6 ? 0.1 : 1.0"]},
     "after_l": shown("variable.flap > 0.4"), "after_r": shown("variable.flap > 0.4")})

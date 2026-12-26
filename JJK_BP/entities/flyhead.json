@@ -79,7 +79,7 @@
           "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 16}]
         },
         "minecraft:behavior.timer_flag_1": { "priority": 0, "control_flags": ["move", "look", "jump"], "duration_range": [6, 6], "cooldown_range": [0, 0] },
-        "minecraft:timer": { "time": 5.0, "looping": false, "time_down_event": { "event": "jjk:recover", "target": "self" } },
+        "minecraft:timer": { "time": 10.0, "looping": false, "time_down_event": { "event": "jjk:recover", "target": "self" } },
         "minecraft:movement": { "value": 0.28 },
         "minecraft:flying_speed": { "value": 0.14 },
         "minecraft:physics": { "has_gravity": false }

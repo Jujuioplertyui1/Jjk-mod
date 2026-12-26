@@ -43,6 +43,9 @@ import { getState } from "./state.js";
  * @property {number} sight next look at it while circling
  * @property {number} lamp next look at the light
  * @property {number} renew when to ask for the pose of the ring again
+ * @property {number} ringed the last thought in the ring
+ * @property {number} rise how fast it should be going up, by its last nudge
+ * @property {boolean} heavy the game pulls it down although it hovers
  * @property {number} slip not dodging before
  * @property {number} quarrel not bumping into anybody before
  * @property {number} regroup when it has scattered for long enough, 0 when it is not up to us
@@ -75,7 +78,10 @@ import { getState } from "./state.js";
  * @property {number} jeer
  * @property {number} nerve 1 is a full ring, less after losses
  * @property {Map<string, number>} divers who has a turn, and since when
- * @property {{ at: Vector3, until: number } | undefined} hole from where one of them saw the prey last
+ * @property {Vector3 | undefined} gap the last place from where the prey could be seen, close to it
+ * @property {number} siege until then they wait around that place, because most of them cannot see it
+ * @property {number} roof how high the ceiling is above the feet of the prey
+ * @property {number} probe next look at the ceiling
  */
 
 const FLYHEAD = "jjk:flyhead";
@@ -83,6 +89,7 @@ const FLYHEAD = "jjk:flyhead";
 const MOOD = { angry: 1, scattering: 2, fading: 3, choking: 5, circling: 6, shy: 10, fleeing: 11 };
 const EYES = 0.65; // above its feet
 const BODY = 0.3; // from the middle of a player to the side
+const BODY_HIGH = 0.95; // its own height, and a little air above
 const UP = { x: 0, y: 1, z: 0 };
 const RADIANS = Math.PI / 180;
 
@@ -172,7 +179,7 @@ function gatherAround(prey, now) {
   const swarm = {
     id: prey.id, prey, flock: [], at: prey.location, head: prey.getHeadLocation(), view: prey.getViewDirection(), speed: 0, way: along(prey.getRotation().y),
     turn: 0, spin: Math.random() < 0.5 ? 1 : -1, read: now, next: now, swap: now + between(F.swap), dive: now + F.first, spit: now + F.first, hum: now, jeer: now,
-    nerve: 1, divers: new Map(), hole: undefined,
+    nerve: 1, divers: new Map(), gap: undefined, siege: 0, roof: F.roof.high, probe: now,
   };
   swarms.set(prey.id, swarm);
   return swarm;
@@ -234,6 +241,14 @@ function tend(swarm, now) {
   if (flock.length < 2) return;
   swarm.turn += swarm.spin * F.ring.drift * F.think;
   swarm.nerve = Math.min(1, swarm.nerve + F.burst.heal * F.think);
+  if (now >= swarm.probe) {
+    swarm.probe = now + F.roof.every;
+    swarm.roof = roofOver(prey.dimension, at);
+    const blind = flock.filter(({ data }) => data.blind > 0).length;
+    if (swarm.gap && blind * 2 > flock.length) swarm.siege = now + F.hole.keep;
+    // A hole in the ground: they look in from above.
+    if (blind > 0 && swarm.roof === F.roof.high) swarm.gap = add(at, UP, F.hole.over);
+  }
   if (now >= swarm.hum) {
     swarm.hum = now + F.hum;
     const near = flock.filter(({ data }) => flat(data.at, swarm.at) < F.notice).length;
@@ -241,6 +256,12 @@ function tend(swarm, now) {
   }
   if (flock.length > 2 && now >= swarm.swap) changePlaces(swarm, now);
   takeTurns(swarm, now);
+}
+
+/** How far it is from somebody's feet to the ceiling. @param {Dimension} dimension @param {Vector3} at */
+function roofOver(dimension, at) {
+  for (let high = 2; high < F.roof.high; high++) if (!isFree(dimension, add(at, UP, high))) return Math.floor(at.y + high) - at.y;
+  return F.roof.high;
 }
 
 /** @param {Swarm} swarm @param {number} now */
@@ -327,7 +348,17 @@ function steer(fly, goal, speed, most, now) {
     own.stuck--;
   }
   const change = sub(wish, velocity);
-  entity.applyImpulse(times(change, Math.min(1, most / Math.max(length(change), 0.001))));
+  const nudge = times(change, Math.min(1, most / Math.max(length(change), 0.001)));
+  entity.applyImpulse(nudge);
+  // Something that flies without a goal may get its weight back from the game. Then it is made light as a feather.
+  if (!own.heavy && velocity.y < own.rise - F.sink) lighten(own, entity);
+  own.rise = velocity.y + nudge.y;
+}
+
+/** @param {Own} own @param {Entity} entity */
+function lighten(own, entity) {
+  own.heavy = true;
+  entity.addEffect("slow_falling", F.renew * 2, { showParticles: false });
 }
 
 /** @param {Entity} entity @param {Vector3} from @param {Vector3} to @param {number} most degrees */
@@ -345,10 +376,10 @@ function place(swarm, fly, now) {
   const own = fly.data;
   const i = flock.indexOf(fly);
   const bob = Math.sin(now / (8 + own.beat * 7) + own.beat * 40) * ring.bob;
-  if (own.blind && swarm.hole && now < swarm.hole.until) {
+  if (swarm.gap && now < swarm.siege) {
     // You are out of their sight: they wait around the last opening, and one at a time looks in.
-    if (Math.floor(now / hole.peek) % flock.length === i) return swarm.hole.at;
-    return add(add(swarm.hole.at, UP, 0.5 + bob), along((360 / flock.length) * i + now * ring.drift), hole.round);
+    if (Math.floor(now / hole.peek) % flock.length === i) return swarm.gap;
+    return add(add(swarm.gap, UP, 0.6 + bob), along((360 / flock.length) * i + now * ring.drift), hole.round);
   }
   if (swarm.speed > stream.pace) {
     const behind = stream.first + i * stream.gap;
@@ -359,33 +390,40 @@ function place(swarm, fly, now) {
   const side = along(yaw + Math.sin(now / (31 + own.beat * 23) + own.beat * 9) * ring.uneven + own.shift);
   const far = (ring.radius + (own.beat * 2 - 1) * ring.loose) * swarm.nerve * own.tight + own.wide;
   const high = (ring.height[0] + ((own.beat * 7.3) % 1) * (ring.height[1] - ring.height[0])) * swarm.nerve + bob + (now < own.hop ? 0.8 : 0);
-  return add(add(at, UP, high), side, far);
+  return add(add(at, UP, Math.min(high, swarm.roof - BODY_HIGH)), side, far);
 }
 
 /** @param {Fly} fly @param {Swarm} swarm @param {number} now */
 function circle(fly, swarm, now) {
   const { entity, data: own } = fly;
   const { dimension } = entity;
+  own.ringed = now;
   if (now >= own.renew) {
     own.renew = now + F.renew;
     entity.triggerEvent("jjk:circle");
+    if (own.heavy) lighten(own, entity);
   }
   if (now >= own.sight) {
     own.sight = now + F.sight;
     if (canSee(dimension, add(own.at, UP, EYES), swarm.head)) {
       own.blind = 0;
-      swarm.hole = { at: own.at, until: now + F.hole.keep };
+      const path = sub(own.at, swarm.head);
+      if (now >= swarm.siege) swarm.gap = add(swarm.head, path, Math.min(1, F.hole.near / Math.max(length(path), 0.1)));
     } else {
       own.blind ||= now;
     }
   }
   if (own.stuck > F.stuck || (own.blind && now - own.blind > F.patience)) {
     own.stuck = own.blind = 0;
+    own.ringed = -99;
     own.free = now + F.free;
     entity.triggerEvent("jjk:recover");
     return;
   }
-  if (now < own.loose) return;
+  if (now < own.loose) {
+    own.rise = -1;
+    return;
+  }
   dodge(fly, swarm, now);
   jostle(fly, swarm, now);
   const goal = place(swarm, fly, now);
@@ -393,7 +431,7 @@ function circle(fly, swarm, now) {
     own.lamp = now + F.look;
     own.wide = isGloomy(dimension, goal) ? Math.max(0, own.wide - F.light.back) : Math.min(F.light.most, own.wide + F.light.step);
   }
-  own.tight = isFree(dimension, goal) ? Math.min(1, own.tight + 0.03) : Math.max(0.45, own.tight - 0.12);
+  own.tight = isFree(dimension, add(goal, UP, BODY_HIGH - 0.2)) ? Math.min(1, own.tight + 0.03) : Math.max(F.ring.least, own.tight - 0.12);
   const { speed, nudge } = swarm.speed > F.stream.pace ? F.stream : F.ring;
   steer(fly, goal, speed, nudge, now);
   face(entity, own.at, swarm.head, F.ring.turn);
@@ -411,7 +449,7 @@ function dodge(fly, swarm, now) {
   const side = Math.random() < 0.5 ? 1 : -1;
   const { x, z } = heading(swarm.head, own.at);
   own.shift += side * F.slip.shift;
-  fly.entity.applyImpulse({ x: -z * side * F.slip.push, y: 0.05, z: x * side * F.slip.push });
+  fly.entity.applyImpulse({ x: -z * side * F.slip.push, y: 0, z: x * side * F.slip.push });
 }
 
 /** Two that come too close shove each other. @param {Fly} fly @param {Swarm} swarm @param {number} now */
@@ -429,11 +467,16 @@ function jostle(fly, swarm, now) {
 /** There are others: into the ring, as soon as it sees the prey. Until then its goals bring it closer. @param {Fly} fly @param {Swarm} swarm @param {number} now */
 function takePlace(fly, swarm, now) {
   const { entity, data: own } = fly;
-  if (now < own.free || now < own.look) return;
-  own.look = now + F.look;
-  if (!canSee(entity.dimension, add(own.at, UP, EYES), swarm.head)) return;
-  own.blind = own.stuck = 0;
-  own.tight = 1;
+  if (now < own.free) return;
+  // Only its pose has timed out: it never left the ring.
+  if (now - own.ringed > F.think * 2) {
+    if (now < own.look) return;
+    own.look = now + F.look;
+    if (!canSee(entity.dimension, add(own.at, UP, EYES), swarm.head)) return;
+    own.blind = own.stuck = 0;
+    own.tight = 1;
+  }
+  own.rise = -1;
   own.scared = false;
   own.renew = now + F.renew;
   entity.triggerEvent("jjk:circle");
@@ -505,11 +548,11 @@ function dive(fly, swarm, now) {
         }
         if (bit) {
           // Teeth, and up again on the other side.
-          own.loose = system.currentTick + F.loose;
+          own.loose = system.currentTick + F.loose / 2;
           breakOff(fly);
           play(fly, "snap");
           entity.clearVelocity();
-          entity.applyImpulse({ x: way.x * 0.3, y: 0.32, z: way.z * 0.3 });
+          entity.applyImpulse({ x: way.x * D.on, y: D.up, z: way.z * D.on });
           jeer(swarm, bystander(swarm, fly));
         } else if (left < 0.3 || (tick > windup + 2 && length(velocity) < D.speed * 0.3)) {
           fall(fly, swarm);
@@ -648,6 +691,10 @@ function ponder(fly, now) {
     leave(fly);
     return;
   }
+  if (own.swarm && !own.swarm.prey.isValid) {
+    disband(own.swarm);
+    return;
+  }
   const swarm = own.swarm ?? join(fly, mood, now);
   if (!swarm) {
     if (mood > MOOD.choking && mood !== MOOD.shy && !fly.doing) letGo(fly); // nobody left to circle
@@ -690,7 +737,7 @@ export function registerFlyhead() {
       const now = system.currentTick;
       return {
         born: now, swarm: undefined, at: entity.location, beat: Math.random(), shift: 0, wide: 0, tight: 1, hop: 0, loose: 0, free: 0, stuck: 0, blind: 0, look: 0, sight: 0, lamp: 0,
-        renew: 0, slip: 0, quarrel: 0, regroup: 0, company: now, scared: false, watched: 0, fell: false, mute: false, dead: false,
+        renew: 0, ringed: -99, rise: 0, heavy: false, slip: 0, quarrel: 0, regroup: 0, company: now, scared: false, watched: 0, fell: false, mute: false, dead: false,
       };
     },
     step() {},
