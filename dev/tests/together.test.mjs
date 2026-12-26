@@ -35,7 +35,7 @@ async function fight(a, b, seed) {
     }
     await W.run(1);
   }
-  if (W.st(p).infinity) W.use(p, "jjk:infinity"); for (const e of ours(W)) if (e.fam.has("curse")) W.mc.gone(e); await W.run(900);
+  await W.run(60); /* its cooldown */ if (W.st(p).infinity) W.use(p, "jjk:infinity"); await W.run(2); assert.ok(!W.st(p).infinity, "Infinity stays on"); for (const e of ours(W)) if (e.fam.has("curse")) W.mc.gone(e); await W.run(900);
   clean(W); assert.equal(W.$.blockEdits.length, 0, "blocks were changed"); assert.deepEqual(ours(W).map((e) => e.typeId), [], "left behind"); const end = W.mc.timerCount();
   assert.ok(end.intervals <= base.intervals && end.once <= base.once + 2, `timers ${JSON.stringify(base)} -> ${JSON.stringify(end)}`);
   for (const x of who) { assert.equal(x.mount, undefined, `${x.name} still sits in something`); assert.ok(!x.formOpen, `${x.name} still has a question open`); }

@@ -21,7 +21,7 @@ async function met({ far = 3, only = [], hp, ...o } = {}) {
   const until = async (when, most = 700, what = "it never happened") => { for (let i = 0; i < most; i++) { if (when()) return i; await W.run(1); } assert.fail(`${what} (${doing()}, mood ${e.gone ? "gone" : mood()})`); };
   const begins = async (name) => { await until(() => doing() === name, 700, `${name} never began`); return W.tick; };
   /** Nobody and nothing of it is left, and no loop runs. */
-  const nothing = async () => { if (!e.gone) W.mc.gone(e); await W.run(420); assert.deepEqual(ours(W).map((x) => x.typeId), [], "left behind"); const end = W.mc.timerCount(); assert.ok(end.intervals <= base.intervals && end.once <= base.once + 2, `timers ${JSON.stringify(base)} -> ${JSON.stringify(end)}`); clean(W); assert.equal(W.$.blockEdits.length, 0); };
+  const nothing = async () => { if (!e.gone) W.mc.gone(e); await W.run(640); /* its tusk glints for 30 seconds */ assert.deepEqual(ours(W).map((x) => x.typeId), [], "left behind"); const end = W.mc.timerCount(); assert.ok(end.intervals <= base.intervals && end.once <= base.once + 2, `timers ${JSON.stringify(base)} -> ${JSON.stringify(end)}`); clean(W); assert.equal(W.$.blockEdits.length, 0); };
   return { ...S, K, e, doing, mood, until, begins, nothing };
 }
 /** How far a point lies outside of everything that is marked on the ground since `from`. 0 = on a mark. */
