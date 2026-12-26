@@ -22,7 +22,7 @@
           "priority": 2,
           "look_distance": 32,
           "probability": 1,
-          "look_time": [ 4, 8 ]
+          "look_time": { "min": 4, "max": 8 }
         }
       },
       "jjk:walk": {
