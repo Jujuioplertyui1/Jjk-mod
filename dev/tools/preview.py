@@ -287,7 +287,7 @@ class Canvas:
                 spot = self.eye + rays * np.where(np.isfinite(far), far, 0)[..., None]
             cell = (np.floor(spot[..., 0] + 0.5) + np.floor(spot[..., 2] + 0.5)) % 2
             fade = np.clip(far / 26, 0, 1)[..., None]
-            base = np.where(cell[..., None] > 0, (92, 98, 84), (84, 90, 77)) * (0.2 if night else 1.0)
+            base = np.where(cell[..., None] > 0, (104, 101, 97), (95, 92, 89)) * (0.2 if night else 1.0)
             seen = np.isfinite(far) & (far > 0)
             self.image = np.where(seen[..., None], base * (1 - fade) + self.image * fade, self.image)
             self.depth = np.where(seen, far, self.depth)

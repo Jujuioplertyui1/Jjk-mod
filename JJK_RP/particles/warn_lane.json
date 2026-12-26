@@ -59,9 +59,9 @@
       },
       "minecraft:particle_appearance_tinting": {
         "color": [
-          "0.78",
-          "0.94",
-          "0.29",
+          "1.0",
+          "0.44",
+          "0.22",
           "0.4 + 0.6 * math.pow(1 - math.mod((variable.particle_age / variable.particle_lifetime) * 2.4 + 1 - ((variable.from ?? 0) + variable.particle_random_1 * ((variable.to ?? 1) - (variable.from ?? 0))), 1), 3)"
         ]
       }
