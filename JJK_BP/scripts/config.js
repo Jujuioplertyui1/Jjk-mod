@@ -156,11 +156,12 @@ export const FLYHEAD = {
   // ---- the ring
   ring: { radius: 4.4, loose: 0.7, least: 0.5, height: [2, 2.9], bob: 0.35, drift: 0.8, uneven: 17, speed: 0.24, nudge: 0.13, turn: 34 },
   pair: 70, // two of them hover this far to the left and right of where you look
-  swap: [60, 140], // two neighbours change places
+  swap: { every: [60, 140], hop: 30, over: 0.8, back: 0.25 }, // two neighbours change places, one over the other; now and then the ring turns `back`
   bump: { near: 0.95, push: 0.16, again: 60 },
   slip: { edge: 0.985, chance: 0.5, shift: 30, push: 0.2, again: [50, 120] }, // look straight at one, and it dodges now and then
   startle: { reach: 4, push: 0.2 }, // one is hit, and its neighbours jump
   loose: 8, // nobody steers it for this long after a blow
+  flinch: { push: 0.7, lift: 0.25 }, // a Black Flash close by
   thrown: 0.5, // faster than this it was thrown: a technique, not its own wings
   light: { step: 0.8, back: 0.35, most: 5 }, // where it is too bright for them they give way, by this much per look, up to this far
   stream: { pace: 0.235, first: 2.6, gap: 1.3, sway: 0.7, height: 1.7, speed: 0.4, nudge: 0.25 }, // you run faster than `pace`: they come after you in a line

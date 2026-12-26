@@ -167,7 +167,7 @@ def acid_sizzle(i, v):
 SOUNDS = dict(
     flyhead_ambient=(3, -16, 24), flyhead_notice=(2, -17, 24), flyhead_snarl=(2, -17, 16), flyhead_bite=(2, -16, 16), flyhead_hurt=(2, -13.5, 24), flyhead_death=(1, -12.5, 24),
     flyhead_whine=(1, -15, 24, 3), flyhead_dive=(1, -15.5, 20), flyhead_crash=(1, -14.5, 20), flyhead_laugh=(2, -19, 20), flyhead_scream=(1, -13.5, 28), flyhead_burst=(1, -15, 24),
-    flyhead_hum_few=(2, -25, 20, 4), flyhead_hum_many=(2, -22, 24, 5),
+    flyhead_hum_few=(1, -25, 20, 4), flyhead_hum_many=(2, -22, 24, 5),
     acid_gulp=(1, -15, 24, 3), acid_spit=(1, -14.5, 24), acid_splash=(1, -14, 24), acid_sizzle=(2, -22, 16))
 DULL = {"flyhead_ambient", "flyhead_hum_few", "flyhead_hum_many", "flyhead_burst"}  # nothing above 10 kHz in these: they are stored at half the rate
 # What the game plays by itself: event = (sound, volume, lowest and highest pitch)

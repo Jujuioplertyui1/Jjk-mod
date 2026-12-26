@@ -77,5 +77,5 @@ export function scream(dim, loc) {
 
 /** The voice of the whole swarm, from the middle of it: one sound that grows denser with their number. @param {Dimension} dim @param {Vector3} loc @param {number} count */
 export function hum(dim, loc, count) {
-  sound(dim, count > 3 ? "flyhead_hum_many" : "flyhead_hum_few", loc, Math.min(1, 0.55 + count * 0.07), 1);
+  sound(dim, count > 3 ? "flyhead_hum_many" : "flyhead_hum_few", loc, Math.min(1, 0.55 + count * 0.07), 0.96 + Math.random() * 0.08);
 }

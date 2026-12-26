@@ -178,7 +178,7 @@ function gatherAround(prey, now) {
   /** @type {Swarm} */
   const swarm = {
     id: prey.id, prey, flock: [], at: prey.location, head: prey.getHeadLocation(), view: prey.getViewDirection(), speed: 0, way: along(prey.getRotation().y),
-    turn: 0, spin: Math.random() < 0.5 ? 1 : -1, read: now, next: now, swap: now + between(F.swap), dive: now + F.first, spit: now + F.first, hum: now, jeer: now,
+    turn: 0, spin: Math.random() < 0.5 ? 1 : -1, read: now, next: now, swap: now + between(F.swap.every), dive: now + F.first, spit: now + F.first, hum: now, jeer: now,
     nerve: 1, divers: new Map(), gap: undefined, siege: 0, roof: F.roof.high, probe: now,
   };
   swarms.set(prey.id, swarm);
@@ -270,9 +270,9 @@ function changePlaces(swarm, now) {
   const i = Math.floor(Math.random() * flock.length);
   const j = (i + 1) % flock.length;
   [flock[i], flock[j]] = [flock[j], flock[i]];
-  flock[i].data.hop = now + 30;
-  if (Math.random() < 0.25) swarm.spin *= -1;
-  swarm.swap = now + between(F.swap);
+  flock[i].data.hop = now + F.swap.hop;
+  if (Math.random() < F.swap.back) swarm.spin *= -1;
+  swarm.swap = now + between(F.swap.every);
 }
 
 /** In the ring, awake, and with its eyes on the prey. @param {Swarm} swarm @param {number} now */
@@ -389,7 +389,7 @@ function place(swarm, fly, now) {
   const yaw = flock.length === 2 ? yawOf(swarm.view) + (i === 0 ? -F.pair : F.pair) : swarm.turn + (360 / flock.length) * i;
   const side = along(yaw + Math.sin(now / (31 + own.beat * 23) + own.beat * 9) * ring.uneven + own.shift);
   const far = (ring.radius + (own.beat * 2 - 1) * ring.loose) * swarm.nerve * own.tight + own.wide;
-  const high = (ring.height[0] + ((own.beat * 7.3) % 1) * (ring.height[1] - ring.height[0])) * swarm.nerve + bob + (now < own.hop ? 0.8 : 0);
+  const high = (ring.height[0] + ((own.beat * 7.3) % 1) * (ring.height[1] - ring.height[0])) * swarm.nerve + bob + (now < own.hop ? F.swap.over : 0);
   return add(add(at, UP, Math.min(high, swarm.roof - BODY_HIGH)), side, far);
 }
 
@@ -498,6 +498,7 @@ function dive(fly, swarm, now) {
   own.fell = false;
   swarm.divers.set(fly.id, now);
   swarm.dive = now + D.apart;
+  // The clip `poise` is built around the wind-up: it rises a little, hangs there, and tips over at its end.
   hush(prey, windup + D.apart);
 
   act(fly, {
@@ -580,6 +581,7 @@ function fall(fly, swarm) {
   const ground = floorUnder(dimension, entity.location, 6)?.at.y ?? entity.location.y;
   let down = false;
   own.fell = true;
+  // The clip `dizzy` is built around these moments: on the ground by tick 12 at the latest, stars from tick 6, up again 3 before the end.
   act(fly, {
     name: "dizzy",
     event: "jjk:dizzy",
@@ -761,7 +763,7 @@ export function registerFlyhead() {
       fly.data.loose = system.currentTick + F.loose;
       fly.data.regroup = 0;
       entity.triggerEvent("jjk:scatter");
-      entity.applyKnockback({ x: (x / away) * 0.7, z: (z / away) * 0.7 }, 0.25);
+      entity.applyKnockback({ x: (x / away) * F.flinch.push, z: (z / away) * F.flinch.push }, F.flinch.lift);
     },
     die(fly) {
       const { swarm, at } = fly.data;

@@ -2086,11 +2086,6 @@
           "name": "sounds/jjk/flyhead_hum_few1",
           "volume": 1.0,
           "is3D": true
-        },
-        {
-          "name": "sounds/jjk/flyhead_hum_few2",
-          "volume": 1.0,
-          "is3D": true
         }
       ]
     },

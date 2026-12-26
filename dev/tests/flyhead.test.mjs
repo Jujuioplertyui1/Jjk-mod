@@ -1,5 +1,6 @@
 /** The swarm of the Flyheads: ring, turns, dives, losses, light, walls and what it costs. Their acid is in acid.test.mjs. */
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { assert, checkEffects, checkEffectsAnywhere, clean, dealtTo, solo } from "./helpers.mjs";
 import { FLYHEAD as F } from "../../JJK_BP/scripts/config.js";
 
@@ -20,6 +21,10 @@ const inWall = (p, e) => p.dim.solidAt({ x: e.loc.x, y: e.loc.y + .4, z: e.loc.z
 /** The mock stops only the feet of a body. The game stops its head as well. */
 const bump = (p, e) => { if (p.dim.solidAt({ x: e.loc.x, y: e.loc.y + .8, z: e.loc.z })) { e.loc.y = Math.floor(e.loc.y + .8) - .81; e.vel.y = Math.min(0, e.vel.y); } };
 
+test("while the script moves it, its own goals are held still, and every pose outlasts what the script does in it", () => {
+  const { component_groups: groups } = JSON.parse(readFileSync(new URL("../../JJK_BP/entities/flyhead.json", import.meta.url), "utf8"))["minecraft:entity"];
+  for (const [name, ticks] of Object.entries({ circling: F.renew, poised: Math.max(...F.dive.windup), diving: F.dive.longest, dizzy: F.dive.dizzy })) { const g = groups[`jjk:${name}`], time = g["minecraft:timer"].time; assert.ok(time * 20 > ticks, `${name}: ${time} s for ${ticks} ticks`); assert.ok(g["minecraft:behavior.timer_flag_1"].duration_range[0] >= time, `${name}: its goals wake up too early`); }
+});
 test("ring: five of them hold a loose circle around you that drifts, never two in one place", async () => {
   const { W, p, flock, watch } = await swarm(5); await watch(110); const far = [], high = [], gaps = [], close = [], start = yaw(flock[0], p);
   let turned = 0, last = start; await watch(500, () => {
@@ -118,6 +123,20 @@ test("cost: ten of them near four players", async () => {
   const q = W.$.counts.queries, ms = []; for (let t = 0; t < 600; t++) { const a = performance.now(); await W.run(1); ms.push(performance.now() - a); for (const x of who) x.hp = 20; } ms.sort((a, b) => a - b);
   const per = (n) => round(n / 600), out = `${per(c.blocks)} block reads, ${per(c.rays)} rays, ${per(c.light)} light reads, ${per(W.$.counts.queries - q)} area queries per tick; ${round(mean(ms), 3)} ms on average, ${round(ms[594], 2)} ms at the 99th percentile (whole mock)`;
   process.stdout.write(`# ten Flyheads near four players: ${out}\n`); assert.ok(c.blocks / 600 < 9 && c.rays / 600 < 3 && c.light / 600 < 2 && (W.$.counts.queries - q) / 600 < 2.5, out); assert.ok(ms[594] < 10, out); clean(W);
+});
+test("whatever happens to them, the turns go on afterwards and the log stays clean", async () => {
+  for (let seed = 1; seed <= Number(process.env.SEEDS ?? 6); seed++) {
+    let r = seed * 7919; const rnd = (n) => (r = (r * 48271) % 2147483647) % n; const { W, p, watch } = await swarm(0, { seed }), flock = [], walls = [], add = () => flock.push(W.spawn(TYPE, { x: p.loc.x + rnd(9) - 4, y: 66, z: p.loc.z + rnd(9) - 4 })), up = () => flock.filter((e) => mood(e) >= 0);
+    for (let i = 0; i < 5; i++) add();
+    for (let k = 0; k < 60; k++) {
+      const all = up(), e = all[rnd(Math.max(1, all.length))], what = rnd(10);
+      if (what === 0 && all.length < 9) add(); else if (what < 3 && e) W.attack(p, e, 1 + rnd(6)); else if (what === 3 && e) W.reload(e); else if (what === 4 && e) e.$h.triggerEvent("jjk:scatter"); else if (what === 5) { p.loc.x += rnd(13) - 6; p.loc.z += rnd(13) - 6; }
+      else if (what === 6) W.ov.light = W.ov.sky = rnd(2) ? 4 : 12; else if (what === 7 && e) e.$h.triggerEvent("jjk:recover"); else if (what === 8) { const at = [Math.floor(p.loc.x) + 2 + rnd(3), 64 + rnd(4), Math.floor(p.loc.z) + rnd(9) - 4]; walls.push(at); W.ov.edit(...at, "minecraft:stone"); } else if (what === 9 && e && rnd(3) === 0) W.mc.gone(e);
+      await watch(4 + rnd(40));
+    }
+    W.ov.light = W.ov.sky = 4; for (const at of walls) W.ov.edit(...at, "minecraft:air"); while (up().length < 4) add(); let dives = 0; const was = new Map(); await watch(200); await watch(600, () => { for (const e of up()) { if (mood(e) === POISED && was.get(e) !== POISED) dives++; was.set(e, mood(e)); } });
+    assert.ok(dives >= 3, `seed ${seed}: ${dives} dives in 30 seconds, moods ${up().map(mood)}, ${up().map((e) => round(flat(e, p), 1))} away`); for (const e of up()) W.mc.gone(e); await W.run(30); assert.equal(W.mc.timerCount().intervals, (await solo()).W.mc.timerCount().intervals); clean(W);
+  }
 });
 test("a brand-new player with a wooden sword beats two to four of them, even without dodging once", async () => {
   const left = [];
