@@ -342,6 +342,8 @@ if __name__ == "__main__":
         mine = list(getattr(found[name], "SHEETS", {}))
         if mine: flipbooks.draw_all(mine)
         build_module(name, found[name])
+    elif len(sys.argv) > 1:
+        sys.exit(__doc__)  # a slip of the fingers must not rebuild everything
     else:
         found = modules()
         for old in [*OUT.glob("*.json"), *TEX.glob("jjk_*.png")]: old.unlink()

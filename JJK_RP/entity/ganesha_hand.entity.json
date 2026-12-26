@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:ganesha_hand",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/entity/ganesha_hand" },
+      "geometry": { "default": "geometry.jjk.ganesha_hand" },
+      "animations": {
+        "rise": "animation.jjk.ganesha_hand.rise",
+        "fall": "animation.jjk.ganesha_hand.fall",
+        "sink": "animation.jjk.ganesha_hand.sink",
+        "turned": "animation.jjk.ganesha_hand.turned",
+        "grasp": "animation.jjk.ganesha_hand.grasp",
+        "body": "controller.animation.jjk.ganesha_hand.body"
+      },
+      "scripts": {
+        "initialize": ["variable.seed = math.random(0.0, 60.0);", "variable.shown = 0.0;", "variable.t = 0.0;", "variable.kind = 0.0;", "variable.stage = 0.0;"],
+        "pre_animation": [
+          "variable.kind = query.property('jjk:kind');",
+          "variable.stage = query.property('jjk:stage');",
+          "variable.shown = query.life_time > 0.06 ? 1.0 : 0.0;",
+          "variable.t = query.life_time + variable.seed;"
+        ],
+        "scale": "variable.shown",
+        "animate": ["body"]
+      },
+      "render_controllers": ["controller.render.jjk.ganesha_hand"]
+    }
+  }
+}

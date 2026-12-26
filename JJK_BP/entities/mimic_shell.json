@@ -1,0 +1,65 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:mimic_shell",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "jjk:mood": { "type": "int", "range": [0, 1], "default": 0, "client_sync": true }
+      }
+    },
+    "component_groups": {
+      "jjk:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": ["mimic_shell", "curse_part"]
+      },
+      "minecraft:health": {
+        "value": 1000,
+        "max": 1000
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 0.9
+      },
+      "minecraft:custom_hit_test": {
+        "hitboxes": [{ "width": 1, "height": 0.95, "pivot": [0, 0.475, 0] }]
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [{ "cause": "fall", "deals_damage": "no" }]
+      },
+      "minecraft:transient": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:timer": {
+        "time": 10,
+        "looping": false,
+        "time_down_event": { "event": "jjk:vanish", "target": "self" }
+      }
+    },
+    "events": {
+      "jjk:crumble": {
+        "set_property": { "jjk:mood": 1 }
+      },
+      "jjk:vanish": {
+        "add": { "component_groups": ["jjk:gone"] }
+      }
+    }
+  }
+}

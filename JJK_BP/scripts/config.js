@@ -151,19 +151,181 @@ export const LURKER = {};
 // </lurker>
 
 // <mimic>
-export const MIMIC = {};
+/**
+ * The Mimic. Blocks, ticks, half hearts. Moments called `hit` are where the clip has the jaws shut (dev/tools/make_mimic.py), so they move together
+ * with it and with the timers in JJK_BP/entities/mimic.json.
+ */
+export const MIMIC = {
+  health: 50, // as in the entity file
+  /** The plain bite of the fight (6, tell 11 ticks) is in the entity file. */
+  sight: 20,
+  /** Comes nearer while nobody looks. `edge`: cosine of the angle off the crosshair that still counts as looking; `shy`: how long it waits after a look. */
+  creep: { near: 5, far: 16, every: [100, 180], first: [40, 90], shy: 25, ticks: 6, eyes: 40, edge: 0.35 },
+  /** Somebody stands close with their back to it: a creak, then the bite. */
+  spring: { range: 2.5, back: 0, patience: 20, creak: 12, turn: 24, hit: 14, length: 28, damage: 5, reach: 2.1, arc: 65, push: 0.45, lift: 0.2, rest: 20 },
+  /** Somebody opens the chest, or touches it with something that does no more than `tap`: on a phone, touching a creature is hitting it. */
+  grip: { tap: 1.5, hit: 2, damage: 5, reach: 4.5, hold: 25, slow: 4, growl: 7, length: 35, rest: 20 },
+  /** Found out, or picked out among its copies: on its back. The entity file adds half to every blow meanwhile. */
+  caught: { land: 6, flail: [10, 34], length: 42, rest: 10 },
+  /** It cannot leave an emerald alone. */
+  treat: { range: 3, swallow: 10, cough: [18, 74], length: 78, rest: 10, again: 400, purse: 16 },
+  tongue: { near: 4, far: 9, width: 1.1, hit: 14, damage: 2, pull: 0.15, lift: 0.28, gap: 1.7, height: 2, rest: 14, every: [90, 150], length: 46, jaws: { hit: 26, ahead: 1.2, radius: 1.5, damage: 5, push: 0.5, lift: 0.25 } },
+  /** The shell game: below these shares of its health, once each. `breath`: when the clip has the real one breathe, and how often. */
+  game: { below: [0.5, 0.2], split: 6, mix: 32, rounds: 3, bow: 0.8, speed: 0.95, sit: 80, breath: { first: 10, every: 25 }, hunt: 16, behind: [1.5, 2.6] },
+  shell: { hit: 3, damage: 2, reach: 3, fall: 5, length: 12 },
+  /** Nobody in sight for so long: it walks off, looks round, and is a chest again. */
+  leave: { after: 300, walk: 90, notice: 10, patience: 240 },
+  /** As bright as this under open sky: it goes. At night the game itself dims the sky to 4. */
+  day: { sky: 11, every: 60 },
+  /** Real villagers within `near`: it may come as one of them. */
+  village: { near: 24, chance: 0.6 },
+  /** What it swallowed, spat out one after another. */
+  spoils: {
+    count: [2, 4], first: 8, every: 6, toss: [0.12, 0.26],
+    finds: [
+      { id: "minecraft:bread", weight: 20, amount: [1, 3] },
+      { id: "minecraft:arrow", weight: 20, amount: [3, 8] },
+      { id: "minecraft:bone", weight: 18, amount: [1, 3] },
+      { id: "minecraft:leather", weight: 12, amount: [1, 2] },
+      { id: "minecraft:iron_nugget", weight: 12, amount: [3, 7] },
+      { id: "minecraft:gold_nugget", weight: 10, amount: [2, 6] },
+      { id: "minecraft:emerald", weight: 7, amount: [1, 2] },
+      { id: "minecraft:diamond", weight: 1, amount: [1, 1] },
+    ],
+  },
+};
 // </mimic>
 
 // <slit_woman>
-export const SLIT_WOMAN = {};
+/** The Slit-Mouthed Woman. Times in ticks (20 = one second), distances in blocks. Times marked (clip) belong to a clip in make_slit_woman.py. */
+export const SLIT_WOMAN = {
+  // she arrives and walks up to one player
+  stage: { least: 18, most: 24, again: { least: 11, most: 17 } }, // where she stands the first time, and when she stands in their way once more
+  notice: 28, // without a player of her own (spawn egg) she picks one this close
+  look: 80, // how long she only looks before she comes closer
+  breath: 30, // the same, every time after that
+  askAt: 5,
+  stride: { walk: 0.69, run: 1.12 }, // (clip) from one click of her heels to the next
+  follow: 40, // further away than this she gives up
+  lostFor: 400, // so long without the one she chose, and she goes
+  // manners: she does not ask anybody who
+  calmFor: 60, // was hurt this short a time ago
+  curses: 10, // has another curse this near
+  monsters: 5, // or any other monster this near
+  wait: 40, // then she looks again after so long
+  // the question
+  tilt: 20, // (clip) from the tilted head to the pop-up
+  silence: 160, // no answer for so long is a no
+  unmask: 30, // (clip)
+  confused: 120, // how long "so-so" keeps her busy
+  doubts: 2, // after so many she shrugs and goes
+  letGo: 12, // or when they are this far away by then
+  sweets: ["sugar", "cookie", "honey_bottle", "cake", "pumpkin_pie", "sweet_berries", "glow_berries", "honeycomb", "melon_slice", "apple", "golden_apple"],
+  sweetXp: 12,
+  takes: 17, // (clip) it is in her hand
+  taking: 48, // (clip)
+  leaving: 90, // walks off for so long, then she fades
+  mend: 24, // (clip) the mask is back on
+  dawn: 60, // so long in daylight after a night
+  byDay: 2400, // the same for one who never saw a night (spawn egg)
+  // the fight
+  reveal: { crack: 6, scream: 11, length: 34 }, // (clip)
+  rest: [14, 26], // between two attacks
+  hurry: [5, 12], // the same when she is furious
+  snip: { start: 3.4, reach: 3, arc: 55, tell: 12, hold: 5, damage: 6, push: 0.35, length: 26, wound: { times: 2, every: 30 }, bleeds: 1 }, // (clip) tell. In the last `hold` ticks she does not turn any more
+  step: { least: 3.4, most: 14, rise: 8, apart: 8, behind: 2, tell: 16, width: 1.7, spent: 10, after: 34, again: 170 }, // (clip) apart, tell. rise = also up onto a roof. A blow while she stands behind you breaks it off
+  throw: { least: 6, most: 14, tell: 16, width: 1.3, damage: 5, push: 0.4, speed: 0.9, stuck: 18, after: 10, again: 220 }, // (clip) tell
+  cuts: { below: 0.4, least: 3, most: 11, tell: 16, count: 3, length: 12, width: 1.7, damage: 5, push: 0.3, after: 44, again: 260 }, // (clip) tell
+  stagger: 30, // (clip) a Black Flash: the shears lie on the ground from 7 to 22
+};
 // </slit_woman>
 
 // <latchkey>
-export const LATCHKEY = {};
+/** The Latchkey, a house that comes to fetch children. Ticks and blocks. The times that a clip is built around say so: change them only together with make_latchkey.py. */
+export const LATCHKEY = {
+  think: 4,
+  /** Within this many blocks it takes an interest in somebody. */
+  sight: 24,
+  /** The room it needs, wherever it puts itself down. */
+  stage: { half: 1, height: 4 },
+  /** Still a house. It hears footsteps from `wake` blocks, somebody who sneaks only from `sneaking`; after `patience` it gets up by itself. */
+  house: { wake: 9, sneaking: 3, knocks: 3, first: 50, gap: 70, patience: 1400 },
+  /** Clip: the windows, when it starts to rise, and when it stands. */
+  wake: { windows: [2, 12], rise: 15, length: 48, turn: 4, rest: 14 },
+  /** Should the walking of the game get nowhere for `every` ticks, it pulls itself along until the next look. So it does after somebody it cannot see yet, up to `far`. */
+  walk: { every: 60, step: 0.8, close: 6, far: 40, pull: 0.17 },
+  /** How likely it picks what, of the things that are possible right now. */
+  odds: { curfew: 9, slam: 5, reach: 4, cough: 3, tidy: 1 },
+  /** Clip: lands after `tell`, the next hand may rise at `again`, home at `length`; the hand can come down from `near` to `far` ahead. */
+  slam: { range: 5.6, near: 1.69, far: 5, radius: 1.6, height: 2, tell: 20, again: 24, length: 44, damage: 7, push: 0.45, lift: 0.3, rest: 22, twiceBelow: 0.5 },
+  /** Clip: the arm is out at `tell` and home at `length`. It runs along the ground, so whoever is `jump` above it is safe. */
+  reach: { least: 2.5, far: 8, start: 0.9, knee: 0.6, width: 1.4, jump: 0.6, step: 2, tell: 20, length: 48, damage: 2, rest: 26, every: 140 },
+  /** On the way to the door. Clip: it shuts at `door`, counted from the catch. */
+  swallow: { haul: [1, 4], pull: 0.17, lift: 0.2, door: 8, tries: 8, slack: 2.5, near: 4, settle: 2 },
+  /** Sitting inside: a bite every second, five at most. `kicks` get you out, and so does this much damage to the house from anybody. */
+  inside: { every: 20, bites: 5, damage: 1, kicks: 5, gap: 4, rescue: 12, misses: 2 },
+  /** Clip: out they go at once, and it is dazed until `length`. */
+  spit: { out: [2.6, 1.9, 3.3], turns: [0, 35, -35, 70, -70, 110, -110, 180], push: 0.25, lift: 0.15, clear: 1.5, length: 44, rest: 8 },
+  /** Clip: the three tolls. With the last one it gets dark within `range`; then it goes round behind somebody. */
+  curfew: { below: 0.7, every: 600, range: 16, tolls: [18, 34, 50], dark: 80, steps: [53, 56, 59], go: 62, behind: [5, 4.4, 5.6], turns: [0, 20, -20, 40, -40, 65, -65], level: 2 },
+  /** Clip: three raps on its own door, and the lights go on again. */
+  knock: { raps: [10, 18, 26], light: 31, length: 38, turn: 30 },
+  /** Clip: the door is open from `open` to `shut`, it springs at `tell` and snaps at `snap`. Who hits the open door from the front stops it. */
+  lunge: { range: 9, tell: 20, run: 5, start: 0.3, length: 6, mouth: 1, width: 2, height: 2, speed: 0.95, damage: 8, push: 0.8, lift: 0.35, open: 3, snap: 25, shut: 41, front: 75, done: 45, rest: 18 },
+  /** Ticks it is helpless after it shut the door on its own tongue. */
+  doorHit: 42,
+  /** Clip: three coughs. With the last one the soot over the chimney turns into Flyheads. */
+  cough: { every: 800, retry: 100, coughs: [11, 16, 21], flyheads: 2, height: [3.5, 2.6], side: 1.3, length: 30, rest: 16 },
+  /** Clips: how long each chore takes, and when it can be heard. */
+  tidy: { every: 220, spread: 160, chores: { shutter: { at: 22, length: 48 }, polite: { at: 26, length: 44 }, wipe: { at: 12, length: 48 } } },
+  /** Ticks it reels when a Black Flash goes off close by. */
+  flinch: 16,
+};
 // </latchkey>
 
 // <ganesha>
-export const GANESHA = {};
+/**
+ * Ganesha. Not the god: a curse that put on the god's shape. Lengths in blocks, times in ticks, damage in half hearts, forces in blocks per tick.
+ * Its animations are built around `tell`, `pass`, `eye`, `fall`, `sink`, `kneel`, `stuck` and `ruin`: change those together with dev/tools/make_ganesha.py.
+ */
+export const GANESHA = {
+  every: 4, // ticks between two thoughts
+  sight: 32, // it knows of players this near
+  /** Rest between two attacks: above half of its health, and below. */
+  breath: [[36, 54], [18, 30]],
+  again: 50, // so long after its last attack it may repeat it, if nothing else reaches its prey
+  weights: { sweep: 3, drop: 2, axe: 2.5, bell: 2, noose: 2, procession: 2.5 },
+  /** How it comes: a bell far away, twice, then it climbs out if somebody is still `within` reach. */
+  coming: { least: 17, most: 26, half: 2, height: 5, tries: 40, tolls: [6, 60], rise: 120, within: 48 },
+  /** It leaves when nobody was near for so long, or by daylight after so long without a blow. First a short walk, then down. */
+  leaving: { lonely: 600, quiet: 300, walk: 60, sink: 52 },
+  day: { until: 12500, light: 12 },
+  /** It stops this near and goes on when they are this far. `stuck`: it did not get on for so long, so the script carries it for a `slice`. */
+  walk: { stop: 3.6, go: 5, stuck: 32, slice: 8, speed: 0.08, turn: 7, aim: 25 },
+  /** A path of 14 by 3. `front`: how far the body reaches ahead of its middle; `least`: a shorter path is not worth it; `lag`: further behind and it is set where it should be. */
+  procession: { from: 4.5, length: 14, width: 3, least: 6, tell: 30, speed: 0.7, front: 1.6, high: 2.6, lag: 1, damage: 10, push: 0.9, ahead: 0.25, lift: 0.5, stuck: 40 },
+  /** `high`: feet this far above the ground are over it. */
+  sweep: { radius: 4, tell: 14, pass: 4, high: 0.45, damage: 8, push: 0.6, lift: 0.35, length: 44 },
+  /** The ring runs `speed` blocks in a tick. It is chosen for prey nearer than `from`. */
+  bell: { from: 8.5, reach: 9, tell: 20, speed: 0.5, high: 0.3, damage: 6, push: 0.15, lift: 0.7, length: 46 },
+  /** For players between `from` and `reach`. The pull lasts `pull` ticks, a tug at every `every`, `force` for every block that is left, between `least` and `most`. */
+  noose: { from: 6, reach: 14, tell: 12, width: 0.9, damage: 3, pull: 17, every: 4, to: 2.8, force: 0.13, least: 0.25, most: 1.1, lift: 0.3, length: 48, hand: { up: 2.7, left: 1.1 } },
+  axe: { reach: 5, width: 1.5, tell: 20, damage: 9, push: 0.5, lift: 0.3, length: 48 },
+  drop: { from: 3.4, radius: 4, tell: 24, damage: 9, push: 0.5, lift: 0.45, length: 56 },
+  /** The Narrow Gate, once at each of these shares of its health. */
+  gate: {
+    at: [0.5, 0.2],
+    radius: 12, hands: 14, eye: 13, eyeAt: { up: 3.4, ahead: 0.8 }, open: 30, lasts: 300,
+    every: 25, tell: 20, fall: 8, hit: 2, high: 2.2, damage: 8, push: 0.5, lift: 0.4, keep: 5, sink: 25,
+    seals: 3, inset: [11, 9, 7], kneel: 80,
+    shows: 40, // a light over every seal, this often
+    /** Whoever was inside and is no more than `lost` beyond the ring is led back; a hand that stands there cannot be walked through. */
+    back: { every: 4, slack: 0.4, lost: 6, force: 0.45, more: 0.06, lift: 0.12 }, solid: { radius: 0.8, force: 0.18 },
+  },
+  flinch: 18,
+  /** What falls when, after its death: the arms one by one, the plinth, the two halves, and then the dust settles. */
+  ruin: { arms: 15, each: 5, plinth: 46, split: 66, gone: 80 },
+};
 // </ganesha>
 
 // <tools>

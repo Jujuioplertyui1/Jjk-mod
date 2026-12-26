@@ -1,0 +1,70 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:mimic",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mimic"
+      },
+      "geometry": {
+        "default": "geometry.jjk.mimic"
+      },
+      "animations": {
+        "sit": "animation.jjk.mimic.sit",
+        "man_idle": "animation.jjk.mimic.man_idle",
+        "shuffle": "animation.jjk.mimic.shuffle",
+        "reveal": "animation.jjk.mimic.reveal",
+        "man_reveal": "animation.jjk.mimic.man_reveal",
+        "snap": "animation.jjk.mimic.snap",
+        "idle": "animation.jjk.mimic.idle",
+        "walk": "animation.jjk.mimic.walk",
+        "bite": "animation.jjk.mimic.bite",
+        "tongue": "animation.jjk.mimic.tongue",
+        "shut": "animation.jjk.mimic.shut",
+        "trick": "animation.jjk.mimic.trick",
+        "found": "animation.jjk.mimic.found",
+        "stagger": "animation.jjk.mimic.stagger",
+        "choke": "animation.jjk.mimic.choke",
+        "fade": "animation.jjk.mimic.fade",
+        "die": "animation.jjk.mimic.die",
+        "look": "animation.jjk.mimic.look",
+        "hurt": "animation.jjk.mimic.hurt",
+        "body": "controller.animation.jjk.mimic.body"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.seed = math.random(0.0, 60.0);",
+          "variable.mood = 0.0;",
+          "variable.man = 0.0;",
+          "variable.t = 0.0;",
+          "variable.walk = 0.0;",
+          "variable.gait = 0.0;",
+          "variable.watch = 0.0;",
+          "variable.reach = 3.0;",
+          "variable.hit = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.mood = query.property('jjk:mood');",
+          "variable.man = query.property('jjk:guise');",
+          "variable.t = query.life_time + variable.seed;",
+          "variable.walk = variable.walk + query.ground_speed * query.delta_time / 1.5;",
+          "variable.gait = variable.gait + (math.clamp(query.ground_speed * 0.9, 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 9.0);",
+          "variable.watch = variable.watch + ((variable.mood == 3.0 || variable.mood == 6.0 ? 1.0 : 0.0) - variable.watch) * math.min(1.0, query.delta_time * 10.0);",
+          "variable.reach = query.property('jjk:reach') * 0.516 + 0.097;",
+          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
+        ],
+        "animate": ["body", { "look": "variable.watch * query.is_alive" }, { "hurt": "variable.hit > 0.0 && variable.mood > 1.0 && query.is_alive" }]
+      },
+      "render_controllers": [
+        "controller.render.jjk.mimic"
+      ],
+      "spawn_egg": {
+        "base_color": "#594F3B",
+        "overlay_color": "#C8F04A"
+      }
+    }
+  }
+}

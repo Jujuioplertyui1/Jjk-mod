@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:mimic_shell",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/mimic"
+      },
+      "geometry": {
+        "default": "geometry.jjk.mimic"
+      },
+      "animations": {
+        "sit": "animation.jjk.mimic.sit",
+        "crumble": "animation.jjk.mimic.crumble",
+        "body": "controller.animation.jjk.mimic_shell.body"
+      },
+      "scripts": {
+        "initialize": ["variable.mood = 0.0;", "variable.t = 0.0;"],
+        "pre_animation": ["variable.mood = query.property('jjk:mood');", "variable.t = 0.0;"],
+        "animate": ["body"]
+      },
+      "render_controllers": [
+        "controller.render.jjk.mimic_shell"
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 /**
  * Two kinds of curses after the same players at once, with every technique, the tools, dashes and answered questions in between.
  * Afterwards everybody is free, nothing of anybody remains, and no combination takes a healthy player down within one second.
- *   PAIR=mimic+lurker node --test dev/tests/together.test.mjs      only that pair
+ *   PAIR=lurker+mimic node --test dev/tests/together.test.mjs      only that pair, in any order
  */
 import test from "node:test";
 import { existsSync } from "node:fs";
@@ -42,9 +42,9 @@ async function fight(a, b, seed) {
   let burst = 0; for (const [t, id] of hurt) burst = Math.max(burst, hurt.filter((h) => h[1] === id && h[0] >= t && h[0] < t + 20).reduce((s, h) => s + h[2], 0)); return burst;
 }
 
-const out = [];
+const out = [], WANTED = process.env.PAIR?.split("+").sort().join("+");
 for (const [i, a] of TYPES.entries()) for (const b of TYPES.slice(i)) {
-  const name = `${a.slice(4)}+${b.slice(4)}`; if (process.env.PAIR && process.env.PAIR !== name) continue;
+  const name = `${a.slice(4)}+${b.slice(4)}`; if (WANTED && WANTED !== name.split("+").sort().join("+")) continue;
   test(`${name} at once`, async () => { let worst = 0; for (let s = 1; s <= 3; s++) worst = Math.max(worst, await fight(a, b, s)); out.push(`${name} ${Math.round(worst * 10) / 10}`); assert.ok(worst < 20, `${worst} damage within one second`); });
 }
-test("together: the most damage within one second", () => process.stdout.write(`# together, damage within 20 ticks while standing still: ${out.join(", ")}\n`));
+test("together: the most damage within one second", () => { assert.ok(out.length, `no pair ${process.env.PAIR}`); process.stdout.write(`# together, damage within 20 ticks while standing still: ${out.join(", ")}\n`); });

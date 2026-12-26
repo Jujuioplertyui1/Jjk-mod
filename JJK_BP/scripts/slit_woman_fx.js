@@ -1,0 +1,200 @@
+/** What the Slit-Mouthed Woman looks and sounds like: hair, thin cuts, rust, and heels on an empty road. Small and sharp, never red. */
+import { heading, yawOf } from "./brain.js";
+import { at, between, breakGround, dirVars, dist, emit, extra, floorUnder, later, safe, shake, sound, unit, up, warnLane } from "./fx_kit.js";
+
+/** @typedef {import("@minecraft/server").Dimension} Dimension */
+/** @typedef {import("@minecraft/server").Entity} Entity */
+/** @typedef {import("@minecraft/server").Vector3} Vector3 */
+
+const MOUTH = 1.95; // blocks above her feet
+const NECK = 1.45;
+const across = (/** @type {Vector3} */ way) => ({ x: -way.z, y: 0, z: way.x });
+
+/** Somebody is standing there. @param {Dimension} dim @param {Vector3} loc */
+export function arrive(dim, loc) {
+  sound(dim, "slit_woman_hush", loc, 1.7);
+  emit(dim, "slit_woman_gather", up(loc, 1.2));
+  extra(dim, "slit_woman_strand", up(loc, 1.2));
+}
+
+/** One step of a narrow heel. @param {Dimension} dim @param {Vector3} loc @param {number} [volume] */
+export function heel(dim, loc, volume = 1.5) {
+  sound(dim, "slit_woman_heel", loc, volume);
+}
+
+/** The question. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way */
+export function asks(dim, loc, way) {
+  sound(dim, "slit_woman_ask", loc, 1);
+  later(8, () => extra(dim, "slit_woman_breath", at(up(loc, MOUTH), way, 0.3), dirVars(way)));
+}
+
+/** The mask comes down; the mouth is bare after most of a second. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way */
+export function unmask(dim, loc, way) {
+  sound(dim, "slit_woman_unmask", loc, 1.2);
+  later(19, () => emit(dim, "slit_woman_glare", at(up(loc, MOUTH), way, 0.35), { s: 0.55 }));
+}
+
+/** Neither yes nor no. @param {Dimension} dim @param {Vector3} loc */
+export function puzzled(dim, loc) {
+  sound(dim, "slit_woman_hum", up(loc, MOUTH), 1);
+}
+
+/** Something sweet changes hands. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way */
+export function takes(dim, loc, way) {
+  sound(dim, "slit_woman_sweet", loc, 1);
+  emit(dim, "slit_woman_crumb", at(up(loc, 1.2), way, 0.8));
+}
+
+/** The head falls to one side. @param {Dimension} dim @param {Vector3} loc */
+export function crack(dim, loc) {
+  sound(dim, "slit_woman_crack", up(loc, MOUTH), 1.6);
+}
+
+/** The jaw drops much too far. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way */
+export function scream(dim, loc, way) {
+  const mouth = at(up(loc, MOUTH - 0.1), way, 0.5);
+  sound(dim, "slit_woman_scream", mouth, 2.4);
+  emit(dim, "slit_woman_glare", mouth, { s: 1.3 });
+  for (const wait of [0, 6, 12]) later(wait, () => emit(dim, "slit_woman_cry", mouth, dirVars(way)));
+  extra(dim, "slit_woman_strand", up(loc, 1.3));
+  shake(dim, loc, 12, 0.12, 0.7);
+}
+
+/** The shears open: the sound that means "now". @param {Dimension} dim @param {Vector3} loc @param {number} [pitch] */
+export function open(dim, loc, pitch = 1) {
+  sound(dim, "slit_woman_open", up(loc, NECK), 1.3, pitch);
+}
+
+/** They shut at the height of a neck. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way */
+export function snip(dim, loc, way) {
+  const bite = at(up(loc, NECK), way, 1.7);
+  sound(dim, "slit_woman_snip", bite, 1.6);
+  emit(dim, "slit_woman_cut", bite, { ...dirVars(across(way)), s: 2.6 });
+  emit(dim, "slit_woman_spark", bite);
+  extra(dim, "slit_woman_rust", bite);
+}
+
+/** It got somebody. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way the way the blade went */
+export function wound(dim, loc, way) {
+  emit(dim, "slit_woman_cut", up(loc, 1.2), { ...dirVars(unit({ x: way.x, y: 0.5, z: way.z })), s: 1 });
+  extra(dim, "slit_woman_spark", up(loc, 1.2), { share: 0.6 });
+}
+
+/** She comes apart. @param {Dimension} dim @param {Vector3} loc */
+export function apart(dim, loc) {
+  sound(dim, "slit_woman_apart", up(loc, 1), 1.3);
+  later(4, () => {
+    emit(dim, "slit_woman_apart", up(loc, 1.1));
+    extra(dim, "slit_woman_strand", up(loc, 1.1));
+  });
+}
+
+/** And is behind you: one click of a heel tells it, and a path that runs on under your feet. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way @param {number} long @param {number} wide @param {number} ticks */
+export function behind(dim, loc, way, long, wide, ticks) {
+  heel(dim, loc, 2.2);
+  warnLane(dim, loc, way, long, wide, ticks);
+  emit(dim, "slit_woman_gather", up(loc, 1.1));
+  later(3, () => open(dim, loc, 1.12));
+}
+
+/** @param {Dimension} dim @param {Vector3} loc @param {Vector3} way @param {number} long @param {number} wide @param {number} ticks */
+export function aims(dim, loc, way, long, wide, ticks) {
+  open(dim, loc, 0.86);
+  warnLane(dim, loc, way, long, wide, ticks);
+}
+
+/** The shears on their way. The model only shows them; the script decides whom they hit. @param {Dimension} dim @param {Vector3} loc @param {Vector3} way @returns {Entity | undefined} */
+export function shears(dim, loc, way) {
+  sound(dim, "slit_woman_throw", loc, 1.6);
+  try {
+    return dim.spawnEntity("jjk:slit_woman_shears", loc, { initialRotation: yawOf(way) });
+  } catch {
+    return undefined; // the chunk is not there any more; the throw goes on without a picture
+  }
+}
+
+/** Pushed from tick to tick, so that they glide in between; only put in place when they have strayed. @param {Entity | undefined} model @param {Vector3} to @param {number} tick */
+export function carry(model, to, tick) {
+  if (!model?.isValid) return;
+  safe(() => {
+    const here = model.location;
+    if (dist(here, to) > 1.8) return model.teleport(to);
+    model.clearVelocity();
+    model.applyImpulse(between(here, to));
+  });
+  if (tick % 2 === 0) extra(model.dimension, "slit_woman_rust", to, { share: 0.35 });
+  if (tick % 5 === 0) sound(model.dimension, "slit_woman_whirl", to, 1.4);
+}
+
+/** Tips in the ground, for a moment. @param {Dimension} dim @param {Entity | undefined} model @param {Vector3} loc @returns {Vector3} where they stand */
+export function sticks(dim, model, loc) {
+  const place = floorUnder(dim, loc, 4)?.at ?? loc;
+  safe(() => {
+    if (!model?.isValid) return;
+    model.clearVelocity();
+    model.teleport(place);
+    model.triggerEvent("jjk:stick");
+  });
+  sound(dim, "slit_woman_stick", place, 1.6);
+  breakGround(dim, place, 0.45, undefined, 0.4);
+  emit(dim, "slit_woman_rust", up(place, 0.4));
+  return place;
+}
+
+/** They remember whose they are. @param {Dimension} dim @param {Entity | undefined} model @param {Vector3} loc in the air above it */
+export function returns(dim, model, loc) {
+  sound(dim, "slit_woman_throw", loc, 1.6, 1.12);
+  safe(() => {
+    if (!model?.isValid) return;
+    model.triggerEvent("jjk:loose");
+    model.teleport(loc);
+  });
+}
+
+/** @param {Dimension} dim @param {Vector3} loc @param {Vector3} way */
+export function caught(dim, loc, way) {
+  const palm = at(up(loc, 1.4), way, 0.8);
+  sound(dim, "slit_woman_catch", palm, 1.3);
+  emit(dim, "slit_woman_spark", palm);
+}
+
+/** They never came back: broken off, or she is gone. @param {Entity | undefined} model */
+export function lost(model) {
+  if (!model?.isValid) return;
+  emit(model.dimension, "slit_woman_rust", model.location);
+  safe(() => model.remove());
+}
+
+/** One of three cuts is about to run down this path. @param {Dimension} dim @param {Vector3} from @param {Vector3} way @param {number} long @param {number} wide @param {number} ticks @param {number} turn 0, 1, 2 */
+export function draws(dim, from, way, long, wide, ticks, turn) {
+  open(dim, from, 1 + 0.09 * turn);
+  warnLane(dim, from, way, long, wide, ticks);
+}
+
+/** The cut itself: a pale line, knee-high and neck-high. @param {Dimension} dim @param {Vector3} from @param {Vector3} way @param {number} long */
+export function cut(dim, from, way, long) {
+  const middle = at(from, way, long / 2);
+  sound(dim, "slit_woman_cut", middle, 2);
+  for (const high of [0.45, 1.3]) emit(dim, "slit_woman_cut", up(middle, high), { ...dirVars(way), s: long });
+  for (let far = 2; far < long; far += 4) emit(dim, "slit_woman_spark", up(at(from, way, far), 0.2), { share: 0.7 });
+}
+
+/** The flash knocks them out of her hand. @param {Dimension} dim @param {Vector3} loc */
+export function drops(dim, loc) {
+  sound(dim, "slit_woman_drop", loc, 1.5);
+  emit(dim, "slit_woman_rust", up(loc, 0.2));
+}
+
+/** There is nobody there. @param {Dimension} dim @param {Vector3} loc */
+export function fades(dim, loc) {
+  sound(dim, "slit_woman_fade", up(loc, 1), 1.2);
+  later(9, () => emit(dim, "slit_woman_strand", up(loc, 1.2)));
+  later(14, () => extra(dim, "slit_woman_apart", up(loc, 1.1), { share: 0.6, s: 0.8 }));
+}
+
+/** Strands of hair, and an empty coat. @param {Dimension} dim @param {Vector3} loc @param {Vector3} from who it was */
+export function falls(dim, loc, from) {
+  emit(dim, "slit_woman_cry", up(loc, MOUTH), { ...dirVars(heading(from, loc)), share: 0.4, s: 0.7 });
+  later(5, () => emit(dim, "slit_woman_apart", up(loc, 1.2)));
+  later(9, () => emit(dim, "slit_woman_strand", up(loc, 1)));
+}

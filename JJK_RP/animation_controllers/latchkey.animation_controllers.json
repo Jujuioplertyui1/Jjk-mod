@@ -1,0 +1,494 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jjk.latchkey.body": {
+      "initial_state": "house",
+      "states": {
+        "house": {
+          "animations": ["house"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.05
+        },
+        "waking": {
+          "animations": ["wake"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "awake": {
+          "animations": [
+            { "idle": "1.0 - variable.gait" },
+            { "walk": "variable.gait" }
+          ],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.12
+        },
+        "slamming_left": {
+          "animations": [
+            { "slam_l_near": "math.max(0.0, 1.0 - 2.0 * variable.far)" },
+            { "slam_l_middle": "1.0 - math.abs(2.0 * variable.far - 1.0)" },
+            { "slam_l_far": "math.max(0.0, 2.0 * variable.far - 1.0)" }
+          ],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "slamming_right": {
+          "animations": [
+            { "slam_r_near": "math.max(0.0, 1.0 - 2.0 * variable.far)" },
+            { "slam_r_middle": "1.0 - math.abs(2.0 * variable.far - 1.0)" },
+            { "slam_r_far": "math.max(0.0, 2.0 * variable.far - 1.0)" }
+          ],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "reaching": {
+          "animations": ["reach"],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.05
+        },
+        "swallowing": {
+          "animations": ["swallow"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "full": "variable.mood == 6.0 && query.all_animations_finished" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.08
+        },
+        "full": {
+          "animations": [
+            "full",
+            { "heavy": "1.0 - variable.gait" },
+            { "trudge": "variable.gait" }
+          ],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.05
+        },
+        "spitting": {
+          "animations": ["spit"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "tolling": {
+          "animations": ["curfew"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "knocking": {
+          "animations": ["knock"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.1
+        },
+        "lunging": {
+          "animations": ["lunge"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.08
+        },
+        "shutting": {
+          "animations": ["door_hit"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.2
+        },
+        "coughing": {
+          "animations": ["cough"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "staggering": {
+          "animations": ["stagger"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "straightening": {
+          "animations": ["shutter"],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "closing": {
+          "animations": ["polite"],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "wiping": "variable.mood == 16.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "wiping": {
+          "animations": ["wipe"],
+          "particle_effects": [
+            { "effect": "smoke", "locator": "smoke" }
+          ],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "house": "variable.mood == 0.0" },
+            { "waking": "variable.mood == 1.0" },
+            { "awake": "variable.mood == 2.0" },
+            { "slamming_left": "variable.mood == 3.0" },
+            { "slamming_right": "variable.mood == 4.0" },
+            { "reaching": "variable.mood == 5.0" },
+            { "swallowing": "variable.mood == 6.0" },
+            { "spitting": "variable.mood == 7.0" },
+            { "tolling": "variable.mood == 8.0" },
+            { "knocking": "variable.mood == 9.0" },
+            { "lunging": "variable.mood == 10.0" },
+            { "shutting": "variable.mood == 11.0" },
+            { "coughing": "variable.mood == 12.0" },
+            { "staggering": "variable.mood == 13.0" },
+            { "straightening": "variable.mood == 14.0" },
+            { "closing": "variable.mood == 15.0" },
+            { "fading": "variable.mood == 17.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "fading": {
+          "animations": ["fade"],
+          "transitions": [
+            { "dying": "!query.is_alive" }
+          ]
+        },
+        "dying": {
+          "animations": ["die"],
+          "transitions": [
+            { "awake": "query.is_alive" }
+          ]
+        }
+      }
+    }
+  }
+}

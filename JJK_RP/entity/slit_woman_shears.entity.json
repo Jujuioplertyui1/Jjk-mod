@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:slit_woman_shears",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/entity/slit_woman_shears" },
+      "geometry": { "default": "geometry.jjk.slit_woman_shears" },
+      "animations": {
+        "fly": "animation.jjk.slit_woman_shears.fly",
+        "stuck": "animation.jjk.slit_woman_shears.stuck",
+        "flight": "controller.animation.jjk.slit_woman_shears.flight"
+      },
+      "scripts": {
+        "animate": [ "flight" ]
+      },
+      "render_controllers": [ "controller.render.jjk.slit_woman_shears" ]
+    }
+  }
+}

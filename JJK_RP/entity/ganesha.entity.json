@@ -1,0 +1,60 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:ganesha",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/entity/ganesha" },
+      "geometry": { "default": "geometry.jjk.ganesha" },
+      "animations": {
+        "idle": "animation.jjk.ganesha.idle",
+        "walk": "animation.jjk.ganesha.walk",
+        "rise": "animation.jjk.ganesha.rise",
+        "brace": "animation.jjk.ganesha.brace",
+        "charge": "animation.jjk.ganesha.charge",
+        "stuck": "animation.jjk.ganesha.stuck",
+        "sweep": "animation.jjk.ganesha.sweep",
+        "bell": "animation.jjk.ganesha.bell",
+        "noose": "animation.jjk.ganesha.noose",
+        "axe": "animation.jjk.ganesha.axe",
+        "drop": "animation.jjk.ganesha.drop",
+        "gate": "animation.jjk.ganesha.gate",
+        "open": "animation.jjk.ganesha.open",
+        "kneel": "animation.jjk.ganesha.kneel",
+        "flinch": "animation.jjk.ganesha.flinch",
+        "sink": "animation.jjk.ganesha.sink",
+        "die": "animation.jjk.ganesha.die",
+        "drift": "animation.jjk.ganesha.drift",
+        "look": "animation.jjk.ganesha.look",
+        "hurt": "animation.jjk.ganesha.hurt",
+        "body": "controller.animation.jjk.ganesha.body"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.seed = math.random(0.0, 60.0);",
+          "variable.shown = 0.0;",
+          "variable.mood = 0.0;",
+          "variable.t = 0.0;",
+          "variable.walk = 0.0;",
+          "variable.gait = 0.0;",
+          "variable.watch = 0.0;",
+          "variable.hit = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.mood = query.property('jjk:mood');",
+          "variable.shown = query.life_time > 0.12 ? 1.0 : 0.0;",
+          "variable.t = query.life_time + variable.seed;",
+          "variable.walk = variable.walk + query.ground_speed * query.delta_time / 1.375;",
+          "variable.gait = variable.gait + (math.clamp(query.ground_speed * 1.6, 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 5.0);",
+          "variable.watch = variable.watch + ((variable.mood == 0.0 ? 1.0 : 0.0) - variable.watch) * math.min(1.0, query.delta_time * 4.0);",
+          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
+        ],
+        "scale": "variable.shown",
+        "animate": [{ "drift": "query.is_alive" }, "body", { "look": "variable.watch * query.is_alive" }, { "hurt": "variable.hit > 0.0 && query.is_alive" }]
+      },
+      "render_controllers": ["controller.render.jjk.ganesha"],
+      "particle_effects": { "gaze": "jjk:ganesha_gaze" },
+      "spawn_egg": { "base_color": "#565B4E", "overlay_color": "#C8F04A" }
+    }
+  }
+}

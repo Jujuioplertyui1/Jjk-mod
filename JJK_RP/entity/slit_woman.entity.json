@@ -1,0 +1,71 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:slit_woman",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/entity/slit_woman" },
+      "geometry": { "default": "geometry.jjk.slit_woman" },
+      "animations": {
+        "alive": "animation.jjk.slit_woman.alive",
+        "idle": "animation.jjk.slit_woman.idle",
+        "walk": "animation.jjk.slit_woman.walk",
+        "ask": "animation.jjk.slit_woman.ask",
+        "unmask": "animation.jjk.slit_woman.unmask",
+        "grin": "animation.jjk.slit_woman.grin",
+        "confused": "animation.jjk.slit_woman.confused",
+        "sweet": "animation.jjk.slit_woman.sweet",
+        "fix": "animation.jjk.slit_woman.fix",
+        "fade": "animation.jjk.slit_woman.fade",
+        "reveal": "animation.jjk.slit_woman.reveal",
+        "rage": "animation.jjk.slit_woman.rage",
+        "ready": "animation.jjk.slit_woman.ready",
+        "run": "animation.jjk.slit_woman.run",
+        "snip": "animation.jjk.slit_woman.snip",
+        "apart": "animation.jjk.slit_woman.apart",
+        "behind": "animation.jjk.slit_woman.behind",
+        "throw": "animation.jjk.slit_woman.throw",
+        "empty": "animation.jjk.slit_woman.empty",
+        "catch": "animation.jjk.slit_woman.catch",
+        "cuts": "animation.jjk.slit_woman.cuts",
+        "spent": "animation.jjk.slit_woman.spent",
+        "stagger": "animation.jjk.slit_woman.stagger",
+        "hurt": "animation.jjk.slit_woman.hurt",
+        "die": "animation.jjk.slit_woman.die",
+        "bare": "animation.jjk.slit_woman.bare",
+        "look": "animation.jjk.slit_woman.look",
+        "body": "controller.animation.jjk.slit_woman.body"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.mood = 0.0;",
+          "variable.walk = 0.0;",
+          "variable.gait = 0.0;",
+          "variable.watch = 0.0;",
+          "variable.bare = 0.0;",
+          "variable.rage = 0.0;",
+          "variable.hit = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.mood = query.property('jjk:mood');",
+          "variable.walk = variable.walk + query.ground_speed * query.delta_time / (variable.mood == 10.0 ? 2.25 : 1.375);",
+          "variable.gait = variable.gait + (math.clamp(query.ground_speed * (variable.mood == 10.0 ? 0.4 : 1.1), 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 9.0);",
+          "variable.watch = variable.watch + ((variable.mood <= 2.0 || variable.mood == 4.0 || variable.mood == 10.0 || variable.mood == 15.0 ? 1.0 : 0.0) - variable.watch) * math.min(1.0, query.delta_time * 8.0);",
+          "variable.bare = variable.mood == 4.0 || (variable.mood > 9.0 && variable.mood < 20.0) ? 1.0 : (variable.mood == 3.0 || variable.mood == 8.0 || variable.mood == 9.0 ? variable.bare : 0.0);",
+          "variable.rage = query.property('jjk:rage') && variable.mood > 9.0 && variable.mood < 20.0;",
+          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
+        ],
+        "animate": [
+          "alive",
+          "body",
+          { "bare": "variable.bare" },
+          { "rage": "variable.rage && query.is_alive" },
+          { "look": "variable.watch * query.is_alive" },
+          { "hurt": "variable.hit > 0.0 && query.is_alive" }
+        ]
+      },
+      "render_controllers": [ "controller.render.jjk.slit_woman" ],
+      "spawn_egg": { "base_color": "#43323f", "overlay_color": "#e0dccf" }
+    }
+  }
+}

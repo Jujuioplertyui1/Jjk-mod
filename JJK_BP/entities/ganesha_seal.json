@@ -1,0 +1,115 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:ganesha_seal",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "jjk:stage": {
+          "type": "int",
+          "range": [
+            0,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "jjk:leaving": {
+        "minecraft:timer": {
+          "time": 1.0,
+          "looping": false,
+          "time_down_event": {
+            "event": "jjk:expire",
+            "target": "self"
+          }
+        }
+      },
+      "jjk:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:timer": {
+        "time": 19.5,
+        "looping": false,
+        "time_down_event": {
+          "event": "jjk:expire",
+          "target": "self"
+        }
+      },
+      "minecraft:type_family": {
+        "family": [
+          "curse_part",
+          "ganesha_seal"
+        ]
+      },
+      "minecraft:health": {
+        "value": 8,
+        "max": 8
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 1.2
+      },
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "width": 1.4,
+            "height": 1.7,
+            "pivot": [
+              0,
+              0.85,
+              0
+            ]
+          }
+        ]
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:transient": {},
+      "minecraft:conditional_bandwidth_optimization": {}
+    },
+    "events": {
+      "jjk:sink": {
+        "add": {
+          "component_groups": [
+            "jjk:leaving"
+          ]
+        },
+        "set_property": {
+          "jjk:stage": 1
+        }
+      },
+      "jjk:expire": {
+        "add": {
+          "component_groups": [
+            "jjk:gone"
+          ]
+        }
+      }
+    }
+  }
+}

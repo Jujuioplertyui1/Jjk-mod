@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jjk.slit_woman_shears.flight": {
+      "initial_state": "flying",
+      "states": {
+        "flying": {
+          "animations": [ "fly" ],
+          "transitions": [
+            { "stuck": "query.property('jjk:stuck')" }
+          ]
+        },
+        "stuck": {
+          "animations": [ "stuck" ],
+          "transitions": [
+            { "flying": "!query.property('jjk:stuck')" }
+          ]
+        }
+      }
+    }
+  }
+}

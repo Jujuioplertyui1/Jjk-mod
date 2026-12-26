@@ -192,7 +192,7 @@ export class Dimension {
     chkStr(id, "identifier"); this.#chk(loc); let ev = o.spawnEvent; const m = /^([\w:]+)(?:<([\w:]+)>)?$/.exec(id); if (m?.[2]) ev = m[2];
     const typeId = m[1].includes(":") ? m[1] : `minecraft:${m[1]}`;
     if (!typeId.startsWith("minecraft:") && !pack.entities.has(typeId)) throw new E.InvalidArgumentError(`Unknown entity ${typeId}`);
-    const e = new Ent(typeId, this, loc); $.entities.set(e.id, e); $.counts.spawns++; if (ev) e.event(ev);
+    const e = new Ent(typeId, this, loc); if (o.initialRotation !== undefined) { chkNum(o.initialRotation, "initialRotation"); e.rot = { x: 0, y: o.initialRotation }; } $.entities.set(e.id, e); $.counts.spawns++; if (ev) e.event(ev);
     fire("entitySpawn", () => ({ entity: e.$h, cause: "Spawned" })); return e.$h;
   }
   spawnItem(it, loc) { const h = this.spawnEntity("minecraft:item", loc); raw(h).item = it; return h; }
@@ -343,7 +343,7 @@ class Ent {
       for (const g of as(s.add?.component_groups)) if (!this.groups.includes(g)) this.groups.push(g);
       for (const [k, v] of Object.entries(s.set_property ?? {})) if (typeof v !== "string") this.props.set(k, v);
       for (const x of s.sequence ?? []) run(x); if (s.randomize) run(s.randomize[0]); if (s.trigger && depth < 5) this.event(s.trigger.event ?? s.trigger, depth + 1); };
-    run(ev);
+    run(ev); if (this.riders.length && !this.comps()["minecraft:rideable"]) for (const r of [...this.riders]) dismount(r); // no seat any more
   }
   triggerEvent(n) { chkStr(n, "event"); this.event(n); }
   getComponent(n) {
@@ -393,7 +393,7 @@ const setDyn = (m, k, v) => {
   chkStr(k, "identifier"); if (v === undefined || v === null) { m.delete(k); return; }
   if (!["string", "number", "boolean", "object"].includes(typeof v)) throw new TypeError("bad dynamic property"); if (typeof v === "string" && Buffer.byteLength(v) > 32767) throw new E.ArgumentOutOfBoundsError("dynamic property string too long"); m.set(k, v);
 };
-function moveTo(e, d, l) {
+function moveTo(e, d, l) { if (d !== e.dim) dismount(e);
   const from = e.dim, fl = { ...e.loc }; e.dim = d; e.loc = { x: l.x, y: l.y, z: l.z };
   if (from !== d && e.isPlayer) fire("playerDimensionChange", () => ({ player: e.$h, fromDimension: from.$h, toDimension: d.$h, fromLocation: fl, toLocation: { ...l } }));
 }

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:ganesha_seal",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/entity/ganesha_seal" },
+      "geometry": { "default": "geometry.jjk.ganesha_seal" },
+      "animations": {
+        "rise": "animation.jjk.ganesha_seal.rise",
+        "idle": "animation.jjk.ganesha_seal.idle",
+        "sink": "animation.jjk.ganesha_seal.sink",
+        "die": "animation.jjk.ganesha_seal.die",
+        "body": "controller.animation.jjk.ganesha_seal.body"
+      },
+      "scripts": {
+        "initialize": ["variable.seed = math.random(0.0, 60.0);", "variable.shown = 0.0;", "variable.t = 0.0;", "variable.stage = 0.0;", "variable.hit = 0.0;"],
+        "pre_animation": [
+          "variable.stage = query.property('jjk:stage');",
+          "variable.shown = query.life_time > 0.06 ? 1.0 : 0.0;",
+          "variable.t = query.life_time + variable.seed;",
+          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
+        ],
+        "scale": "variable.shown",
+        "animate": ["body"]
+      },
+      "render_controllers": ["controller.render.jjk.ganesha_seal"]
+    }
+  }
+}

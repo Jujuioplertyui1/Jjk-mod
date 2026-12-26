@@ -193,31 +193,65 @@ jjk.curse.lurker.how=...
 ## </lurker>
 ## <mimic>
 entity.jjk:mimic.name=Mimic
+entity.jjk:mimic_shell.name=Mimic
 item.spawn_egg.entity.jjk:mimic.name=Mimic Spawn Egg
-jjk.curse.mimic.hint=...
-jjk.curse.mimic.what=...
-jjk.curse.mimic.how=...
+jjk.curse.mimic.hint=A chest stands where nobody put one. In a village it may even look like a neighbour. Listen for wood that scrapes when you look away.
+jjk.curse.mimic.what=Born from small lies and from wanting something for nothing. It sits still as a chest, comes closer while nobody looks, and bites the hand that touches it. Look closely: the lock is a shut eye.
+jjk.curse.mimic.how=Strike it with a weapon or a move before you touch it: it lands on its back and takes half again as much damage. Step sideways out of its tongue. When it hides among copies, hit the one that breathes. And it can never leave an emerald on the ground alone.
 ## </mimic>
 ## <slit_woman>
 entity.jjk:slit_woman.name=Slit-Mouthed Woman
+entity.jjk:slit_woman_shears.name=Garden Shears
 item.spawn_egg.entity.jjk:slit_woman.name=Slit-Mouthed Woman Spawn Egg
-jjk.curse.slit_woman.hint=...
-jjk.curse.slit_woman.what=...
-jjk.curse.slit_woman.how=...
+jjk.curse.slit_woman.hint=Heels on an empty road at night. Somebody in a long coat stands in the dark and looks at you. Then she comes closer. She only wants to ask you something.
+jjk.curse.slit_woman.what=An old rumour that keeps walking because everybody keeps telling it. She wears a cloth mask, holds something behind her back and asks one person at a time. Under the mask, her mouth runs from ear to ear.
+jjk.curse.slit_woman.how=Say neither yes nor no: call her average, then walk off while she puzzles. Something sweet sends her away. In a fight, sneak under the snip. If heels click behind you, turn and hit her, or run. Sidestep her thrown shears and line cuts. Strike when she is out of breath, or has no shears.
+jjk.slit_woman.masked=A Woman in a Mask
+jjk.slit_woman.bare=She Takes Off the Mask
+jjk.slit_woman.ask.1=Excuse me... Am I pretty?
+jjk.slit_woman.ask.2=You there. Tell me. Am I pretty?
+jjk.slit_woman.ask.3=Such a quiet night. Am I pretty?
+jjk.slit_woman.ask.4=Look at me. Am I pretty?
+jjk.slit_woman.even.1=Even now?
+jjk.slit_woman.even.2=Even like this?
+jjk.slit_woman.yes.1=Yes
+jjk.slit_woman.yes.2=Yes, you are
+jjk.slit_woman.yes.3=You look lovely
+jjk.slit_woman.yes.4=Of course
+jjk.slit_woman.no.1=No
+jjk.slit_woman.no.2=No, sorry
+jjk.slit_woman.no.3=I don't think so
+jjk.slit_woman.no.4=Not really
+jjk.slit_woman.soso.1=You look average
+jjk.slit_woman.soso.2=Nothing special
+jjk.slit_woman.soso.3=So-so
+jjk.slit_woman.soso.4=Like anyone else
+jjk.slit_woman.sweet.1=Would you like a sweet?
+jjk.slit_woman.sweet.2=I have something sweet for you
+jjk.slit_woman.sweet.3=Here, this is for you
+jjk.slit_woman.same=Then I'll make you just like me.
+jjk.slit_woman.silent=She takes your silence for a no.
+jjk.slit_woman.thanks=She hides it in her coat and bows. +%1$s XP
+jjk.slit_woman.shrug=She shrugs and walks on.
 ## </slit_woman>
 ## <latchkey>
 entity.jjk:latchkey.name=Latchkey
 item.spawn_egg.entity.jjk:latchkey.name=Latchkey Spawn Egg
-jjk.curse.latchkey.hint=...
-jjk.curse.latchkey.what=...
-jjk.curse.latchkey.how=...
+action.interact.jjk.knock=Knock
+jjk.toast.latchkey_inside=Hit or jump to get out: %s more
+jjk.curse.latchkey.hint=A small crooked house stands in the dark where no house was. No light inside. Something knocks in there, three times, slowly, and waits for an answer.
+jjk.curse.latchkey.what=Every child who was ever left home alone, listening to the house. This is the house. It has come to fetch them, and it takes anybody. It shuts the door behind you because that is how you keep a child safe. Nobody ever told it the rest.
+jjk.curse.latchkey.how=Leave the ring before the hand falls. Jump over the arm on the ground, or step aside. Caught? Hit or jump 5 times, or let friends deal it 12 damage. After three bells it knocks behind you: turn round and hit the open door, and it is helpless for two seconds. While it sleeps, sneak: it hears footsteps from 9 blocks.
 ## </latchkey>
 ## <ganesha>
 entity.jjk:ganesha.name=Ganesha
+entity.jjk:ganesha_hand.name=Stone Hand
+entity.jjk:ganesha_seal.name=Seal of the Narrow Gate
+entity.jjk:ganesha_ruin.name=Ganesha
 item.spawn_egg.entity.jjk:ganesha.name=Ganesha Spawn Egg
-jjk.curse.ganesha.hint=...
-jjk.curse.ganesha.what=...
-jjk.curse.ganesha.how=...
+jjk.curse.ganesha.hint=The ground trembles, and a bell sounds twice, far off. Then something climbs out of level ground in the dark, carried on stone hands.
+jjk.curse.ganesha.what=This is not the god. It is a curse that grew out of everybody's dread of what stands in their way, and it put on the god's shape. Eight stone arms carry the idol. It never hurries, and nothing moves it aside.
+jjk.curse.ganesha.how=Step out of the marked lane: its charge goes through Infinity, then it is stuck for 2 seconds. Jump over the trunk and over the ring of the bell. At half health and again at a fifth, its eye opens: break the three seals at the edge, and it kneels for 4 seconds.
 ## </ganesha>
 
 ## <tools>

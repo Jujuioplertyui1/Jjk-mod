@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jjk.ganesha_hand.body": {
+      "initial_state": "rising",
+      "states": {
+        "rising": {
+          "animations": ["rise", "grasp"],
+          "transitions": [{ "falling": "variable.kind == 1.0" }, { "sinking": "variable.stage == 1.0" }],
+          "blend_transition": 0
+        },
+        "falling": {
+          "animations": ["turned", "fall"],
+          "transitions": [{ "leaving": "variable.stage == 1.0" }],
+          "blend_transition": 0.05
+        },
+        "sinking": {
+          "animations": ["grasp", "sink"],
+          "transitions": [{ "rising": "variable.stage == 0.0" }]
+        },
+        "leaving": {
+          "animations": ["turned", "sink"],
+          "transitions": [{ "falling": "variable.stage == 0.0" }]
+        }
+      }
+    }
+  }
+}

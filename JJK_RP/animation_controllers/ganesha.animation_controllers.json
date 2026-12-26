@@ -1,0 +1,316 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jjk.ganesha.body": {
+      "initial_state": "awake",
+      "states": {
+        "awake": {
+          "animations": [{ "idle": "1.0 - variable.gait" }, { "walk": "variable.gait" }],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.18
+        },
+        "rising": {
+          "animations": ["rise"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.25
+        },
+        "bracing": {
+          "animations": ["brace"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.08
+        },
+        "charging": {
+          "animations": ["charge"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.07
+        },
+        "stuck": {
+          "animations": ["stuck"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "sweeping": {
+          "animations": ["sweep"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "tolling": {
+          "animations": ["bell"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "roping": {
+          "animations": ["noose"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "chopping": {
+          "animations": ["axe"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "dropping": {
+          "animations": ["drop"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "opening": {
+          "animations": ["gate"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "open": "variable.mood == 10.0 && query.all_animations_finished" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.1
+        },
+        "open": {
+          "animations": ["open"],
+          "particle_effects": [{ "effect": "gaze", "locator": "eye" }],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "kneeling": {
+          "animations": ["kneel"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "flinching": "variable.mood == 12.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.3
+        },
+        "flinching": {
+          "animations": ["flinch"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "sinking": "variable.mood == 13.0" }
+          ],
+          "blend_transition": 0.15
+        },
+        "sinking": {
+          "animations": ["sink"],
+          "transitions": [
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood == 0.0" },
+            { "rising": "variable.mood == 1.0" },
+            { "bracing": "variable.mood == 2.0" },
+            { "charging": "variable.mood == 3.0" },
+            { "stuck": "variable.mood == 4.0" },
+            { "sweeping": "variable.mood == 5.0" },
+            { "tolling": "variable.mood == 6.0" },
+            { "roping": "variable.mood == 7.0" },
+            { "chopping": "variable.mood == 8.0" },
+            { "dropping": "variable.mood == 9.0" },
+            { "opening": "variable.mood == 10.0" },
+            { "kneeling": "variable.mood == 11.0" },
+            { "flinching": "variable.mood == 12.0" }
+          ],
+          "blend_transition": 0.1
+        },
+        "dying": {
+          "animations": ["die"],
+          "transitions": [{ "awake": "query.is_alive" }]
+        }
+      }
+    }
+  }
+}

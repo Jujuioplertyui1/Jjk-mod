@@ -1,0 +1,445 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:mimic",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "jjk:mood": { "type": "int", "range": [0, 11], "default": 0, "client_sync": true },
+        "jjk:guise": { "type": "int", "range": [0, 1], "default": 0, "client_sync": true },
+        "jjk:reach": { "type": "float", "range": [0.0, 12.0], "default": 6.0, "client_sync": true },
+        "jjk:tricks": { "type": "int", "range": [0, 2], "default": 0 },
+        "jjk:purse": { "type": "int", "range": [0, 16], "default": 0 }
+      }
+    },
+    "component_groups": {
+      "jjk:hiding": {
+        "minecraft:is_collidable": {}
+      },
+      "jjk:as_chest": {
+        "minecraft:collision_box": { "width": 0.9, "height": 0.9 },
+        "minecraft:custom_hit_test": { "hitboxes": [{ "width": 1, "height": 0.95, "pivot": [0, 0.475, 0] }] },
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": { "filters": { "test": "is_family", "subject": "other", "value": "player" }, "event": "jjk:tapped", "target": "self" },
+              "interact_text": "action.interact.opencontainer",
+              "cooldown": 1
+            }
+          ]
+        }
+      },
+      "jjk:as_man": {
+        "minecraft:collision_box": { "width": 0.6, "height": 1.9 },
+        "minecraft:custom_hit_test": { "hitboxes": [{ "width": 0.8, "height": 1.95, "pivot": [0, 0.975, 0] }] },
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": { "filters": { "test": "is_family", "subject": "other", "value": "player" }, "event": "jjk:tapped", "target": "self" },
+              "interact_text": "action.interact.trade",
+              "cooldown": 1
+            }
+          ]
+        }
+      },
+      "jjk:shuffling": {
+        "minecraft:timer": { "time": 0.7, "looping": false, "time_down_event": { "event": "jjk:settle", "target": "self" } }
+      },
+      "jjk:springing": {
+        "minecraft:timer": { "time": 1.7, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } }
+      },
+      "jjk:snapping": {
+        "minecraft:timer": { "time": 2.0, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } }
+      },
+      "jjk:hunting": {
+        "minecraft:movement": { "value": 0.29 },
+        "minecraft:knockback_resistance": { "value": 0.4 },
+        "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+        "minecraft:ambient_sound_interval": { "value": 5, "range": 7, "event_name": "ambient" },
+        "minecraft:attack": { "damage": 6 },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 2,
+          "attack_duration": 0.9,
+          "hit_delay_pct": 0.6,
+          "reach_multiplier": 2,
+          "speed_multiplier": 1.05,
+          "track_target": true,
+          "x_max_rotation": 60,
+          "y_max_head_rotation": 75
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": true,
+          "must_see_forget_duration": 6,
+          "scan_interval": 10,
+          "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "value": "player" }, "max_dist": 20 }]
+        },
+        "minecraft:behavior.look_at_target": { "priority": 6 }
+      },
+      "jjk:tonguing": {
+        "minecraft:timer": { "time": 2.8, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } }
+      },
+      "jjk:staggered": {
+        "minecraft:timer": { "time": 0.8, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } }
+      },
+      "jjk:caught": {
+        "minecraft:timer": { "time": 2.4, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } },
+        "minecraft:damage_sensor": { "triggers": [{ "cause": "fall", "deals_damage": "no" }, { "cause": "all", "damage_multiplier": 1.5 }] }
+      },
+      "jjk:choking": {
+        "minecraft:timer": { "time": 4.3, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } },
+        "minecraft:damage_sensor": { "triggers": [{ "cause": "fall", "deals_damage": "no" }, { "cause": "all", "damage_multiplier": 1.5 }] }
+      },
+      "jjk:tricking": {
+        "minecraft:timer": { "time": 8, "looping": false, "time_down_event": { "event": "jjk:wake", "target": "self" } },
+        "minecraft:collision_box": { "width": 0.9, "height": 0.9 },
+        "minecraft:custom_hit_test": { "hitboxes": [{ "width": 1, "height": 0.95, "pivot": [0, 0.475, 0] }] }
+      },
+      "jjk:leaving": {
+        "minecraft:timer": { "time": 20, "looping": false, "time_down_event": { "event": "jjk:hide", "target": "self" } },
+        "minecraft:movement": { "value": 0.2 },
+        "minecraft:knockback_resistance": { "value": 0.4 },
+        "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+        "minecraft:behavior.random_stroll": { "priority": 5, "speed_multiplier": 0.8, "interval": 20, "xz_dist": 6, "y_dist": 2 },
+        "minecraft:behavior.random_look_around": { "priority": 7 }
+      },
+      "jjk:fading": {
+        "minecraft:timer": { "time": 0.9, "looping": false, "time_down_event": { "event": "jjk:vanish", "target": "self" } }
+      },
+      "jjk:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": ["mimic", "curse", "monster", "mob"]
+      },
+      "minecraft:health": {
+        "value": 50,
+        "max": 50
+      },
+      "minecraft:collision_box": {
+        "width": 0.95,
+        "height": 1.7
+      },
+      "minecraft:custom_hit_test": {
+        "hitboxes": [{ "width": 1.4, "height": 2, "pivot": [0, 1, 0] }]
+      },
+      "minecraft:follow_range": {
+        "value": 24,
+        "max": 24
+      },
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "can_pass_doors": true
+      },
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 0.5625
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:nameable": {},
+      "minecraft:damage_sensor": {
+        "triggers": [{ "cause": "fall", "deals_damage": "no" }]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [{ "filters": { "test": "in_lava", "subject": "self", "value": true }, "cause": "lava", "damage_per_tick": 4 }]
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 5 : 0"
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": { "min_distance": 32, "max_distance": 56 }
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:environment_sensor": {
+        "triggers": [
+          {
+            "filters": {
+              "all_of": [{ "test": "is_difficulty", "value": "peaceful" }, { "test": "int_property", "domain": "jjk:mood", "operator": "!=", "value": 7 }]
+            },
+            "event": "jjk:fade"
+          }
+        ]
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": [{ "filters": { "test": "is_family", "subject": "other", "operator": "!=", "value": "curse" }, "max_dist": 24 }]
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": { "component_groups": ["jjk:hiding", "jjk:as_chest"] }
+      },
+      "jjk:dress": {
+        "remove": { "component_groups": ["jjk:as_chest"] },
+        "add": { "component_groups": ["jjk:as_man"] },
+        "set_property": { "jjk:guise": 1 }
+      },
+      "jjk:tapped": {},
+      "jjk:shuffle": {
+        "add": { "component_groups": ["jjk:shuffling"] },
+        "set_property": { "jjk:mood": 1 }
+      },
+      "jjk:settle": {
+        "remove": { "component_groups": ["jjk:shuffling"] },
+        "set_property": { "jjk:mood": 0 }
+      },
+      "jjk:spring": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:springing"] },
+        "set_property": { "jjk:mood": 2 }
+      },
+      "jjk:wake": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:hunting"] },
+        "set_property": { "jjk:mood": 3, "jjk:guise": 0 }
+      },
+      "jjk:tongue": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:tonguing"] },
+        "set_property": { "jjk:mood": 4, "jjk:guise": 0 }
+      },
+      "jjk:flinch": {
+        "first_valid": [
+          { "filters": { "test": "int_property", "domain": "jjk:mood", "value": 7 } },
+          {
+            "filters": { "any_of": [{ "test": "int_property", "domain": "jjk:mood", "value": 0 }, { "test": "int_property", "domain": "jjk:mood", "value": 1 }] },
+            "trigger": "jjk:found"
+          },
+          {
+            "remove": {
+              "component_groups": [
+                "jjk:hiding",
+                "jjk:as_chest",
+                "jjk:as_man",
+                "jjk:shuffling",
+                "jjk:springing",
+                "jjk:hunting",
+                "jjk:tonguing",
+                "jjk:leaving",
+                "jjk:caught",
+                "jjk:tricking",
+                "jjk:choking",
+                "jjk:snapping"
+              ]
+            },
+            "add": { "component_groups": ["jjk:staggered"] },
+            "set_property": { "jjk:mood": 5, "jjk:guise": 0 }
+          }
+        ]
+      },
+      "jjk:leave": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:leaving"] },
+        "set_property": { "jjk:mood": 6, "jjk:guise": 0 }
+      },
+      "jjk:found": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:caught"] },
+        "set_property": { "jjk:mood": 8, "jjk:guise": 0 }
+      },
+      "jjk:shut": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:tricking"] },
+        "set_property": { "jjk:mood": 9, "jjk:guise": 0 }
+      },
+      "jjk:choke": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:choking"] },
+        "set_property": { "jjk:mood": 10, "jjk:guise": 0 }
+      },
+      "jjk:snap": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking"
+          ]
+        },
+        "add": { "component_groups": ["jjk:snapping"] },
+        "set_property": { "jjk:mood": 11, "jjk:guise": 0 }
+      },
+      "jjk:hide": {
+        "remove": {
+          "component_groups": [
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:hiding", "jjk:as_chest"] },
+        "set_property": { "jjk:mood": 0, "jjk:guise": 0 }
+      },
+      "jjk:fade": {
+        "remove": {
+          "component_groups": [
+            "jjk:hiding",
+            "jjk:as_chest",
+            "jjk:as_man",
+            "jjk:shuffling",
+            "jjk:springing",
+            "jjk:hunting",
+            "jjk:tonguing",
+            "jjk:staggered",
+            "jjk:leaving",
+            "jjk:caught",
+            "jjk:tricking",
+            "jjk:choking",
+            "jjk:snapping"
+          ]
+        },
+        "add": { "component_groups": ["jjk:fading"] },
+        "set_property": { "jjk:mood": 7, "jjk:guise": 0 }
+      },
+      "jjk:vanish": {
+        "add": { "component_groups": ["jjk:gone"] }
+      }
+    }
+  }
+}
