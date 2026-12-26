@@ -819,6 +819,7 @@ export function registerLurker() {
 
     hurt(mind, { attacker }) {
       const { entity, data: me } = mind;
+      if (entity.getProperty("jjk:mood") === MOOD.fading) return; // it is on its way out
       const now = system.currentTick;
       me.reel = now + REEL;
       me.seenAt = now;
@@ -838,6 +839,7 @@ export function registerLurker() {
     /** A Black Flash close by. */
     flinch(mind) {
       const { entity, data: me } = mind;
+      if (entity.getProperty("jjk:mood") === MOOD.fading) return;
       if (!mind.doing && me.mood === MOOD.hiding) entity.triggerEvent("jjk:startle");
       else if (me.below || isDoing(mind, "dig")) topple(mind);
       else if (me.mood !== MOOD.startled && !isDoing(mind, "topple")) stagger(mind);

@@ -516,7 +516,8 @@
             "fade"
           ],
           "transitions": [
-            { "dying": "!query.is_alive" }
+            { "dying": "!query.is_alive" },
+            { "awake": "variable.mood != 7.0" }
           ],
           "blend_transition": 0.1
         },

@@ -278,6 +278,28 @@
             ]
           }
         }
+      },
+      "jjk:ganesha_seal": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": "",
+          "death": ""
+        }
+      },
+      "jjk:mimic_shell": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": "",
+          "death": ""
+        }
       }
     }
   }

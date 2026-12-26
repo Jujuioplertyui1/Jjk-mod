@@ -215,5 +215,5 @@ SOUNDS = dict(
 # nothing above 10 kHz in these: they are stored at half the rate
 DULL = {"mimic_scrape", "mimic_creak", "mimic_worry", "mimic_load", "mimic_slide", "mimic_breath", "mimic_ambient", "mimic_choke", "mimic_wind", "mimic_step", "mimic_death"}
 # What the game plays by itself: event = (sound, volume, lowest and highest pitch)
-VOICES = {"mimic": {"ambient": ("mimic_ambient", .7, .9, 1.1), "attack.strong": ("mimic_wind", .9, .95, 1.1), "attack": ("mimic_jaws", .9, .9, 1.1),
+VOICES = {"mimic_shell": {"hurt": None, "death": None}, "mimic": {"ambient": ("mimic_ambient", .7, .9, 1.1), "attack.strong": ("mimic_wind", .9, .95, 1.1), "attack": ("mimic_jaws", .9, .9, 1.1),
                     "hurt": ("mimic_hurt", .85, .92, 1.12), "death": ("mimic_death", 1, .95, 1.05), "step": ("mimic_step", .5, .85, 1.15)}}

@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.21.50",
   "minecraft:entity": {
     "description": {
       "identifier": "jjk:lurker",
@@ -228,7 +228,7 @@
           "priority": 1,
           "must_see": true,
           "must_see_forget_duration": 3,
-          "scan_interval": 10,
+          "scan_interval": 1,
           "entity_types": [
             {
               "filters": {
@@ -460,8 +460,8 @@
         ]
       },
       "minecraft:follow_range": {
-        "value": 24,
-        "max": 24
+        "value": 32,
+        "max": 32
       },
       "minecraft:movement": {
         "value": 0.3

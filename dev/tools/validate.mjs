@@ -263,6 +263,23 @@ for (const k of L.keys()) if (/^jjk\./.test(k) && !used.has(k) && !allStrings.so
 const total = files.reduce((n, f) => n + statSync(f).size, 0); if (total > 8 * 1048576) err(null, `packs total ${(total / 1048576).toFixed(1)} MB, 8 MB is plenty for a phone`);
 if (/\bplayer\.json\b|createExplosion|setBlockType|fillBlocks|runCommand/.test(allCode)) warn(null, "scripts edit blocks or run commands");
 
+// ---------------------------------------------------------------- building blocks newer than the file says it is: the game ignores them silently
+(() => {
+  const dir = join(ROOT, "dev/node_modules/@minecraft/bedrock-schemas/forms/entity"); if (!existsSync(dir)) return warn(null, "bedrock-schemas is not installed, minimum versions skipped");
+  const forms = new Map(); for (const f of readdirSync(dir)) if (f.endsWith(".form.json")) { const j = JSON.parse(readFileSync(join(dir, f), "utf8")); if (j.id) forms.set(j.id, j); }
+  const num = (v) => { const [a = 0, b = 0, c = 0] = (Array.isArray(v) ? v : String(v).split(".")).map(Number); return a * 1e6 + b * 1e3 + c; };
+  for (const name of readdirSync(join(ROOT, "JJK_BP/entities"))) {
+    const file = join(ROOT, "JJK_BP/entities", name), j = JSON.parse(readFileSync(file, "utf8")), has = num(j.format_version), e = j["minecraft:entity"], seen = new Set();
+    const need = (what, version) => { if (version && num(version) > has && !seen.has(what)) { seen.add(what); err(file, `${what} needs format_version ${version}, the file says ${j.format_version}`); } };
+    for (const group of [e.components ?? {}, ...Object.values(e.component_groups ?? {})]) for (const [id, body] of Object.entries(group)) {
+      const form = forms.get(id); if (!form) continue;
+      need(id, form.versionIntroduced);
+      if (form.versionDeprecated && num(form.versionDeprecated) <= has) err(file, `${id} stopped working with format_version ${form.versionDeprecated}`);
+      if (body && typeof body === "object") for (const x of form.fields ?? []) if (x.id in body) need(`${id}.${x.id}`, x.versionIntroduced);
+    }
+  }
+})();
+
 // ---------------------------------------------------------------- Mojang schemas
 await (async () => {
   let Ajv; try { ({ default: Ajv } = await import("ajv")); } catch { return warn(null, "ajv is not installed, schemas skipped"); }

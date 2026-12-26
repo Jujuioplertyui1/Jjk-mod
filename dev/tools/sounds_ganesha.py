@@ -178,4 +178,4 @@ SOUNDS = dict(
 # nothing above 10 kHz in these: they are stored at half the rate
 DULL = {f"ganesha_{name}" for name in ("toll", "step", "ambient", "hurt", "death", "rise", "brace", "charge", "crash", "eye", "slam", "crumble", "sweep", "seal", "rope", "axe")}
 # What the game plays by itself: event = (sound, volume, lowest and highest pitch)
-VOICES = {"ganesha": {"ambient": ("ganesha_ambient", .9, .9, 1.06), "hurt": ("ganesha_hurt", 1, .9, 1.08), "death": ("ganesha_death", 1, .96, 1.03), "step": ("ganesha_step", .55, .85, 1.15)}}
+VOICES = {"ganesha_seal": {"hurt": None, "death": None}, "ganesha": {"ambient": ("ganesha_ambient", .9, .9, 1.06), "hurt": ("ganesha_hurt", 1, .9, 1.08), "death": ("ganesha_death", 1, .96, 1.03), "step": ("ganesha_step", .55, .85, 1.15)}}

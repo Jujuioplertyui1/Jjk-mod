@@ -338,7 +338,8 @@ PLAYER = dict(
 AMBIENT = dict(amb_heartbeat=(1, -15, 0), amb_drone=(2, -19, 24), amb_hush=(1, -19, 0))
 DULL = {"infinity_on", "infinity_off", "infinity_hum", "purple_charge", "purple_merge", "zone_beat", "zone_end", "curse_spawn", "denied", "grade_up", *AMBIENT}      # nothing above 10 kHz in them
 OWN = PLAYER | AMBIENT
-# One module per curse. The game plays the sounds in VOICES by itself: event = (sound, volume, lowest and highest pitch).
+# One module per curse. The game plays the sounds in VOICES by itself: event = (sound, volume, lowest and highest pitch), or None for
+# silence: whatever can be hurt and has no entry here cries out like a player.
 # "mob.warning" comes when it finds a target, "attack.strong" when it winds up (0.3 s before a Flyhead's bite, 0.5 s before a Lurker's), "attack" when it hits.
 # A low pitch also makes a sound longer, so what must end before the hit is never pitched far down.
 HERE = pathlib.Path(__file__).resolve().parent
@@ -384,7 +385,7 @@ def definitions(*groups):
 
 def voices():
     event = lambda sound, volume, lo, hi: {"sound": f"jjk.{sound}", "volume": volume, "pitch": [lo, hi]}
-    return {f"jjk:{who}": {"volume": 1, "pitch": [.9, 1.15], "events": {k: event(*e) for k, e in events.items()}} for m in MODULES.values() for who, events in m.VOICES.items()}
+    return {f"jjk:{who}": {"volume": 1, "pitch": [.9, 1.15], "events": {k: event(*e) if e else "" for k, e in events.items()}} for m in MODULES.values() for who, events in m.VOICES.items()}
 
 
 def install(events, stale):

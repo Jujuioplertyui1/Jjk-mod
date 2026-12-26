@@ -50,7 +50,7 @@ techniques, clans, domains or maps. Read this page to the end before you write a
 | Tests | `dev/tests/<key>.test.mjs` | by hand, on `helpers.mjs` |
 
 ### Behaviour file
-- `format_version 1.21.0`. Families: `<key>`, `curse`, `monster`, `mob`. `is_spawnable` and `is_summonable` true (the spawn egg's colours are in the client entity).
+- `format_version 1.21.50` (older ones ignore `move_around_target`, `transient` and `cannot_be_attacked`; from 1.26.10 on `pushable` is gone). Families: `<key>`, `curse`, `monster`, `mob`. `is_spawnable` and `is_summonable` true (the spawn egg's colours are in the client entity).
 - One int property `jjk:mood` with `client_sync` says what the body is doing. Events change it together with component groups; the script calls
   `triggerEvent`, the animation controller reads `query.property('jjk:mood')`. More properties are fine when the client needs them.
 - Walking, chasing, looking and plain bites are AI goals. Everything special is picked and timed by the script. In a wind-up take the goals that move or

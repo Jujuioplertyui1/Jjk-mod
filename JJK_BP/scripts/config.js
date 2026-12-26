@@ -3,7 +3,7 @@
  * Times are in ticks unless the name says otherwise: 20 ticks = 1 second.
  * Damage is in HP: 2 HP = 1 heart.
  */
-export const VERSION = "0.3.0";
+export const VERSION = "0.3.1";
 
 /** Highest first is NOT assumed anywhere: index 0 is the starting grade. */
 export const GRADES = [

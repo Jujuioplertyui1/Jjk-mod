@@ -52,7 +52,7 @@ Pictures: [effects](docs/preview/vfx.png), [items in the hand](docs/preview/mode
 
 ## Install on iPhone
 
-1. Download `dist/JJK_AddOn_v0.3.0.mcaddon` and open it with Minecraft.
+1. Download `dist/JJK_AddOn_v0.3.1.mcaddon` and open it with Minecraft.
 2. Settings → Creator: turn on the content log.
 3. Make a **new test world**, then activate the behaviour pack and the resource pack. No experiments are needed.
 
