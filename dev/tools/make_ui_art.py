@@ -577,6 +577,294 @@ def icon_test():
     return outline(im, BROWN)
 
 
+# ---- signs of the Handbook: people from the story, each by a thing and never by a face -------------------
+
+STEEL = [rgb(c) for c in ("2B313C", "5D6877", "98A4B3", "D3DCE6", "FFFFFF")]
+WOOD = [rgb(c) for c in ("2E1C10", "5A3A20", "8A5C34", "B98650")]
+SKIN = [rgb(c) for c in ("5C3524", "9C6547", "D29B74", "EFC6A0")]
+NIGHT = rgb("0C0E1A")
+RIM = rgb("A88256")  # the light around a dark shape, as on the portraits
+
+
+def dark(im):
+    """Only the shape of something nobody has met or found yet: nearly black, with a thin light around it."""
+    out, solid = canvas(im.width), im.getchannel("A").point(lambda a: 255 * (a > 127))
+    out.paste(rgb("0A0806"), (0, 0, *im.size), solid)
+    return outline(out, RIM)
+
+
+def rows(*boxes):
+    """Boxes of one colour each: (x0, y0, x1, y1, colour)."""
+    im = canvas()
+    for x0, y0, x1, y1, colour in boxes:
+        ImageDraw.Draw(im).rectangle((x0, y0, x1, y1), fill=colour)
+    return im
+
+
+def sign_maximum():
+    """The burst of the MAX item without its octagon: here it always stands on a button."""
+    def f(dx, dy):
+        r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+        ray = 13 * abs(math.cos(2 * a)) ** 7 + 9 * abs(math.sin(2 * a)) ** 12 + 2.2
+        return rgb("FFFFFF") if r < 3.4 else GOLD_HI if r < ray * 0.55 else GOLD if r < ray else None
+    return outline(shade(f), BROWN)
+
+
+def sign_limitless_domain():
+    """Unlimited Void: a black hole with its ring of light."""
+    def f(dx, dy):
+        r, flat = math.hypot(dx, dy), math.hypot(dx * 0.72, dy * 3.6)
+        if flat < 10.2 and (dy > -0.5 or r > 7):
+            return PURPLE[4] if flat < 8.6 else PURPLE[3]
+        if r < 6.4:
+            return rgb("050308")
+        return PURPLE[4] if r < 7.8 else PURPLE[3] if r < 9.2 else PURPLE[2] if r < 10.4 and (dx + dy < 2) else None
+    im = outline(shade(f), PURPLE[0])
+    for x, y, c in ((5, 5, STILL[3]), (26, 4, STILL[2]), (28, 25, STILL[3]), (4, 24, STILL[2]), (21, 28, STILL[1]), (11, 2, STILL[1])):
+        im.putpixel((x, y), c)
+    return im
+
+
+def sign_gojo():
+    """One very blue eye."""
+    def f(dx, dy):
+        lid = 8.4 * (1 - (dx / 14.6) ** 2)
+        if abs(dx) > 14.4 or abs(dy) > lid:
+            return None
+        r = math.hypot(dx, dy)
+        if dy < -lid + 1.9:
+            return STILL[4]
+        if r < 6.6:
+            star = min(abs(dx), abs(dy)) < 0.6 and r < 4.6
+            return rgb("FFFFFF") if star or r < 1.7 else BLUE[3] if r < 3.4 else BLUE[2] if r < 5.7 else BLUE[1]
+        return STILL[1] if dy > lid - 1.7 else STILL[3]
+    im = outline(shade(f), rgb("12305E"))
+    for a, b in (((8, 7), (5, 3)), ((15, 5), (15, 1)), ((23, 7), (26, 3))):
+        ImageDraw.Draw(im).line((*a, *b), fill=STILL[3])
+    return im
+
+
+def sign_todo():
+    """A hand on its way to the other one."""
+    im = outline(hand(17, 20, -90, -1, 1.0, TEAL[3], TEAL[1], TEAL[0]), TEAL[0])
+    for a, b in (((3, 9), (6, 12)), ((1, 17), (5, 17)), ((3, 25), (6, 22))):
+        ImageDraw.Draw(im).line((*a, *b), fill=TEAL[2], width=2)
+    return im
+
+
+def sign_sukuna():
+    """One of his twenty fingers."""
+    im = canvas()
+    polygon(im, curve([(13, 3), (19, 3), (22, 8), (21.4, 16), (22, 23), (20, 29), (12, 29), (10, 23), (10.8, 16), (10, 8)]), rgb("5E2A38"))
+    polygon(im, curve([(12.4, 5), (15, 4), (15, 14), (13.6, 20), (14.6, 28), (12, 28), (10.8, 22), (11.6, 16), (10.8, 9)]), rgb("8C4757"))
+    polygon(im, curve([(14, 4), (18.4, 4), (20, 8), (19, 12), (13.6, 12), (12.6, 8)]), rgb("14070C"))
+    d = ImageDraw.Draw(im)
+    d.line((14, 5, 14, 9), fill=rgb("6B5560"))
+    for y in (15, 17, 23):
+        d.line((12, y, 19, y), fill=rgb("37141F"))
+    d.rectangle((12, 28, 19, 29), fill=rgb("A6303F"))
+    return outline(im, rgb("2A0E18"))
+
+
+def sign_geto():
+    """A beaten spirit, small enough to swallow."""
+    def f(dx, dy):
+        r, light = math.hypot(dx, dy), math.hypot(dx + 4.4, dy + 4.8)
+        if r > 11.4:
+            return None
+        if light < 3.1:
+            return rgb("EDE8FF") if light < 1.5 else rgb("8F84BC")
+        swirl = math.sin(math.atan2(dy, dx) * 2 + r * 0.75)
+        if r > 9.9:
+            return rgb("5B5188") if dx + dy > 0 else rgb("2C2547")
+        return rgb("231C3A") if swirl > 0.72 and r > 3 else rgb("0B0914")
+    im = outline(shade(f), rgb("6E62A0"))
+    for x, y in ((4, 5), (27, 8), (28, 26), (5, 26)):
+        im.putpixel((x, y), rgb("6E62A0"))
+    return im
+
+
+def sign_kenjaku():
+    """Stitches across a forehead."""
+    im = canvas()
+    for x in range(2, 30):
+        y = 17 - round(2.6 * (1 - ((x - 15.5) / 14) ** 2))
+        im.putpixel((x, y), rgb("7A2230"))
+        im.putpixel((x, y + 1), rgb("B4485A"))
+    for i, x in enumerate((4, 9, 14, 19, 24)):
+        y = 17 - round(2.6 * (1 - ((x + 1 - 15.5) / 14) ** 2))
+        ImageDraw.Draw(im).line((x, y - 5, x + 3, y + 6), fill=CREAM, width=2)
+    return outline(im, rgb("2A1013"))
+
+
+def sign_toji():
+    """A blade on a chain."""
+    im = canvas()
+    polygon(im, [(12.5, 16), (26, 1.5), (29.5, 1.5), (29.5, 5), (16, 19.5)], STEEL[2])
+    polygon(im, [(14, 17.6), (29.5, 1.5), (29.5, 5), (16, 19.5)], STEEL[3])
+    polygon(im, [(9, 13), (12, 11.5), (20.5, 20), (19, 23)], WOOD[2])
+    polygon(im, [(4, 24.5), (11.5, 17), (15, 20.5), (7.5, 28)], WOOD[1])
+    d = ImageDraw.Draw(im)
+    for x, y in ((9, 27), (14, 28), (19, 27), (24, 25), (27, 21)):
+        d.ellipse((x - 2, y - 2, x + 2, y + 1), outline=STEEL[2])
+    return outline(im, STEEL[0])
+
+
+def sign_uraume():
+    """Ice."""
+    def f(dx, dy):
+        r, a = math.hypot(dx, dy), (math.atan2(dy, dx) + math.pi / 6) % (math.pi / 3) - math.pi / 6
+        along, off = r * math.cos(a), abs(r * math.sin(a))
+        if r < 2.3:
+            return rgb("FFFFFF")
+        if off < 0.95 and along < 14:
+            return STILL[4] if along < 9 else STILL[3]
+        for root in (5.4, 9.4):  # the side branches
+            if 0 <= along - root < 3.4 and abs(off - (along - root) * 1.5) < 1.0:
+                return STILL[2]
+        return None
+    return outline(shade(f), rgb("1C4A66"))
+
+
+def sign_haruta():
+    """A sword, and the hand that is its grip."""
+    im = canvas()
+    polygon(im, [(13, 16), (13, 4), (16, 0.5), (19, 4), (19, 16)], STEEL[2])
+    polygon(im, [(16, 16), (16, 0.5), (19, 4), (19, 16)], STEEL[3])
+    out = stack(im, rows(
+        (8, 16, 23, 17, GOLD_LO), (8, 16, 23, 16, GOLD),
+        (11, 18, 20, 24, SKIN[2]), (11, 25, 12, 29, SKIN[2]), (14, 25, 15, 30, SKIN[3]), (17, 25, 18, 30, SKIN[2]), (20, 24, 21, 28, SKIN[1]),
+        (8, 19, 10, 20, SKIN[2]), (7, 21, 8, 24, SKIN[2]), (20, 18, 20, 23, SKIN[1]), (12, 22, 18, 22, SKIN[1])))
+    return outline(out, rgb("2E1810"))
+
+
+def sign_juzo():
+    """The coat rack he dreamt of, in the colour of bone."""
+    bone, low = rgb("E2D3B0"), rgb("A08A62")
+    im = rows((15, 3, 16, 27, bone), (16, 3, 16, 27, low), (14, 1, 17, 3, bone), (13, 27, 18, 28, low))
+    d = ImageDraw.Draw(im)
+    for y, wide in ((6, 9), (12, 7)):
+        for side in (-1, 1):
+            x = 15.5 + side * wide
+            d.line((15.5, y + 4, x, y + 3), fill=bone, width=2)
+            d.line((x, y + 3, x, y), fill=bone, width=2)
+            d.rectangle((x - 1, y - 1, x + 1, y), fill=low)
+    for a in ((6, 30), (25, 30), (15, 30)):
+        d.line((15.5, 26, *a), fill=bone, width=2)
+    return outline(im, rgb("2C2115"))
+
+
+def sign_yuji():
+    """A fist."""
+    skin = rows((7, 9, 25, 23, SKIN[2]), (8, 8, 24, 8, SKIN[3]), (7, 9, 24, 10, SKIN[3]), (8, 24, 24, 24, SKIN[1]), (10, 25, 22, 30, rgb("A82A18")), (10, 25, 22, 25, rgb("D8432C")))
+    lines = rows((11, 9, 11, 15, SKIN[1]), (16, 9, 16, 15, SKIN[1]), (21, 9, 21, 15, SKIN[1]), (7, 16, 18, 19, SKIN[3]), (7, 20, 18, 20, SKIN[1]), (19, 16, 19, 19, SKIN[1]))
+    im = outline(stack(skin, lines), SKIN[0])
+    for a, b in (((4, 6), (1, 3)), ((16, 4), (16, 0)), ((28, 6), (31, 3))):
+        ImageDraw.Draw(im).line((*a, *b), fill=GOLD_HI)
+    return im
+
+
+def sign_megumi():
+    """A dog made of shadow."""
+    im = canvas()
+    polygon(im, [(5, 1), (12, 8), (20, 8), (27, 1), (28, 14), (25, 20), (19, 24), (18, 29), (14, 29), (13, 24), (7, 20), (4, 14)], rgb("1A2038"))
+    polygon(im, [(5, 1), (12, 8), (16, 8), (16, 29), (14, 29), (13, 24), (7, 20), (4, 14)], rgb("272F52"))
+    for points in ([(8, 13), (14, 16), (13, 18), (9, 16.5)], [(24, 13), (18, 16), (19, 18), (23, 16.5)]):
+        polygon(im, points, STILL[4])
+    polygon(im, [(14, 26), (18, 26), (17.4, 29), (14.6, 29)], NIGHT)
+    return outline(im, rgb("5B78B8"))
+
+
+def sign_nobara():
+    """Hammer and nail."""
+    im = canvas()
+    polygon(im, [(6.5, 27), (19, 11), (22, 13.5), (9.5, 29.5)], WOOD[2])
+    polygon(im, [(12, 7), (17, 1.5), (30, 12), (25, 17.5)], STEEL[2])
+    polygon(im, [(14.5, 4.2), (17, 1.5), (30, 12), (27.4, 14.8)], STEEL[3])
+    polygon(im, [(3, 5), (6.4, 2), (8.4, 4.4), (13, 15.5), (5.2, 7.6)], STEEL[3])
+    polygon(im, [(1.5, 6), (6.5, 0.8), (8, 2.4), (3, 7.6)], STEEL[2])
+    return outline(im, rgb("241A16"))
+
+
+def sign_nanami():
+    """A line, cut at seven to three."""
+    im = rows((2, 13, 20, 18, rgb("E3C983")), (2, 13, 20, 14, GOLD_HI), (22, 13, 29, 18, rgb("8A7146")), (22, 13, 29, 14, rgb("B29562")))
+    d = ImageDraw.Draw(im)
+    for i in range(1, 10):
+        if i != 7:
+            d.line((2 + i * 2.72, 21, 2 + i * 2.72, 23), fill=BRONZE)
+    im = outline(im, BROWN)
+    d = ImageDraw.Draw(im)
+    d.line((24, 4, 18, 27), fill=rgb("FFFFFF"), width=2)
+    return im
+
+
+def sign_maki():
+    """A blade on a long pole."""
+    im = canvas()
+    polygon(im, [(2, 28.5), (18.5, 11), (21, 13.4), (4.4, 30.8)], rgb("7E2F36"))
+    polygon(im, curve([(18, 13, 1), (17.5, 8), (21, 3.5), (30, 1, 1), (27, 9), (22, 14.4, 1)]), STEEL[2])
+    polygon(im, curve([(20, 14, 1), (23, 7), (30, 1, 1), (27, 9), (22, 14.4, 1)]), STEEL[4])
+    polygon(im, [(16, 11.4), (18, 9.6), (22.6, 14.2), (20.6, 16)], GOLD)
+    return outline(im, rgb("22161A"))
+
+
+def sign_inumaki():
+    """A rice ball."""
+    im = canvas()
+    polygon(im, curve([(16, 3), (22, 9), (28, 20), (26.5, 26.5), (16, 28), (5.5, 26.5), (4, 20), (10, 9)]), rgb("F6F1E6"))
+    polygon(im, curve([(27, 19), (26.5, 26.5), (16, 28), (6, 26.8), (16, 25.6), (23.5, 23.5)]), rgb("CFC3AE"))
+    polygon(im, [(11, 18), (21, 18), (21.6, 28), (10.4, 28)], rgb("23352A"))
+    polygon(im, [(11, 18), (21, 18), (21.1, 19.6), (10.9, 19.6)], rgb("3C5745"))
+    return outline(im, rgb("3A3026"))
+
+
+def sign_panda():
+    """A paw."""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    d.ellipse((3, 3, 28, 29), fill=rgb("EFE9DC"))
+    d.ellipse((3, 3, 28, 29), outline=rgb("C2B8A4"))
+    for box in ((9, 16, 22, 26), (6, 10, 10, 15), (11, 6, 15, 12), (17, 6, 21, 12), (22, 10, 26, 15)):
+        d.ellipse(box, fill=rgb("17141C"))
+    d.ellipse((11, 17, 15, 20), fill=rgb("3A3542"))
+    return outline(im, rgb("2A2630"))
+
+
+def sign_yuta():
+    """The ring he wears for Rika."""
+    def f(dx, dy):
+        r = math.hypot(dx, (dy - 2.4) * 0.94)
+        if math.hypot(dx * 0.9, dy + 10.2) < 3.3:
+            return rgb("FFFFFF") if dx + dy < -11.5 else STILL[2]
+        if not 7.2 < r < 11.2:
+            return None
+        return GOLD_HI if dx + dy < -6 and r > 8.6 else GOLD_LO if dx + dy > 9 or r < 8.4 else GOLD
+    im = outline(shade(f), BROWN)
+    for a, b in (((8, 5), (6, 3)), ((24, 5), (26, 3))):
+        ImageDraw.Draw(im).line((*a, *b), fill=STILL[3])
+    return im
+
+
+def without_frame(crest_of, field):
+    """The sign of a technique alone, for a button that brings its own frame."""
+    im, px = crest_of(), None
+    px = im.load()
+    for y in range(32):
+        for x in range(32):
+            dx, dy = abs(x - 15.5), abs(y - 15.5)
+            if px[x, y] == rgb(field) or max(dx, dy, (dx + dy) * 0.735) >= 12.9:
+                px[x, y] = NONE
+    return im
+
+
+PEOPLE = {name[5:]: draw for name, draw in list(globals().items()) if name.startswith("sign_") and name not in ("sign_maximum", "sign_limitless_domain")}
+SIGNS = {
+    "sign_limitless": lambda: without_frame(crest_limitless, "14122C"), "sign_shrine": lambda: without_frame(crest_shrine, "2E0B13"),
+    "sign_boogie_woogie": lambda: without_frame(crest_boogie_woogie, "0B2E2D"), "maximum": sign_maximum, "domain_limitless": sign_limitless_domain,
+}
+
+
 # ---- glyph sheet ---------------------------------------------------------------------------------------
 # rows 0/1/2 = calm/low/zone. Columns: 0-7 fill in 2 px steps with a bright tip, 8 full + tip, 9 full (more follows),
 # A emblem, B end cap. Row 3: grade badges. Row 4: move icons, lock, clock, handbook.

@@ -1,17 +1,20 @@
 /**
- * The Handbook: a book with four tabs (Skill Tree, Moves, Journal, Guide). Every page is told once, as a list of things to show,
- * and drawn in one of two ways. In our own look (JJK_RP/ui/jjk_book.json, written by dev/tools/make_ui.py) every button has its
- * fixed place, so a page always sends SLOTS of them. The plain list is the game's own menu: what can be tapped first, the tabs last.
- * It needs nothing of ours, so it is the way out if our look ever fails: it opens with "Plain menus" on, and always while sneaking.
- * And if the book is closed again and again without one tap ever arriving, it asks in the game's own menu whether its buttons can be seen.
+ * The Handbook: a small window with five tabs at its left edge (Skill tree, Moves, Journal, Guide, Settings). It shows the player's own
+ * technique and no other: the only door to the rest is the page where a technique is chosen, once at the start and later from Settings.
+ *
+ * Every page is told once, as a list of things to show, and drawn in one of two ways. In our own look (JJK_RP/ui/jjk_book.json, written by
+ * dev/tools/make_ui.py) every button has its fixed place, so a page always sends SLOTS of them. The plain list is the game's own menu:
+ * what can be tapped first, the tabs last. It needs nothing of ours, so it is the way out if our look ever fails: it opens with
+ * "Plain menus" on, and always while sneaking. And if the book is closed again and again without one tap ever arriving, it asks in the
+ * game's own menu whether its buttons can be seen.
  */
 import { EquipmentSlot, GameMode, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { changeTechnique, giveKit } from "./abilities.js";
-import { BLACK_FLASH, DASH, GRADES, HANDBOOK_ITEM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { BLACK_FLASH, CE, DASH, DOMAINS, GRADES, HANDBOOK_ITEM, MAXIMUM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
 import { show, SKIN } from "./forms.js";
 import { journalPage } from "./journal.js";
-import { BUTTON_SIDES, getState, hasMove, HUD_STYLES, maxCe, movesOf, output, saveState, setGrade } from "./state.js";
+import { BUTTON_SIDES, getState, HUD_STYLES, infinityUpkeep, maxCe, movesOf, output, saveState, setGrade, setTechnique } from "./state.js";
 import { gradeName, join, moveName, seconds, techniqueName, toast, tr, txt } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -21,13 +24,13 @@ import { gradeName, join, moveName, seconds, techniqueName, toast, tr, txt } fro
 /** @typedef {import("./state.js").TechniqueKey} TechniqueKey */
 /** @typedef {{ player: Player, plain: boolean }} Book */
 /** @typedef {() => Promise<Page | undefined>} Page shows itself and answers with the page that comes next, or with nothing: the book closes */
-/** @typedef {"tree" | "moves" | "journal" | "guide"} Tab */
+/** @typedef {"tree" | "moves" | "journal" | "guide" | "settings"} Tab */
 /**
- * One thing on a page: a button, or only words or a picture.
+ * One thing on a page: a button, or only words or a picture. An empty one keeps its place free.
  * @typedef {object} Thing
  * @property {RawMessage} [label]
  * @property {string} [icon]
- * @property {string} [flag] one of FLAG: how our own look draws it
+ * @property {string} [flag] of FLAG: how our own look draws it
  * @property {Page} [to] where a tap leads. The plain list shows only things that lead somewhere
  * @property {RawMessage} [plain] other words for the plain list
  * @property {"look" | "list"} [only] in our own look only, or in the plain list only
@@ -35,7 +38,7 @@ import { gradeName, join, moveName, seconds, techniqueName, toast, tr, txt } fro
 /**
  * @typedef {object} Sheet
  * @property {keyof typeof PAGE} kind the layout
- * @property {Tab} tab the tab it belongs to
+ * @property {Tab} [tab] the tab it belongs to. Without one there are no tabs: this page wants an answer first
  * @property {RawMessage} title
  * @property {RawMessage} [body]
  * @property {RawMessage} [plainBody] other words for the plain list
@@ -49,12 +52,25 @@ import { gradeName, join, moveName, seconds, techniqueName, toast, tr, txt } fro
  * Colour codes that show as nothing. PAGE stands in the title after SKIN.book and picks the layout, FLAG stands in front of a
  * button's words and says how to draw it. make_ui.py reads them from here, so they are written down only once.
  */
-export const PAGE = { tree: "§1§a§r", moves: "§1§b§r", journal: "§1§c§r", guide: "§1§d§r", page: "§1§e§r", topic: "§1§f§r" };
-export const FLAG = { empty: "§0§e§r", lit: "§0§a§r", next: "§0§b§r", dim: "§0§c§r" };
-/** Buttons on every page in our own look: four tabs, the grade badge, then the page's own. The fullest page (the journal) needs them all. */
-export const SLOTS = 23;
-/** Where `page` and `topic` have their Back button. */
-const BACK = 7;
+export const PAGE = {
+  tree: "§1§a§r", // the skill tree
+  moves: "§1§b§r", // six buttons, each with a name and a note
+  sections: "§1§c§r", // four, larger
+  settings: "§1§7§r", // three in a column
+  tools: "§1§d§r", // the same with a way back
+  spirits: "§1§e§r", // a row for every grade
+  people: "§1§f§r", // ten names in two columns
+  guide: "§1§2§r", // twelve in three columns
+  page: "§1§3§r", // one thing in full: a picture and a text
+  topic: "§1§4§r", // only a text
+  choice: "§1§5§r", // three cards
+  born: "§1§6§r", // the same for somebody new: no tabs, and in the middle of the window
+};
+/** empty: nothing there. lit: open. next: one step away. wide: its name stands beside it. */
+export const FLAG = { empty: "§0§e§r", lit: "§0§a§r", next: "§0§b§r", wide: "§0§d§r" };
+/** Buttons on every page in our own look: five tabs, the grade, Back, then the page's own. The fullest page (the cursed spirits) needs them all. */
+export const SLOTS = 37;
+const TABS = 5;
 
 /** @param {Book} book @param {(here: Page) => Sheet} write told anew every time the page is shown @returns {Page} */
 export function page(book, write) {
@@ -71,15 +87,16 @@ async function turn(book, here, { kind, tab, title, body, plainBody, things, bac
   if (words) form.body(words);
 
   const shown = things.filter(({ to, only }) => (plain ? to && only !== "look" : only !== "list"));
-  const goBack = back ? [{ label: tr("jjk.book.back"), to: back }] : [];
+  const rail = tab ? tabs(book) : [];
+  const goBack = back ? { label: tr("jjk.book.back"), to: back } : undefined;
   /** @type {Thing[]} */
-  const places = plain ? [...shown, ...(back ? goBack : tabs(book).filter((other) => other.tab !== tab))] : [];
-  if (!plain) {
-    places.push(...tabs(book).map((one) => ({ label: one.label, to: one.to, flag: one.tab === tab ? FLAG.lit : undefined })), badge(book), ...shown);
-    if (kind === "page" || kind === "topic") {
-      while (places.length < BACK) places.push({});
-      places.push(...goBack);
-    }
+  let places;
+  if (plain) {
+    places = [...shown, ...(goBack ? [goBack] : rail.filter((other) => other.tab !== tab))];
+  } else {
+    places = rail.map(({ label, icon, to, tab: other }) => ({ label, icon, to, flag: other === tab ? FLAG.lit : undefined }));
+    while (places.length < TABS) places.push({});
+    places.push(tab ? badge(book) : {}, goBack ?? {}, ...shown);
     while (places.length < SLOTS) places.push({});
     places.length = SLOTS;
   }
@@ -107,25 +124,25 @@ export function lines(parts) {
   return join(...parts.flatMap((part, i) => (i === 0 ? [part] : [txt("\n"), part])));
 }
 
+/** A button with a note beside it. The plain list has both in one, unless the button brings its own words for it. @param {Thing} thing @param {RawMessage} note @returns {Thing[]} */
+export function noted(thing, note) {
+  return [{ plain: lines([thing.label ?? txt(""), note]), ...thing }, { label: note, only: "look" }];
+}
+
 // ---------------------------------------------------------------- pictures
 
 const ICON = "textures/items/";
 /** Every picture of ours starts with it. */
 export const OURS = "jjk_";
-const LOCKED = `${ICON}jjk_ui_locked.png`;
+/** The Handbook's own pictures. @param {string} name */
+export const drawing = (name) => `${ICON}${OURS}ui_${name}.png`;
 /** @param {MoveKey} key the item's own picture: textures/items/jjk_<item>.png */
 const moveIcon = (key) => `${ICON}${MOVES[key].item.replace(":", "_")}.png`;
-/** @type {Record<TechniqueKey, string>} */
-const CREST = {
-  limitless: `${ICON}jjk_ui_limitless.png`,
-  shrine: `${ICON}jjk_ui_shrine.png`,
-  boogie_woogie: `${ICON}jjk_ui_boogie_woogie.png`,
-};
-/** @param {PlayerState} st */
-const gradePicture = (st) => `textures/ui/${OURS}grade_${GRADES[st.gradeIndex].id}.png`;
+/** @param {number} index */
+const gradePicture = (index) => `textures/ui/${OURS}grade_${GRADES[index].id}.png`;
 
 const BEADS = 12;
-/** The emblem in the middle of the tree: twelve beads that light up on the way to the next grade. @param {PlayerState} st */
+/** The emblem of the tree: twelve beads that light up on the way to the next grade. @param {PlayerState} st */
 function emblem(st) {
   const from = GRADES[st.gradeIndex].xp;
   const to = GRADES[st.gradeIndex + 1]?.xp;
@@ -139,29 +156,110 @@ function emblem(st) {
 function tabs(book) {
   const st = getState(book.player);
   return [
-    { tab: "tree", label: tr("jjk.book.tree"), icon: CREST[st.technique], to: treePage(book) },
+    { tab: "tree", label: tr("jjk.book.tree"), icon: drawing(`sign_${st.technique}`), to: treePage(book) },
     { tab: "moves", label: tr("jjk.book.moves"), icon: moveIcon(movesOf(st)[0]), to: movesPage(book) },
-    { tab: "journal", label: tr("jjk.book.journal"), icon: `${ICON}jjk_ui_journal.png`, to: journalPage(book) },
-    { tab: "guide", label: tr("jjk.book.guide"), icon: `${ICON}jjk_ui_guide.png`, to: guidePage(book) },
+    { tab: "journal", label: tr("jjk.book.journal"), icon: drawing("journal"), to: journalPage(book) },
+    { tab: "guide", label: tr("jjk.book.guide"), icon: drawing("guide"), to: guidePage(book) },
+    { tab: "settings", label: tr("jjk.book.settings"), icon: drawing("settings"), to: settingsPage(book) },
   ];
 }
 
-/** Top left on every page. @param {Book} book @returns {Thing} */
+/** Over the tabs on every page. @param {Book} book @returns {Thing} */
 function badge(book) {
-  const st = getState(book.player);
-  return { label: gradeName(st.gradeIndex), icon: gradePicture(st), to: statsPage(book, treePage(book)) };
+  const { gradeIndex } = getState(book.player);
+  return { label: gradeName(gradeIndex), icon: gradePicture(gradeIndex), to: statsPage(book, treePage(book)) };
 }
 
-// ---------------------------------------------------------------- Skill Tree
+// ---------------------------------------------------------------- what a player can do
+
+/**
+ * One of the player's own moves, MAX or the domain. price: what it takes, then how long until the next one.
+ * @typedef {{ name: RawMessage, icon: string, gradeIndex: number, price: RawMessage[], words: RawMessage[] }} Skill
+ */
+
+/** The domain of a technique, if it has one. @param {TechniqueKey} technique */
+const domainIn = (technique) => (Object.hasOwn(DOMAINS, technique) ? DOMAINS[/** @type {keyof typeof DOMAINS} */ (technique)] : undefined);
+
+/** What MAX makes of a move: a form of its own, or simply harder blows for a moment. @param {MoveKey} key */
+const atMaximum = (key) =>
+  "maximum" in MOVES[key] ? tr(`jjk.move.${key}.max`) : tr("jjk.maximum.boost", [String(MAXIMUM.damage), seconds(MAXIMUM.boostTicks)]);
+
+/** @param {PlayerState} st @param {MoveKey} key */
+function moveCost(st, key) {
+  if (key === "infinity") return tr("jjk.moves.cost_per_second", [String(infinityUpkeep(st))]);
+  return MOVES[key].ce > 0 ? tr("jjk.moves.cost", [String(MOVES[key].ce)]) : tr("jjk.moves.cost_free");
+}
+
+/** @param {number} ticks */
+const cooldown = (ticks) => tr("jjk.moves.cooldown", [seconds(ticks)]);
+
+/** The four moves, then MAX, then the domain if there is one. Never anything of another technique. @param {PlayerState} st @returns {Skill[]} */
+function skillsOf(st) {
+  /** @type {Skill[]} */
+  const skills = movesOf(st).map((key) => ({
+    name: moveName(key),
+    icon: moveIcon(key),
+    gradeIndex: MOVES[key].gradeIndex,
+    price: [moveCost(st, key), cooldown(MOVES[key].cooldown)],
+    words: [tr(`jjk.move.${key}.what`), tr(`jjk.move.${key}.how`), atMaximum(key)],
+  }));
+  skills.push({
+    name: tr("jjk.maximum.name"), icon: drawing("maximum"), gradeIndex: MAXIMUM.gradeIndex, price: [tr("jjk.maximum.price")],
+    words: [tr("jjk.maximum.what"), tr("jjk.maximum.how")],
+  });
+  const domain = domainIn(st.technique);
+  if (domain) {
+    const least = GRADES[domain.gradeIndex].maxCe * domain.share;
+    skills.push({
+      name: tr(`jjk.domain.${st.technique}.name`), icon: drawing(`domain_${st.technique}`), gradeIndex: domain.gradeIndex,
+      price: [tr("jjk.moves.cost", [String(Math.round(least))]), cooldown(domain.cooldown)],
+      words: [tr(`jjk.domain.${st.technique}.what`), tr(`jjk.domain.${st.technique}.how`)],
+    });
+  }
+  return skills;
+}
+
+/** @param {PlayerState} st @param {Skill} skill */
+const isOpen = (st, skill) => st.gradeIndex >= skill.gradeIndex;
+/** @param {PlayerState} st @param {Skill} skill */
+const status = (st, skill) => (isOpen(st, skill) ? tr("jjk.moves.ready") : tr("jjk.moves.locked", join(gradeName(skill.gradeIndex))));
+
+/** How a button for it looks. @param {PlayerState} st @param {Skill} skill @returns {Thing} */
+function skillButton(st, skill) {
+  return {
+    icon: isOpen(st, skill) ? skill.icon : drawing("locked"),
+    flag: isOpen(st, skill) ? FLAG.lit : skill.gradeIndex === st.gradeIndex + 1 ? FLAG.next : undefined,
+    plain: lines([skill.name, status(st, skill)]),
+  };
+}
+
+/** One of them in full. @param {Book} book @param {number} index its place in skillsOf @param {Tab} tab @param {Page} back @returns {Page} */
+const skillPage = (book, index, tab, back) =>
+  page(book, () => {
+    const st = getState(book.player);
+    const skill = skillsOf(st)[index];
+    const words = [...(isOpen(st, skill) ? [] : [status(st, skill)]), ...skill.words];
+    return {
+      kind: "page",
+      tab,
+      title: skill.name,
+      body: paragraphs(words),
+      plainBody: paragraphs([...words, lines(skill.price)]),
+      things: [{ label: lines(skill.price), icon: skill.icon, only: "look" }],
+      back,
+    };
+  });
+
+// ---------------------------------------------------------------- Skill tree and Moves
 
 /** What comes next, and what it needs. @param {PlayerState} st @returns {RawMessage} */
 function comesNext(st) {
   const next = GRADES[st.gradeIndex + 1];
   if (!next) return tr("jjk.tree.done");
   const left = txt(String(Math.max(0, next.xp - st.xp)));
-  const move = movesOf(st).find((key) => MOVES[key].gradeIndex === st.gradeIndex + 1);
-  return move
-    ? tr("jjk.tree.next", join(moveName(move), gradeName(st.gradeIndex + 1), left))
+  const skill = skillsOf(st).find(({ gradeIndex }) => gradeIndex === st.gradeIndex + 1);
+  return skill
+    ? tr("jjk.tree.next", join(skill.name, gradeName(st.gradeIndex + 1), left))
     : tr("jjk.tree.next_grade", join(gradeName(st.gradeIndex + 1), left));
 }
 
@@ -171,140 +269,81 @@ function progress(st) {
   return next ? tr("jjk.hud.xp", [String(st.xp), String(next.xp)]) : tr("jjk.hud.xp_max", [String(st.xp)]);
 }
 
-/** The emblem, then the player's own branch, then the other two: a crest and four moves each. @param {Book} book @returns {Page} */
+/** The emblem with the player's crest in it, and one branch: everything that grows out of it. @param {Book} book @returns {Page} */
 const treePage = (book) =>
   page(book, (here) => {
     const st = getState(book.player);
-    const others = /** @type {TechniqueKey[]} */ (Object.keys(TECHNIQUES)).filter((key) => key !== st.technique);
-    /** @param {TechniqueKey} key @returns {Thing} */
-    const crest = (key) => ({
-      label: techniqueName(key),
-      icon: CREST[key],
-      to: techniquePage(book, key),
-      plain: lines([techniqueName(key), tr(key === st.technique ? "jjk.technique.current" : `jjk.technique.${key}.short`)]),
-    });
     return {
       kind: "tree",
       tab: "tree",
-      title: tr("jjk.book.title"),
+      title: techniqueName(st.technique),
       body: comesNext(st),
       plainBody: lines([gradeName(st.gradeIndex), progress(st), comesNext(st)]),
       things: [
-        { label: lines([gradeName(st.gradeIndex), progress(st)]), icon: emblem(st), to: statsPage(book, here), plain: tr("jjk.book.stats") },
-        crest(st.technique),
-        ...movesOf(st).map((key) => ({
-          label: hasMove(st, key) ? moveName(key) : lines([moveName(key), gradeName(MOVES[key].gradeIndex)]),
-          icon: hasMove(st, key) ? moveIcon(key) : LOCKED,
-          flag: hasMove(st, key) ? FLAG.lit : MOVES[key].gradeIndex === st.gradeIndex + 1 ? FLAG.next : FLAG.dim,
-          to: movePage(book, key, "tree", here),
-          plain: lines([moveName(key), moveStatus(st, key)]),
+        { label: lines([gradeName(st.gradeIndex), progress(st)]), icon: emblem(st), only: "look" },
+        { label: techniqueName(st.technique), icon: drawing(st.technique), to: techniquePage(book, here), plain: lines([techniqueName(st.technique), tr("jjk.technique.current")]) },
+        ...skillsOf(st).map((skill, i) => ({
+          ...skillButton(st, skill), label: isOpen(st, skill) ? skill.name : lines([skill.name, gradeName(skill.gradeIndex)]), to: skillPage(book, i, "tree", here),
         })),
-        ...others.flatMap((technique) => [
-          crest(technique),
-          ...movesIn(technique).map((key) => /** @type {Thing} */ ({ label: moveName(key), icon: moveIcon(key), to: movePage(book, key, "tree", here), only: "look" })),
-        ]),
+        { label: tr("jjk.book.stats"), to: statsPage(book, here), only: "list" },
       ],
     };
   });
 
-/** @param {TechniqueKey} technique */
-const movesIn = (technique) => /** @type {MoveKey[]} */ (TECHNIQUES[technique]);
-
-/** What a technique is like, its four moves, and the button to take it. @param {Book} book @param {TechniqueKey} technique @returns {Page} */
-const techniquePage = (book, technique) =>
-  page(book, (here) => {
-    const mine = technique === getState(book.player).technique;
-    /** @type {Page} */
-    const take = async () => {
-      changeTechnique(book.player, technique);
-      return undefined;
-    };
-    const what = tr(`jjk.technique.${technique}.what`);
+/** What the player's technique is like. @param {Book} book @param {Page} back @returns {Page} */
+const techniquePage = (book, back) =>
+  page(book, () => {
+    const { technique } = getState(book.player);
     return {
-      kind: "page",
-      tab: "tree",
-      title: techniqueName(technique),
-      body: mine ? what : paragraphs([what, tr("jjk.technique.body")]),
-      things: [
-        { label: tr(mine ? "jjk.technique.current" : `jjk.technique.${technique}.short`), icon: CREST[technique], only: "look" },
-        ...(mine ? [] : [{ label: tr("jjk.technique.use"), to: take }]),
-        ...movesIn(technique).map((key) => /** @type {Thing} */ ({
-          label: lines([moveName(key), gradeName(MOVES[key].gradeIndex)]), icon: moveIcon(key), to: movePage(book, key, "tree", here), only: "list",
-        })),
-      ],
-      back: treePage(book),
+      kind: "page", tab: "tree", title: tr("jjk.technique.current"), body: tr(`jjk.technique.${technique}.what`),
+      things: [{ label: techniqueName(technique), icon: drawing(`sign_${technique}`), only: "look" }], back,
     };
   });
 
-// ---------------------------------------------------------------- Moves
-
-/** @param {PlayerState} st @param {MoveKey} key */
-const moveStatus = (st, key) =>
-  hasMove(st, key) ? tr("jjk.moves.ready") : tr("jjk.moves.locked", join(gradeName(MOVES[key].gradeIndex)));
-
-/** @param {MoveKey} key */
-function moveCost(key) {
-  if (key === "infinity") return tr("jjk.moves.cost_per_second", [String(MOVES.infinity.cePerSecond)]);
-  return MOVES[key].ce > 0 ? tr("jjk.moves.cost", [String(MOVES[key].ce)]) : tr("jjk.moves.cost_free");
-}
-
-/** Cost and cooldown in as few words as a card has room for. @param {MoveKey} key */
-const price = (key) => lines([moveCost(key), tr("jjk.moves.cooldown", [seconds(MOVES[key].cooldown)])]);
-
-/** The player's own four as cards: name and picture, price, what it does, how to use it. @param {Book} book @returns {Page} */
+/** The same as in the tree, with their prices. @param {Book} book @returns {Page} */
 const movesPage = (book) =>
   page(book, (here) => {
     const st = getState(book.player);
     return {
       kind: "moves",
       tab: "moves",
-      title: techniqueName(st.technique),
-      things: movesOf(st).flatMap((key) => {
-        const has = hasMove(st, key);
-        return /** @type {Thing[]} */ ([
-          {
-            label: moveName(key), icon: has ? moveIcon(key) : LOCKED, flag: has ? FLAG.lit : FLAG.dim,
-            to: movePage(book, key, "moves", here), plain: lines([moveName(key), moveStatus(st, key)]),
-          },
-          { label: has ? price(key) : moveStatus(st, key), only: "look" },
-          { label: tr(`jjk.move.${key}.short`), only: "look" },
-          { label: tr(`jjk.move.${key}.use`), only: "look" },
-        ]);
+      title: tr("jjk.book.moves"),
+      things: skillsOf(st).flatMap((skill, i) => {
+        const price = isOpen(st, skill) ? skill.price : [status(st, skill)];
+        return noted({ ...skillButton(st, skill), label: skill.name, to: skillPage(book, i, "moves", here), plain: lines([skill.name, price[0]]) }, lines(price));
       }),
     };
   });
 
-/** @param {Book} book @param {MoveKey} key @param {Tab} tab @param {Page} back @returns {Page} */
-const movePage = (book, key, tab, back) =>
-  page(book, () => {
-    const st = getState(book.player);
-    const locked = movesOf(st).includes(key) && !hasMove(st, key) ? [moveStatus(st, key)] : [];
-    const words = [...locked, tr(`jjk.move.${key}.what`), tr(`jjk.move.${key}.how`)];
-    return {
-      kind: "page",
-      tab,
-      title: moveName(key),
-      body: paragraphs(words),
-      plainBody: paragraphs([...words, price(key)]),
-      things: [{ label: price(key), icon: moveIcon(key), only: "look" }],
-      back,
-    };
-  });
+// ---------------------------------------------------------------- Guide and stats
 
-// ---------------------------------------------------------------- Guide, stats, settings
+/** Techniques with moves that have another form while sneaking: jjk.guide.sneak.<technique> tells which. */
+const SNEAKY = new Set(["limitless", "shrine"]);
 
-/** The topics of the guide, and the numbers their texts mention. @type {[string, string[]?][]} */
-const GUIDE = [
-  ["curses"],
-  ["tools"],
-  ["black_flash", [String(BLACK_FLASH.ce)]],
-  ["zone", [seconds(BLACK_FLASH.zoneTicks)]],
-  ["dash", [String(DASH.ce)]],
-  ["sneak"],
-  ["technique"],
-  ["energy"],
-  ["menus"],
-];
+/**
+ * The topics of the guide. What is only true for some techniques is left out for the others.
+ * @param {PlayerState} st @returns {{ key: string, name?: RawMessage, words: RawMessage[] }[]}
+ */
+function topicsOf({ technique }) {
+  const sneaky = SNEAKY.has(technique);
+  /** @param {string} key @param {string[]} [args] */
+  const text = (key, args) => tr(`jjk.guide.${key}.text`, args);
+  return [
+    { key: "curses", words: [text("curses")] },
+    { key: "tools", words: [text("tools")] },
+    { key: "black_flash", words: [text("black_flash", [String(BLACK_FLASH.ce)])] },
+    { key: "zone", words: [text("zone", [seconds(BLACK_FLASH.zoneTicks)])] },
+    { key: "dash", words: [text("dash", [String(DASH.ce)])] },
+    ...(sneaky ? [{ key: "sneak", words: [text("sneak"), tr(`jjk.guide.sneak.${technique}`)] }] : []),
+    domainIn(technique)
+      ? { key: "maximum", words: [text("maximum"), tr("jjk.guide.maximum.domain")] }
+      : { key: "maximum", name: tr("jjk.maximum.name"), words: [text("maximum")] },
+    { key: "technique", words: [text("technique")] },
+    { key: "energy", words: [text("energy", [String(Math.round(1 / CE.regenPerSecond))]), ...(technique === "limitless" ? [tr("jjk.guide.energy.limitless")] : [])] },
+    { key: "buttons", words: [text("buttons"), ...(sneaky ? [tr("jjk.guide.buttons.sneak")] : []), tr("jjk.guide.buttons.settings")] },
+    { key: "menus", words: [text("menus")] },
+  ];
+}
 
 /** One short page per topic: on a phone a single long page means scrolling past all of it to get back. @param {Book} book @returns {Page} */
 const guidePage = (book) =>
@@ -312,19 +351,13 @@ const guidePage = (book) =>
     kind: "guide",
     tab: "guide",
     title: tr("jjk.book.guide"),
-    things: [
-      ...GUIDE.map(([topic, args]) => ({ label: tr(`jjk.guide.${topic}`), icon: `textures/items/${OURS}ui_topic_${topic}.png`, to: topicPage(book, topic, args) })),
-      { label: tr("jjk.book.stats"), icon: `${ICON}jjk_ui_stats.png`, to: statsPage(book, here) },
-      { label: tr("jjk.book.settings"), icon: `${ICON}jjk_ui_settings.png`, to: settingsPage(book) },
-      ...(book.player.getGameMode() === GameMode.Creative ? [{ label: tr("jjk.book.test"), icon: `${ICON}jjk_ui_test.png`, to: testPage(book) }] : []),
-    ],
+    things: topicsOf(getState(book.player)).map(({ key, name = tr(`jjk.guide.${key}`), words }) => ({
+      label: name, icon: drawing(`topic_${key}`), flag: FLAG.lit, to: topicPage(book, name, words, here),
+    })),
   }));
 
-/** @param {Book} book @param {string} topic @param {string[]} [args] @returns {Page} */
-const topicPage = (book, topic, args) =>
-  page(book, () => ({
-    kind: "topic", tab: "guide", title: tr(`jjk.guide.${topic}`), body: tr(`jjk.guide.${topic}.text`, args), things: [], back: guidePage(book),
-  }));
+/** @param {Book} book @param {RawMessage} title @param {RawMessage[]} words @param {Page} back @returns {Page} */
+const topicPage = (book, title, words, back) => page(book, () => ({ kind: "topic", tab: "guide", title, body: paragraphs(words), things: [], back }));
 
 /** @param {Book} book @param {Page} back @returns {Page} */
 const statsPage = (book, back) =>
@@ -344,14 +377,31 @@ const statsPage = (book, back) =>
     const who = lines([gradeName(st.gradeIndex), techniqueName(st.technique)]);
     return {
       kind: "page", tab: "tree", title: tr("jjk.book.stats"), body: rows, plainBody: paragraphs([who, rows]),
-      things: [{ label: who, icon: gradePicture(st), only: "look" }], back,
+      things: [{ label: who, icon: drawing("stats"), only: "look" }], back,
     };
   });
+
+// ---------------------------------------------------------------- Settings
+
+/** The switches are in a form of the game, which holds no buttons. So they are one button here, and what else there is to change are the others. @param {Book} book @returns {Page} */
+const settingsPage = (book) =>
+  page(book, (here) => ({
+    kind: "settings",
+    tab: "settings",
+    title: tr("jjk.book.settings"),
+    things: [
+      ...noted({ label: tr("jjk.settings.options"), icon: drawing("settings"), flag: FLAG.lit, to: optionsPage(book) }, tr("jjk.settings.options.note")),
+      ...noted({ label: tr("jjk.settings.change"), icon: drawing("change"), flag: FLAG.lit, to: choicePage(book, here) }, tr("jjk.settings.change.note")),
+      ...(book.player.getGameMode() === GameMode.Creative
+        ? noted({ label: tr("jjk.book.test"), icon: drawing("test"), flag: FLAG.lit, to: testPage(book, here) }, tr("jjk.book.test.note"))
+        : []),
+    ],
+  }));
 
 const LEVELS = /** @type {(keyof typeof PARTICLE_LEVELS)[]} */ (Object.keys(PARTICLE_LEVELS));
 
 /** The game's own form with switches, in the game's own look. @param {Book} book @returns {Page} */
-const settingsPage = ({ player }) => async () => {
+const optionsPage = ({ player }) => async () => {
   const { settings } = getState(player);
   const form = new ModalFormData()
     .title(tr("jjk.book.settings"))
@@ -379,15 +429,15 @@ const settingsPage = ({ player }) => async () => {
   return undefined;
 };
 
-/** Creative only: jump to any grade with its moves, full energy and no cooldowns. @param {Book} book @returns {Page} */
-const testPage = (book) =>
+/** Creative only: jump to any grade with its moves, full energy and no cooldowns. @param {Book} book @param {Page} back @returns {Page} */
+const testPage = (book, back) =>
   page(book, () => ({
-    kind: "guide",
-    tab: "guide",
+    kind: "people",
+    tab: "settings",
     title: tr("jjk.book.test"),
     body: tr("jjk.test.body"),
-    things: GRADES.map((_, i) => ({ label: gradeName(i), to: jumpTo(book.player, i) })),
-    back: guidePage(book),
+    things: GRADES.map((_, i) => ({ label: gradeName(i), icon: gradePicture(i), flag: FLAG.lit, to: jumpTo(book.player, i) })),
+    back,
   }));
 
 /** @param {Player} player @param {number} index @returns {Page} */
@@ -402,6 +452,50 @@ const jumpTo = (player, index) => async () => {
   toast(player, "jjk.toast.grade_up", [GRADES[index].id], "epic");
   return undefined;
 };
+
+// ---------------------------------------------------------------- the choice
+
+const BORN_WITH = /** @type {TechniqueKey[]} */ (Object.keys(TECHNIQUES));
+
+/** The one page that names every technique. Somebody new begins with it; later it is found in Settings. @param {Book} book @param {Page} [back] @returns {Page} */
+const choicePage = (book, back) =>
+  page(book, () => {
+    const { technique } = getState(book.player);
+    /** @type {Page} */
+    const fate = async () => take(book, BORN_WITH[Math.floor(Math.random() * BORN_WITH.length)]);
+    return {
+      kind: back ? "choice" : "born",
+      tab: back ? "settings" : undefined,
+      title: tr("jjk.choice.title"),
+      body: tr(back ? "jjk.choice.again" : "jjk.choice.first"),
+      things: [
+        ...BORN_WITH.flatMap((key) => {
+          const own = !!back && key === technique;
+          const short = tr(`jjk.technique.${key}.short`);
+          return noted({
+            label: techniqueName(key), icon: drawing(key), flag: own ? FLAG.lit : undefined, to: async () => take(book, key),
+            plain: lines([techniqueName(key), own ? tr("jjk.technique.current") : short]),
+          }, short);
+        }),
+        { label: tr("jjk.choice.fate"), to: fate },
+      ],
+      back,
+    };
+  });
+
+/** Takes a technique and turns to its tree. In a fight nothing changes: the book closes, and the toast says why. @param {Book} book @param {TechniqueKey} technique */
+function take(book, technique) {
+  const { player } = book;
+  const st = getState(player);
+  if (st.technique !== technique) {
+    changeTechnique(player, technique);
+  } else if (!st.chosen) { // the one everybody starts with: nothing to swap, but now it is a choice
+    setTechnique(player, technique);
+    giveKit(player);
+    toast(player, "jjk.toast.technique", [technique], "epic");
+  }
+  return getState(player).technique === technique ? treePage(book) : undefined;
+}
 
 // ---------------------------------------------------------------- open
 
@@ -454,7 +548,7 @@ export async function openHandbook(player) {
     if (!sneaking && !settings.plain && bookTries >= SILENT_CLOSES && !(await askAboutLook(player))) return;
     const book = { player, plain: sneaking || getState(player).settings.plain };
     /** @type {Page | undefined} */
-    let next = treePage(book);
+    let next = getState(player).chosen ? treePage(book) : choicePage(book);
     while (next && player.isValid) next = await next();
     const st = getState(player);
     if (book.plain || st.bookTries === -1 || !player.isValid) return;

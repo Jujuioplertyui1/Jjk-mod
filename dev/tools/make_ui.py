@@ -7,24 +7,27 @@
 server_form.json holds only the hook: a second panel for forms whose title starts with one of our marks, and one binding that hides the
 game's own list for them. If something here is wrong, the game's own forms stay as they are. Everything else is in jjk_book.json.
 Every button of a page has a fixed place, picked by `collection_index`; the scripts always send the same number (SLOTS in handbook.js).
-The marks are read from the scripts, so each is written down once. One pixel of a picture is one pixel of the menu, unless noted.
+The marks are read from the scripts, so each is written down once. All lengths are points of the menu, and one pixel of a picture is one
+point unless noted. The buttons are those of the HUD: same metal, same cut corners (make_hud_art.py).
 """
 import json
 import math
-import random
 import re
 from pathlib import Path
 
 from PIL import Image
 
-from make_ui_art import BRONZE, BROWN, CREAM, GOLD, GOLD_HI, GOLD_LO, NONE, glyph_cells, rgb
+import make_hud_art as hud
+from make_ui_art import BRONZE, BROWN, CREAM, GOLD, GOLD_HI, GOLD_LO, NONE, PEOPLE, SIGNS, dark, glyph_cells, rgb
 
 ROOT = Path(__file__).resolve().parents[2]
 RP, SCRIPTS = ROOT / "JJK_RP", ROOT / "JJK_BP" / "scripts"
-OUT = RP / "textures" / "ui"
+OUT, ITEMS = RP / "textures" / "ui", RP / "textures" / "items"
 
 INK, CARD, CARD_DIM, RAISED, BRONZE_LO = rgb("15100C"), rgb("2A2019"), rgb("221A14"), rgb("3A2C20"), rgb("4A3927")
-GRADES = re.findall(r'\{ id: "(\w+)", xp:', (SCRIPTS / "config.js").read_text())
+CONFIG = (SCRIPTS / "config.js").read_text()
+GRADES = re.findall(r'\{ id: "(\w+)", xp:', CONFIG)
+TOOLS = re.findall(r'item: "jjk:tool_(\w+)"', CONFIG)
 
 
 def marks(file, name):
@@ -34,12 +37,20 @@ def marks(file, name):
 
 SKIN, PAGE, FLAG = marks("forms.js", "SKIN"), marks("handbook.js", "PAGE"), marks("handbook.js", "FLAG")
 
-# ================================================================ where things stand on the tree, in percent of its stage
+# ================================================================ where things stand
 
-EMBLEM = (40, 50)
-OWN = [(57, 50), (66.1, 31), (75.2, 69), (84.3, 31), (93.4, 69)]  # the crest, then four moves; the last one is the big one
-COLUMNS = (24.4, 19.2, 14, 8.8, 3.6)
-OTHERS = [[(x, y) for x, y in zip(COLUMNS, rows)] for rows in ((31, 11, 31, 11, 31), (69, 89, 69, 89, 69))]
+WINDOW = (294, 190)  # the same on every screen: 92 % of the narrowest one
+LEFT, TOP, WIDE, HIGH = 44, 38, 242, 145  # the room of a page in it, beside the rail and under the title
+RAIL, STEP = 6, 29  # the column of buttons, and from one of them to the next
+# Where a page begins to use the buttons for itself: before that come five tabs, the grade and Back.
+GRADE, BACK, OWN = 5, 6, 7
+TALL = 5  # a page of curses has one row for every grade, and room for this many in each
+
+# The tree: the emblem, the four moves in a row, and under them MAX and the domain. The middle of each, on its page.
+EMBLEM = (34, 56)
+MOVES = [(86 + 42 * i, 19) for i in range(4)]
+MAXIMUM, DOMAIN = (128, 95), (212, 95)
+NODE = 30
 
 # ================================================================ pictures
 
@@ -100,43 +111,6 @@ def bead(im, cx, cy, r, lit):
                 px[x, y] = BRONZE if d < 1 else CARD_DIM
 
 
-def edge(shape, r):
-    """How far inside the outline a point lies, for the three shapes of the tree."""
-    k = math.sqrt(3) / 2
-    return {
-        "node": lambda x, y: r - math.hypot(x, y),
-        "gem": lambda x, y: (r - abs(x) - abs(y)) / math.sqrt(2),
-        "hex": lambda x, y: min(r * k - abs(x), r * k - (abs(x) / 2 + abs(y) * k)),
-    }[shape]
-
-
-def plate(n, shape, r, state):
-    inside = edge(shape, r)
-
-    def colour(x, y):
-        dx, dy = x - (n - 1) / 2, y - (n - 1) / 2
-        d = inside(dx, dy)
-        if d < 0:
-            return None
-        if state == "lit":
-            if d < 2:
-                return GOLD_HI if dx + dy < -r * 0.75 else GOLD_LO if dx + dy > r * 0.75 else GOLD
-            return INK if d < 3 else CARD
-        if state == "next":  # broken, but bright: one step away
-            if d < 2:
-                return GOLD if int((math.degrees(math.atan2(dy, dx)) + 360 + 11.25) // 22.5) % 2 == 0 else BRONZE_LO
-            return CARD_DIM
-        return BRONZE if d < 1 else CARD_DIM
-    return drawn(n, n, colour)
-
-
-def highlight(n, shape, r):
-    """Under a finger: the shape lights up."""
-    inside = edge(shape, r)
-    glow = GOLD_HI[:3]
-    return drawn(n, n, lambda x, y: next((c for d in [inside(x - (n - 1) / 2, y - (n - 1) / 2)] for c in [None if d < 0 else (*glow, 255) if d < 1 else (*glow, 60)]), None))
-
-
 def frame(n, line, fill, beads=None, top=None):
     """A flat box with one line around it and its corner pixels cut."""
     def colour(x, y):
@@ -187,49 +161,63 @@ def emblem(lit):
     return im
 
 
-def way(rising, lit):
-    """One stretch of a path, corner to corner. Open: a line. Not yet: dots. The game stretches it to the right slope."""
-    w, h = 32, 64
+def octagon(units, px, colours, ring=False):
+    """The button of the HUD in any size, its metal always as wide as there. units: as make_hud_art.py counts them, 24 for 30 points."""
+    corner = units * 5 / 24
+
+    def cut(inset, c):
+        a, b = inset, units - inset
+        return [(a + c, a), (b - c, a), (b, a + c), (b, b - c), (b - c, b), (a + c, b), (a, b - c), (a, a + c)]
+    kept, hud.K = hud.K, px / units
+    try:
+        size = (units, units)
+        return hud.finish(hud.metal(hud.Shape(size, cut(0.9, corner)).cut(cut(2.5, corner - 0.6)), colours, 0.9, 5) if ring
+                          else hud.flat(hud.Shape(size, cut(1.4, corner - 0.2)), *colours, 0.96))
+    finally:
+        hud.K = kept
+
+
+def octagon_press(n):
+    """Under a finger: the button lights up."""
+    r, c = n * 0.46, n * 0.655
 
     def colour(x, y):
-        t = (h - 1 - y if rising else y) / (h - 1)
-        off = abs(x - t * (w - 1))
-        if lit:
-            return GOLD if off < 0.8 else GOLD_LO if off < 1.5 else None
-        return BRONZE if off < 1.1 and y % 8 in (3, 4) else None
-    return drawn(w, h, colour)
+        dx, dy = abs(x - (n - 1) / 2), abs(y - (n - 1) / 2)
+        d = min(r - max(dx, dy), (c - dx - dy) / math.sqrt(2))
+        return None if d < 0 else (*GOLD_HI[:3], 235) if d < n / 28 else (*GOLD_HI[:3], 66)
+    return drawn(n, n, colour)
 
 
-def other_ways():
-    """The dotted paths of the two techniques that are not taken, for the whole stage. Stretched, so its dots are small."""
-    im = Image.new("RGBA", (256, 128), NONE)
-    for branch in OTHERS:
-        points = [EMBLEM, *branch]
-        for (ax, ay), (bx, by) in zip(points, points[1:]):
-            ax, bx, ay, by = ax * 2.56, bx * 2.56, ay * 1.28, by * 1.28
-            steps = round(math.hypot(bx - ax, by - ay) / 4)
-            for i in range(1, steps):
-                im.putpixel((round(ax + (bx - ax) * i / steps), round(ay + (by - ay) * i / steps)), BRONZE)
-    return im
+def power(n):
+    return max(4, 2 ** math.ceil(math.log2(n)))
 
 
-def sky():
-    """The page: dark brown, with a few faint stars and the lines between them. Stretched over the screen."""
-    rng = random.Random(11)
-    im = Image.new("RGBA", (256, 128), BROWN)
-    stars = []
-    while len(stars) < 46:
-        p = (rng.randrange(4, 252), rng.randrange(4, 124))
-        if all(math.dist(p, q) > 15 for q in stars):
-            stars.append(p)
-    for a in stars[:22]:
-        b = min((q for q in stars if q != a), key=lambda q: math.dist(a, q))
-        steps = int(math.dist(a, b))
-        for i in range(3, steps - 2, 2):
-            im.putpixel((round(a[0] + (b[0] - a[0]) * i / steps), round(a[1] + (b[1] - a[1]) * i / steps)), blend(BROWN, BRONZE, 0.22))
-    for i, p in enumerate(stars):
-        im.putpixel(p, blend(BROWN, BRONZE, 0.75 if i % 4 == 0 else 0.45))
-    return im
+def edge(a, b, near, far):
+    """One stretch of a path from the middle of a to the middle of b, without what lies under the two: its corner on the page, and both pictures."""
+    long = math.dist(a, b)
+    ux, uy = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+    (x0, y0), (x1, y1) = ((a[0] + ux * d, a[1] + uy * d) for d in (near, long - far))
+    left, top = math.floor(min(x0, x1)) - 1, math.floor(min(y0, y1)) - 1
+    size = [power(max(p, q) - corner + 2) for p, q, corner in ((x0, x1, left), (y0, y1, top))]
+
+    def draw(lit):
+        def colour(x, y):
+            px, py = x + 0.5 + left - x0, y + 0.5 + top - y0
+            along, off = px * ux + py * uy, py * ux - px * uy
+            if not 0 <= along <= long - near - far:
+                return None
+            if lit:
+                return GOLD if -1 <= off < 0.4 else GOLD_LO if 0.4 <= off < 1.2 else None
+            return BRONZE if abs(off) < 1 and along % 5 < 2 else None
+        return drawn(*size, colour)
+    return (left, top), {"way": draw(True), "dots": draw(False)}
+
+
+BY_PLATE = NODE * 0.46  # from the middle of a node to its edge
+EDGES = {
+    "up": edge(EMBLEM, MOVES[0], 33, BY_PLATE), "on": edge(MOVES[0], MOVES[1], BY_PLATE, BY_PLATE),
+    "down": edge(EMBLEM, MAXIMUM, 33, BY_PLATE), "far": edge(MAXIMUM, DOMAIN, BY_PLATE, BY_PLATE),
+}
 
 
 def window():
@@ -239,6 +227,10 @@ def window():
 
 def cross():
     return drawn(16, 16, lambda x, y: CREAM if 3 <= x <= 12 and 3 <= y <= 12 and (abs(x - y) < 2 or abs(x + y - 15) < 2) else None)
+
+
+def arrow():
+    return drawn(16, 16, lambda x, y: CREAM if 3 <= x <= 12 and (abs(y - 7.5) < 1 and x > 4 or x - 3 <= abs(y - 7.5) < x - 1 and x < 8) else None)
 
 
 def journal_icon():
@@ -370,6 +362,38 @@ TOPICS = {  # 16 by 16 each: # gold, + dark gold, o light
 ...##ooo###.....
 ....##oo##......
 .....####.......""",
+    "maximum": """
+.......oo.......
+.......oo.......
+..#....##....#..
+...#...##...#...
+....#..##..#....
+.....#o##o#.....
+.....o####o.....
+oo####o##o####oo
+oo####o##o####oo
+.....o####o.....
+.....#o##o#.....
+....#..##..#....
+...#...##...#...
+..#....##....#..
+.......oo.......
+.......oo.......""",
+    "buttons": """
+.....######.....
+....#......#....
+...#..####..#...
+...#.##oo##.#...
+...#.##oo##.#...
+...#..#oo#..#...
+....#..oo..#....
+.....##oo##.....
+.......oooo.....
+.....+.oooooo...
+.....++ooooooo..
+......+oooooo+..
+.......+oooo+...
+........++++....""",
     "menus": """
 ................
 ................
@@ -386,6 +410,56 @@ TOPICS = {  # 16 by 16 each: # gold, + dark gold, o light
 }
 
 
+SECTIONS = {  # the same, for the Journal and the settings; its cursed spirits and tools have the pictures of those topics
+    "sorcerers": """
+....########....
+....#oooooo#....
+....#o++++o#....
+....#oo++oo#....
+....#o++++o#....
+....#oo++oo#....
+....#o+oo+o#....
+....#o++++o#....
+....#oo++oo#....
+....#oo++oo#....
+....#o+oo+o#....
+....#oooooo#....
+....########....""",
+    "users": """
+...########.....
+...+......+.....
+...+.####.+.....
+...+..##..+.....
+...+.####.+.....
+...+..##..+.....
+...+.#..+#......
+....+.++..+.#...
+.....+...+.#+...
+.......#+.##.+..
+......+..##..+..
+......+.####.+..
+......+..##..+..
+......+.#..#.+..
+......+......+..
+......########..""",
+    "change": """
+................
+..........#.....
+..........##....
+..###########...
+..############..
+..........##....
+..........#.....
+................
+.....+..........
+....++..........
+..++++++++++++..
+...+++++++++++..
+....++..........
+.....+..........""",
+}
+
+
 def topic_icon(rows):
     rows = rows.strip("\n").split("\n")
     top, colours = (16 - len(rows)) // 2, {"#": GOLD, "+": GOLD_LO, "o": GOLD_HI}
@@ -393,44 +467,48 @@ def topic_icon(rows):
     return small.resize((32, 32), Image.NEAREST)
 
 
+FIELD = ("3A2C20", "17110C")
+RIMS = {"dim": ("120C08", "4A3927", "7A6040"), "next": hud.BRONZE, "lit": hud.GOLD}
+
+
 def pictures():
     OUT.mkdir(parents=True, exist_ok=True)
-    save(Image.new("RGBA", (16, 16), BROWN), "jjk_fill")
     save(Image.new("RGBA", (4, 4), BRONZE_LO), "jjk_bronze")
-    save(Image.new("RGBA", (4, 4), GOLD), "jjk_gold")
-    save(sky(), "jjk_sky")
-    save(border(32, 3), "jjk_border", 10)
+    save(Image.new("RGBA", (4, 4), INK), "jjk_ink")
     save(border(32, 3, (*BROWN[:3], 240)), "jjk_talk", 10)
     save(frame(16, GOLD_LO, CARD, GOLD_HI), "jjk_card_lit", 5)
     save(frame(16, BRONZE, CARD), "jjk_card_next", 5)
-    save(frame(16, BRONZE_LO, CARD_DIM), "jjk_card_dim", 5)
     save(frame(16, BRONZE, RAISED, top=BRONZE), "jjk_button", 5)
-    save(frame(16, GOLD_LO, GOLD, top=GOLD_HI), "jjk_button_gold", 5)
     save(frame(16, GOLD_HI, (*GOLD_HI[:3], 46)), "jjk_press", 5)
     save(window(), "jjk_window")
     save(cross(), "jjk_close")
-    for state in ("lit", "next", "dim"):
-        save(plate(32, "node", 15.6, state), f"jjk_node_{state}")
-        save(plate(64, "gem", 23, state), f"jjk_gem_{state}")
-    save(plate(64, "hex", 21, "lit"), "jjk_hex_lit")
-    for shape, r in (("node", 11.8), ("gem", 14.5), ("hex", 13)):
-        save(plate(32, shape, r, "dim"), f"jjk_mini_{shape}")
-    for shape, n, r in (("node", 32, 15.6), ("gem", 64, 23), ("hex", 64, 21), ("mini", 32, 12)):
-        save(highlight(n, "node" if shape == "mini" else shape, r), f"jjk_press_{shape}")
+    save(arrow(), "jjk_back")
+    # The button is two pictures, the thing on it lies between them. Drawn finer than a point and shown smooth, like the HUD.
+    save(octagon(24, 128, FIELD), "jjk_oct")
+    save(octagon(60, 256, FIELD), "jjk_oct_big")
+    save(octagon(60, 256, RIMS["next"], True), "jjk_oct_big_rim")
+    for state, metal in RIMS.items():
+        save(octagon(24, 128, metal, True), f"jjk_oct_{state}")
+    save(octagon_press(64), "jjk_oct_press")
+    for name, (_, both) in EDGES.items():
+        for kind, im in both.items():
+            save(im, f"jjk_{kind}_{name}")
     for lit in range(13):
         save(emblem(lit), f"jjk_ring_{lit}")
     cells = glyph_cells()
-    for i, grade in enumerate(GRADES):  # the badge of the HUD, twice as large and in the middle: it stands inside the ring of beads
+    for i, grade in enumerate(GRADES):  # the badge of the HUD, twice as large and in the middle
         badge = cells[0x30 + i].crop(cells[0x30 + i].getbbox())
         badge, im = badge.resize((badge.width * 2, badge.height * 2), Image.NEAREST), Image.new("RGBA", (32, 32), NONE)
         im.paste(badge, ((32 - badge.width) // 2, (32 - badge.height) // 2))
         save(im, f"jjk_grade_{grade}")
-    for name, rising in (("up", True), ("down", False)):
-        save(way(rising, True), f"jjk_way_{name}")
-        save(way(rising, False), f"jjk_dots_{name}")
-    save(other_ways(), "jjk_ways")
-    for name, im in {"journal": journal_icon(), **{f"topic_{topic}": topic_icon(rows) for topic, rows in TOPICS.items()}}.items():
-        im.save(RP / "textures" / "items" / f"jjk_ui_{name}.png", optimize=True)
+    for name, draw in PEOPLE.items():
+        save(draw(), f"jjk_who_{name}")
+        save(dark(draw()), f"jjk_who_{name}_dark")
+    for name in TOOLS:
+        save(dark(Image.open(ITEMS / f"jjk_tool_{name}.png").convert("RGBA")), f"jjk_tool_{name}_dark")
+    drawings = {f"topic_{name}": topic_icon(rows) for name, rows in TOPICS.items()}
+    for name, im in {"journal": journal_icon(), **drawings, **{k: topic_icon(v) for k, v in SECTIONS.items()}, **{k: draw() for k, draw in SIGNS.items()}}.items():
+        im.save(ITEMS / f"jjk_ui_{name}.png", optimize=True)
 
 
 # ================================================================ screens
@@ -487,172 +565,148 @@ def places(size, controls, **more):
     return {"type": "collection_panel", "collection_name": "form_buttons", "size": list(size), **more, "controls": controls}
 
 
-def place(index, size, offset, controls, **more):
-    return {f"place_{index}@jjk_book.slot": {"collection_index": index, "size": list(size), "offset": list(offset), **at("top_left"), **more, "controls": controls}}
+def place(index, size, offset, controls, name="place", **more):
+    return {f"{name}_{index}@jjk_book.slot": {"collection_index": index, "size": list(size), "offset": list(offset), **at("top_left"), **more, "controls": controls}}
 
 
-def states(kind, canvas=None, layer=1):
-    """The same frame three times: only the one that fits the button's flag shows."""
-    size = {"size": [canvas, canvas]} if canvas else {}
-    return [{f"{state}@jjk_book.flagged": {"texture": f"textures/ui/jjk_{kind}_{state}", "$flag": FLAG[state], "layer": layer, **size}} for state in ("dim", "next", "lit")]
+def plate(side, icon, big=False):
+    """A button of metal with a picture on it. Its rim says how things stand: gold, bronze, or hardly there."""
+    size, smooth = [side, side], {"bilinear": True}
+    rims = [{"rim": img("jjk_oct_big_rim", size, layer=3, **smooth)}] if big else [
+        {"rim@jjk_book.neither": {"texture": "textures/ui/jjk_oct_dim", "size": size, "layer": 3, **smooth}},
+        *({f"rim_{state}@jjk_book.flagged": {"texture": f"textures/ui/jjk_oct_{state}", "$flag": FLAG[state], "size": size, "layer": 3, **smooth}} for state in ("next", "lit")),
+    ]
+    return [{"field": img("jjk_oct_big" if big else "jjk_oct", size, layer=1, **smooth)}, {"icon@jjk_book.icon": {"size": [icon, icon], "layer": 2}}, *rims]
 
 
-def tap(press="jjk_press", canvas=None, box=None):
-    """What a finger hits: all of its panel, or a box of so many pixels in the middle. The highlight's picture may be larger."""
+def tap(box=None, round=None):
+    """What a finger hits: all of its panel, or a box of its own size in the middle. It lights up as a whole, or only a round button in it."""
     return {"tap@jjk_book.tap": {
-        **({"$press": f"textures/ui/{press}"} if press != "jjk_press" else {}),
-        **({"$press_size": [canvas, canvas]} if canvas else {}), **({"size": [box, box]} if box else {}),
+        **({"$press": "textures/ui/jjk_oct_press", "$press_size": [round, round]} if round else {}), **({"size": list(box)} if box else {}),
     }}
 
 
+def title(back=False, width=None, **where):
+    """The name of the page, over its room and beside the way back, and the line under it."""
+    x = 28 if back else 2
+    return [
+        {"title": {"type": "label", "text": TITLE, "bindings": [{"binding_name": TITLE}], "color": GOLD_T, "font_scale_factor": 1.3, "layer": 4,
+                   "size": [width or WIDE - x - 28, "default"], "offset": [x, -24], **at("top_left"), **where}},
+        {"line": flat("jjk_bronze", (WIDE, 1), offset=[0, -4], **at("top_left"), layer=1)},
+    ]
+
+
+def note(width, offset, **more):
+    return {"note@jjk_book.small": {"size": [width, "default"], "offset": list(offset), **at("top_left"), **more}}
+
+
 def tree():
-    out = [{"ways": flat("jjk_ways", layer=1)}]
-    (ex, ey), crest = EMBLEM, OWN[0]
-    out.append({"start": flat("jjk_gold", (pct(crest[0] - ex), 2), layer=1, offset=[pct(ex), pct(ey)], **at("top_left", "left_middle"))})
-    # The emblem: twelve beads around the grade. The picture in its middle is the badge from the corner of the page (button 4).
-    out.append(place(5, (64, 64), (pct(ex), pct(ey)), [
-        {"ring@jjk_book.icon": {"size": [64, 64], "layer": 2}},
-        {"words@jjk_book.words": {"font_scale_factor": SMALL, "text_alignment": "center", "size": [84, "default"], "offset": [0, 34], **at("center", "top_middle")}},
-        tap("jjk_press_node", 64, 48),
-    ], **at("top_left", "center")))
-    out.append(place(4, (32, 32), (pct(ex), pct(ey)), [{"grade@jjk_book.icon": {"size": [32, 32], "layer": 4}}], **at("top_left", "center")))
-    # The player's own branch.
-    x, y = crest
-    out.append(place(6, (36, 36), (pct(x), pct(y)), [
-        {"plate": img("jjk_hex_lit", (64, 64), layer=2)},
-        {"icon@jjk_book.icon": {"size": [26, 26], "layer": 3}},
-        {"words@jjk_book.words": {"font_scale_factor": SMALL, "text_alignment": "center", "color": GOLD_T, "size": [72, "default"], "offset": [0, 21], **at("center", "top_middle")}},
-        tap("jjk_press_hex", 64),
-    ], **at("top_left", "center")))
-    for i in range(1, 5):
-        (ax, ay), (x, y) = OWN[i - 1], OWN[i]
-        big, rising = i == 4, y < ay
-        box, name = (40, "gem") if big else (32, "node")
-        slope = "up" if rising else "down"
-        where = {"size": [pct(x - ax), pct(abs(y - ay))], "offset": [pct(ax), pct(min(ay, y))], **at("top_left"), "layer": 1, "keep_ratio": False}
-        words = {"font_scale_factor": SMALL, "text_alignment": "center", "offset": [0, -2 if rising else 5 if big else 2], **(at("top_middle", "bottom_middle") if rising else at("bottom_middle", "top_middle"))}
-        out.append(place(6 + i, ("100%", "100%"), (0, 0), [
-            {"open@jjk_book.flagged": {"texture": f"textures/ui/jjk_way_{slope}", **where}},
-            {"closed@jjk_book.unflagged": {"texture": f"textures/ui/jjk_dots_{slope}", **where}},
-            {"node": panel(("19%", box), [
-                *states(name, 64 if big else 32),
-                {"icon@jjk_book.icon": {"size": [22, 22] if big else [20, 20], "layer": 3}},
-                {"words@jjk_book.lit_words": words},
-                {"words_dim@jjk_book.dim_words": words},
-                tap(f"jjk_press_{name}", 64 if big else 32, box),
-            ], offset=[pct(x), pct(y)], **at("top_left", "center"), layer=2)},
+    out = [
+        place(OWN, (64, 64), EMBLEM, [
+            {"ring@jjk_book.icon": {"size": [64, 64], "layer": 2}},
+            {"words@jjk_book.small": {"text_alignment": "center", "color": CREAM_T, "size": [76, "default"], "offset": [0, 34], **at("center", "top_middle")}},
+        ], **at("top_left", "center")),
+        place(OWN + 1, (44, 44), EMBLEM, [{"crest@jjk_book.icon": {"size": [32, 32], "layer": 4}}, tap(round=44)], **at("top_left", "center")),
+    ]
+    for i, (x, y) in enumerate([*MOVES, MAXIMUM, DOMAIN]):
+        name = ("up", "on", "on", "on", "down", "far")[i]
+        (left, top), both = EDGES[name]
+        shift = MOVES[i - 1][0] - MOVES[0][0] if name == "on" else 0
+        way = {"size": list(both["way"].size), "offset": [left + shift, top], **at("top_left"), "layer": 1}
+        words = {"font_scale_factor": SMALL, "text_alignment": "center", "size": [58 if i > 3 else 43, "default"], "offset": [0, 2], **at("bottom_middle", "top_middle")}
+        out.append(place(OWN + 2 + i, ("100%", "100%"), (0, 0), [
+            {"open@jjk_book.flagged": {"texture": f"textures/ui/jjk_way_{name}", **way}},
+            {"closed@jjk_book.unflagged": {"texture": f"textures/ui/jjk_dots_{name}", **way}},
+            {"node": panel((NODE, NODE), [*plate(NODE, 20), {"words@jjk_book.lit_words": words}, {"words_dim@jjk_book.dim_words": words}, tap(round=NODE)],
+                           offset=[x, y], **at("top_left", "center"), layer=2)},
         ]))
-    # The other two techniques: small, dim, the name between them.
-    for b, branch in enumerate(OTHERS):
-        for i, (x, y) in enumerate(branch):
-            shape = "hex" if i == 0 else "gem" if i == 4 else "node"
-            words = {"text_alignment": "right", "size": [80, "default"], "offset": [12, 14 if b == 0 else -14], **at("center", "top_right" if b == 0 else "bottom_right")}
-            out.append(place(11 + 5 * b + i, (28, 28), (pct(x), pct(y)), [
-                {"plate": img(f"jjk_mini_{shape}", (32, 32), layer=2)},
-                {"icon@jjk_book.icon": {"size": [16, 16], "layer": 3, "alpha": 0.6}},
-                *([{"words@jjk_book.small": words}] if i == 0 else []),
-                tap("jjk_press_mini", 32),
-            ], **at("top_left", "center")))
-    return [{"stage": places(("100%", "100% - 14px"), out, **at("top_middle"))}, {"next@jjk_book.caption": {}}]
+    return [*title(), {"stage": places(("100%", "100%"), out)}, {"next@jjk_book.caption": {}}]
 
 
-def moves():
-    out = []
-    for i in range(4):
-        size, offset, first = ("50%", "50%"), (pct(50 * (i % 2)), pct(50 * (i // 2))), 5 + 4 * i
-        inner = {"font_scale_factor": SMALL, "size": ["100% - 24px", "default"]}
+def cells(columns, rows, side, icon):
+    """Buttons with a name and, from the button after them, a short note beside each."""
+    w, h, out = WIDE // columns, HIGH // rows, []
+    x, y, width = side + 6, (h - 28) // 2, w - side - 7
+    for i in range(columns * rows):
+        spot = (w * (i % columns), h * (i // columns))
+        name = {"size": [width, "default"], "offset": [x, y], **at("top_left")}
         out += [
-            place(first, size, offset, [{"card": panel(("100% - 8px", "100% - 8px"), [
-                *states("card"),
-                {"disc": panel((32, 32), [*states("node", 32), {"icon@jjk_book.icon": {"size": [20, 20], "layer": 3}}], offset=[8, 7], **at("top_left"), layer=2)},
-                {"name@jjk_book.words": {"size": ["100% - 56px", "default"], "offset": [48, 7], **at("top_left")}},
-                tap(),
-            ])}]),
-            place(first + 1, size, offset, [{"price@jjk_book.small": {"size": ["100% - 60px", "default"], "offset": [52, 22], **at("top_left")}}]),
-            place(first + 2, size, offset, [{"what@jjk_book.words": {**inner, "offset": [12, 48], **at("top_left")}}]),
-            place(first + 3, size, offset, [{"how@jjk_book.small": {**inner, "offset": [12, -11], **at("bottom_left")}}]),
+            place(OWN + 2 * i, (w, h), spot, [{"button": panel((side, side), plate(side, icon), **at("left_middle"), offset=[1, 0], layer=1)},
+                                              {"name@jjk_book.lit_words": name}, {"name_dim@jjk_book.dim_words": name}, tap((w - 2, h - 2))]),
+            place(OWN + 2 * i + 1, (w, h), spot, [note(width, (x, y + 12))]),
         ]
-    return [{"cards": places(("100%", "100%"), out)}]
+    return places(("100%", "100%"), out)
 
 
-def journal():
-    out = []
-    for i in range(6):
-        size, offset, first = ("33.3333%", "50%"), (pct(round(100 / 3 * (i % 3), 4)), pct(50 * (i // 3))), 5 + 3 * i
+def single(columns, rows, side, icon, dim_scale=SMALL, lit_scale=1.0, lit_width=None):
+    """Buttons with a name beside each, in the middle of its height. lit_width: a long name takes two lines before it comes near the next button."""
+    w, h, out = WIDE // columns, HIGH // rows, []
+    for i in range(columns * rows):
+        name = {"size": [w - side - 6, "default"], "offset": [side + 5, 0], **at("left_middle")}
+        out.append(place(OWN + i, (w, h), (w * (i % columns), h * (i // columns)), [
+            {"button": panel((side, side), plate(side, icon), **at("left_middle"), offset=[1, 0], layer=1)},
+            {"name@jjk_book.lit_words": {**name, "font_scale_factor": lit_scale, "size": [lit_width or name["size"][0], "default"]}}, {"name_dim@jjk_book.dim_words": {**name, "font_scale_factor": dim_scale}},
+            tap((w - 2, max(28, h - 2))),
+        ]))
+    return places(("100%", "100%"), out)
+
+
+def spirits():
+    """One row for every grade. One or two curses in it have their names beside them; when there are more, the portraits stand close together."""
+    out, h, first = [], HIGH // TALL, 42
+    for row in range(TALL):
+        out.append(place(OWN + row, (first - 2, h), (0, h * row), [{"grade@jjk_book.words": {"color": GOLD_T, "font_scale_factor": SMALL, "size": ["100%", "default"], **at("left_middle"), "offset": [2, 0]}}]))
+        for i in range(TALL):
+            index, face = OWN + TALL + TALL * row + i, [{"face": panel((h, h), plate(h, 24), **at("left_middle"), layer=1)}]
+            next(iter(face[0].values()))["controls"][1] = {"icon@jjk_book.icon": {"size": [24, 24], "layer": 2, "bilinear": True}}
+            wide, close = {"$flag": FLAG["wide"], "size": [100, h]}, {"$flag": FLAG["wide"], "size": [40, h]}
+            looks = [{"close@jjk_book.without": {**close, **at("left_middle"), "controls": [*face, tap((h, h), h)]}}]
+            if i < 2:
+                looks[0]["close@jjk_book.without"]["offset"] = [0, 0]
+                looks.append({"wide@jjk_book.with": {**wide, "offset": [60 * i, 0], **at("left_middle"), "controls": [
+                    *face, {"words@jjk_book.small": {"size": [100 - h - 4, "default"], "offset": [h + 3, 0], **at("left_middle")}}, tap((98, h))]}})
+            out.append(place(index, (40, h), (first + 40 * i, h * row), looks))
+    return places(("100%", "100%"), out)
+
+
+def cards(x):
+    """Who you are: three cards, a line over them and a button under them. x: from the left edge of the window."""
+    w, h, out = 78, 96, []
+    for i in range(3):
+        spot = (i * (w + 4), 15)
         out += [
-            place(first, size, offset, [{"card": panel(("100% - 8px", "100% - 8px"), [
-                *states("card"),
-                {"window": flat("jjk_window", ("100% - 8px", "100% - 27px"), offset=[0, 4], **at("top_middle"), layer=2)},
-                {"portrait@jjk_book.icon": {"size": ["100%y", "100% - 27px"], "offset": [0, 4], **at("top_middle"), "layer": 3}},
-                {"name@jjk_book.words": {"font_scale_factor": SMALL, "text_alignment": "center", "size": ["100% - 2px", "default"], "offset": [0, -12], **at("bottom_middle")}},
-                tap(),
-            ])}]),
-            place(first + 1, size, offset, [{"note@jjk_book.small": {"text_alignment": "center", "size": ["100% - 10px", "default"], "offset": [0, -7], **at("bottom_middle")}}]),
-            place(first + 2, size, offset, [{"grade@jjk_book.words": {"font_scale_factor": 1.6, "size": [20, "default"], "offset": [11, 9], **at("top_left")}}]),
+            place(OWN + 2 * i, (w, h), spot, [
+                {"card": img("jjk_card_next", layer=1)}, {"card_lit@jjk_book.flagged": {"texture": "textures/ui/jjk_card_lit", "layer": 1}},
+                {"crest@jjk_book.icon": {"size": [48, 48], "offset": [0, 7], **at("top_middle")}},
+                {"name@jjk_book.words": {"text_alignment": "center", "offset": [0, 59], **at("top_middle")}}, tap()]),
+            place(OWN + 2 * i + 1, (w, h), spot, [{"note@jjk_book.small": {"text_alignment": "center", "size": [w - 8, "default"], "offset": [0, 72], **at("top_middle")}}]),
         ]
-    return [{"cards": places(("100%", "100% - 14px"), out, **at("top_middle"))}, {"progress@jjk_book.caption": {}}]
-
-
-def guide():
-    out = []
-    for i in range(12):
-        out.append(place(5 + i, ("33.3333%", "25%"), (pct(round(100 / 3 * (i % 3), 4)), pct(25 * (i // 3))), [{"card": panel(("100% - 6px", "100% - 6px"), [
-            {"box": img("jjk_card_next", layer=1)},
-            {"name@jjk_book.words": {"size": ["100% - 32px", "default"], "offset": [9, 0], **at("left_middle")}},
-            {"icon@jjk_book.icon": {"size": [16, 16], "offset": [-7, 0], **at("right_middle")}},
-            tap(),
-        ])}]))
-    return [{"topics": places(("100%", "100% - 20px"), out, **at("top_middle"))}, {"about@jjk_book.caption": {"font_scale_factor": SMALL}}]
+    out.append(place(OWN + 6, (120, 28), (0, 0), [{"box": img("jjk_button", layer=1)}, {"words@jjk_book.words": {"text_alignment": "center", "size": ["100% - 6px", "default"]}}, tap()], **at("bottom_middle")))
+    return [{"about": {"type": "label", "text": "#form_text", "color": DIM_T, "font_scale_factor": SMALL, "text_alignment": "center", "size": ["100%", "default"], "offset": [0, 0], **at("top_left"), "layer": 4}},
+            {"cards": places(("100%", "100%"), out)}]
 
 
 def text(size, offset, **where):
     """The game's own scrolling text, set up like the one in its ordinary form."""
     return {"text@common.scrolling_panel": {
         "size": list(size), "offset": list(offset), **where, "$show_background": False, "$scrolling_content": "jjk_book.page_text",
-        "$scroll_size": [5, "100% - 4px"], "$scrolling_pane_size": ["100% - 4px", "100% - 2px"], "$scrolling_pane_offset": [1, 0], "$scroll_bar_right_padding_size": [0, 0],
+        "$scroll_box_visible_touch": True, "$scroll_size": [5, "100% - 4px"], "$scrolling_pane_size": ["100% - 4px", "100% - 2px"], "$scrolling_pane_offset": [1, 0], "$scroll_bar_right_padding_size": [0, 0],
     }}
 
 
-def heading(width, **where):
-    return [
-        {"title": {"type": "label", "text": TITLE, "bindings": [{"binding_name": TITLE}], "color": GOLD_T, "font_scale_factor": 1.3, "size": [width, "default"], "offset": [1, 2], "layer": 4, **where}},
-        {"line": flat("jjk_bronze", (width, 1), offset=[0, 18], layer=1, **where)},
-    ]
-
-
-def button(look, colour):
-    return [{"box": img(look, layer=1)}, {"words@jjk_book.words": {"text_alignment": "center", "color": colour, "size": ["100% - 6px", "default"]}}, tap()]
-
-
 def detail():
-    """One thing in full: a big picture on the left, its text on the right, the buttons under it."""
+    """One thing in full: its picture on the left, the text on the right. Portraits in a frame, everything else on a large button."""
+    size = 76
     who = [{"column": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], **at("top_left"), "controls": [
-        {"frame": panel(("100%", "100%x"), [
-            {"box": img("jjk_card_next", layer=1)},
-            {"window": flat("jjk_window", ("100% - 8px", "100% - 8px"), layer=2)},
-            {"portrait@jjk_book.only_lit": panel(("100% - 8px", "100% - 8px"), [{"picture@jjk_book.icon": {"size": ["100%", "100%"]}}], layer=2)},
-            {"small@jjk_book.not_lit": panel((96, 96), [{"picture@jjk_book.icon": {"size": ["100%", "100%"]}}], layer=2)},
+        {"frame": panel((size, size), [
+            {"portrait@jjk_book.with": {"$flag": FLAG["lit"], "controls": [
+                {"box": img("jjk_card_next", layer=1)}, {"window": flat("jjk_window", (size - 8, size - 8), layer=2)}, {"picture@jjk_book.icon": {"size": [size - 8, size - 8]}}]}},
+            {"thing@jjk_book.without": {"$flag": FLAG["lit"], "controls": plate(size, 48, True)}},
         ])},
         {"gap": {"type": "panel", "size": ["100%", 4]}},
         {"words@jjk_book.small": {"text_alignment": "center"}},
     ]}}]
-    for part in who[0]["column"]["controls"][0]["frame"]["controls"][2:]:
-        next(iter(part.values())).pop("type")
-    return [
-        {"places": places(("100%", "100%"), [
-            place(5, ("36%", "100%"), (0, 0), who),
-            place(6, ("39%", 28), (0, 0), button("jjk_button_gold", DARK_T), **at("bottom_right")),
-            place(7, ("19%", 28), ("41%", 0), button("jjk_button", CREAM_T), **at("bottom_left")),
-        ])},
-        {"page": panel(("59%", "100% - 32px"), [*heading("100%", **at("top_left")), text(("100%", "100% - 22px"), (0, 22), **at("top_left"))], **at("top_right"))},
-    ]
-
-
-def topic():
-    return [
-        {"places": places(("76%", "100%"), [place(7, ("30%", 28), (0, 0), button("jjk_button", CREAM_T), **at("bottom_left"))])},
-        {"page": panel(("76%", "100% - 32px"), [*heading("100%", **at("top_left")), text(("100%", "100% - 22px"), (0, 22), **at("top_left"))], **at("top_middle"))},
-    ]
+    return [*title(True), {"places": places((size, "100%"), [place(OWN, ("100%", "100%"), (0, 0), who)], **at("top_left"))}, text((WIDE - size - 8, HIGH), (size + 8, 0), **at("top_left"))]
 
 
 def talk():
@@ -678,21 +732,46 @@ def talk():
     }
 
 
-def leaf(name, controls):
-    return {f"{name}@jjk_book.leaf": {"$mark": PAGE[name], "controls": controls}}
+def leaf(name, controls, x=LEFT):
+    return {f"{name}@jjk_book.leaf": {"$mark": PAGE[name], "offset": [x, TOP], "controls": controls}}
+
+
+def closing(press, size, plate_under=False):
+    """The way out. The game itself closes the form, so it works whatever our scripts do."""
+    cross_ = [*([{"plate": img("jjk_oct", (22, 22), bilinear=True)}, {"rim": img("jjk_oct_dim", (22, 22), bilinear=True, layer=2)}] if plate_under else []), {"cross": img("jjk_close", (12, 12) if plate_under else (16, 16), layer=3)}]
+    box = img(press, *([(22, 22)] if plate_under else []), layer=4, **({"bilinear": True} if plate_under else {}))
+    return {"$pressed_button_name": "button.menu_exit", "size": list(size), "layer": 8, "controls": [
+        {"default": panel(("100%", "100%"), cross_)}, {"hover": panel(("100%", "100%"), [*cross_, {"box": {**box, "alpha": 0.6}}])}, {"pressed": panel(("100%", "100%"), [*cross_, {"box": box}])},
+    ]}
+
+
+def frame_of_book():
+    """The same on every page: the ground, the rail with the grade and the five tabs, the way back and the way out."""
+    tabs = [place(0, (39, WINDOW[1] - 9), (4, 5), [{"shade": flat("jjk_ink", ("100%", "100%"), alpha=0.5)}, {"line": flat("jjk_bronze", (1, "100%"), **at("right_middle"), layer=1)}], name="strip")]
+    for i in range(5):  # the sign of a technique leaves room around it, so it is shown larger
+        tabs.append(place(i, (30, STEP), (RAIL, 8 + STEP * (i + 1)), [*plate(NODE, 26 if i == 0 else 20), tap(round=NODE)], layer=2))
+    return [
+        {"ground": img("jjk_talk", layer=1)},
+        {"rail": places(("100%", "100%"), [
+            *tabs, place(GRADE, (30, STEP), (RAIL, 8), [{"icon@jjk_book.icon": {"size": [32, 32]}}, tap(round=NODE)], layer=2),
+            place(BACK, (28, 28), (LEFT - 3, 6), [{"plate": img("jjk_oct", (22, 22), bilinear=True, layer=1)}, {"rim": img("jjk_oct_dim", (22, 22), bilinear=True, layer=2)}, {"arrow": img("jjk_back", (12, 12), layer=3)}, tap(round=22)], layer=2),
+        ], layer=2)},
+        {"close@jjk_book.shut": {}},
+    ]
 
 
 def book():
     nothing = {"type": "panel"}
-    lit, by_flag = q(FLAG["lit"]), [collection(WORDS)]
+    lit, nxt, by_flag = q(FLAG["lit"]), q(FLAG["next"]), [collection(WORDS)]
     parts = {
         "namespace": "jjk_book",
         # ---- small parts
         "slot": {"type": "panel", "bindings": [*by_flag, shown(lacks(WORDS, q(FLAG["empty"])))]},
         "flagged": {"type": "image", "$flag|default": FLAG["lit"], "size": ["100%", "100%"], "bindings": [*by_flag, shown(has(WORDS, "$flag"))]},
         "unflagged": {"type": "image", "$flag|default": FLAG["lit"], "size": ["100%", "100%"], "bindings": [*by_flag, shown(lacks(WORDS, "$flag"))]},
-        "only_lit": {"type": "panel", "bindings": [*by_flag, shown(has(WORDS, lit))]},
-        "not_lit": {"type": "panel", "bindings": [*by_flag, shown(lacks(WORDS, lit))]},
+        "neither": {"type": "image", "size": ["100%", "100%"], "bindings": [*by_flag, shown(lacks(WORDS, lit, nxt))]},
+        "with": {"type": "panel", "$flag|default": FLAG["lit"], "size": ["100%", "100%"], "bindings": [*by_flag, shown(has(WORDS, "$flag"))]},
+        "without": {"type": "panel", "$flag|default": FLAG["lit"], "size": ["100%", "100%"], "bindings": [*by_flag, shown(lacks(WORDS, "$flag"))]},
         "icon": {"type": "image", "layer": 3, "bindings": [
             collection("#form_button_texture", binding_name_override="#texture"),
             collection("#form_button_texture_file_system", binding_name_override="#texture_file_system"),
@@ -708,38 +787,29 @@ def book():
             "size": ["100%", "100%"], "layer": 8, "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
             "controls": [{"default": nothing}, {"hover@jjk_book.touch": {"alpha": 0.6}}, {"pressed@jjk_book.touch": {}}],
         },
-        "caption": {"type": "label", "text": "#form_text", "color": CREAM_T, "text_alignment": "center", "size": ["100%", "default"], "layer": 4, **at("bottom_middle")},
-        "page_text": {"type": "stack_panel", "size": ["100% - 4px", "100%c"], "orientation": "vertical", **at("top_left"), "controls": [
-            {"holder": panel(("100%", "100%c"), [{"words": {"type": "label", "text": "#form_text", "color": CREAM_T, "size": ["100%", "default"], "offset": [0, 2], **at("top_left")}}])},
+        "close@common.button": closing("jjk_press", (32, 28)) | at("right_middle"),
+        "shut@common.button": closing("jjk_oct_press", (28, 28), True) | at("top_right") | {"offset": [-6, 6]},
+        "caption": {"type": "label", "text": "#form_text", "color": CREAM_T, "font_scale_factor": SMALL, "text_alignment": "center", "size": ["100%", "default"], "layer": 4, **at("bottom_middle")},
+        "page_text": {"type": "stack_panel", "size": ["100% - 6px", "100%c"], "orientation": "vertical", **at("top_left"), "controls": [
+            {"holder": panel(("100%", "100%c"), [{"words": {"type": "label", "text": "#form_text", "color": CREAM_T, "size": ["100%", "default"], "offset": [0, 1], **at("top_left")}}])},
             {"end": {"type": "panel", "size": ["100%", 6]}},
         ]},
-        # ---- the top of every page
-        "tab@jjk_book.slot": {"size": ["25%", "100%"], **at("top_left"), "controls": [
-            {"words@jjk_book.dim_words": {"text_alignment": "center"}},
-            {"words_lit@jjk_book.lit_words": {"text_alignment": "center", "color": GOLD_T}},
-            {"bar@jjk_book.flagged": {"texture": "textures/ui/jjk_gold", "keep_ratio": False, "size": ["100% - 12px", 2], "offset": [0, 2], **at("bottom_middle"), "layer": 2}},
-            tap(),
-        ]},
-        "close@common.button": {"$pressed_button_name": "button.menu_exit", "size": [32, 28], **at("right_middle"), "layer": 8, "controls": [
-            {"default": panel(("100%", "100%"), [{"cross": img("jjk_close", (16, 16))}])},
-            {"hover": panel(("100%", "100%"), [{"cross": img("jjk_close", (16, 16))}, {"box": img("jjk_press", alpha=0.6)}])},
-            {"pressed": panel(("100%", "100%"), [{"cross": img("jjk_close", (16, 16))}, {"box": img("jjk_press")}])},
-        ]},
-        "header": panel(("100%", 28), [
-            {"line": flat("jjk_bronze", ("100%", 1), offset=[0, 1], **at("bottom_middle"), layer=1)},
-            {"badge": places((32, 28), [place(4, ("100%", "100%"), (0, 0), [{"icon@jjk_book.icon": {"size": [24, 24]}}, tap()])], **at("left_middle"))},
-            {"tabs": places(("100% - 72px", "100%"), [{f"tab_{i}@jjk_book.tab": {"collection_index": i, "offset": [pct(25 * i), 0]}} for i in range(4)])},
-            {"close@jjk_book.close": {}},
-        ], offset=[0, 5], **at("top_middle")),
         # ---- the pages: all of them are there, the mark in the title shows one
-        "leaf": {"type": "panel", "$mark|default": PAGE["tree"], "size": ["100%", "100% - 45px"], "offset": [0, -9], **at("bottom_middle"),
-                 "bindings": [{"binding_name": TITLE}, shown(has(TITLE, "$mark"))]},
-        **leaf("tree", tree()), **leaf("moves", moves()), **leaf("journal", journal()), **leaf("guide", guide()), **leaf("page", detail()), **leaf("topic", topic()),
-        "book": {"type": "panel", "size": ["100%", "100%"], "bindings": [{"binding_name": TITLE}, shown(has(TITLE, q(SKIN["book"])))], "controls": [
-            {"ground": flat("jjk_fill", ("150%", "150%"))},  # wider than the screen: it also covers what lies outside the safe area
-            {"sky": flat("jjk_sky", layer=1)},
-            {"border": img("jjk_border", ("100% - 2px", "100% - 2px"), layer=2)},
-            {"middle": panel(("80%", "100%"), [{"header@jjk_book.header": {}}, *({f"{name}@jjk_book.{name}": {}} for name in PAGE)], min_size=[300, 0], layer=3)},
+        "leaf": {"type": "panel", "$mark|default": PAGE["tree"], "size": [WIDE, HIGH], **at("top_left"), "bindings": [{"binding_name": TITLE}, shown(has(TITLE, "$mark"))]},
+        **leaf("tree", tree()),
+        **leaf("moves", [*title(), {"cells": cells(2, 3, 36, 24)}]),
+        **leaf("sections", [*title(), {"cells": cells(2, 2, 40, 26)}]),
+        **leaf("settings", [*title(), {"cells": cells(1, 3, 40, 26)}]),
+        **leaf("tools", [*title(True), {"cells": cells(1, 3, 40, 28)}]),
+        **leaf("spirits", [*title(True), {"rows": spirits()}, {"count": {"type": "label", "text": "#form_text", "color": DIM_T, "font_scale_factor": SMALL, "text_alignment": "right", "size": [88, "default"], "offset": [-26, -21], **at("top_right"), "layer": 4}}]),
+        **leaf("people", [*title(True), {"cells": single(2, 5, 29, 20, lit_width=80)}, {"about@jjk_book.caption": {"color": DIM_T}}]),
+        **leaf("guide", [*title(), {"cells": single(3, 4, 30, 20, SMALL, SMALL)}]),
+        **leaf("page", detail()),
+        **leaf("topic", [*title(True), text((WIDE, HIGH), (0, 0), **at("top_left"))]),
+        **leaf("choice", [*title(True), *cards(LEFT)]),
+        **leaf("born", [*title(width=WIDE - 40, offset=[0, -24], text_alignment="center", **at("top_middle")), *cards((WINDOW[0] - WIDE) // 2)], (WINDOW[0] - WIDE) // 2),
+        "book": {"type": "panel", "size": list(WINDOW), "bindings": [{"binding_name": TITLE}, shown(has(TITLE, q(SKIN["book"])))], "controls": [
+            *frame_of_book(), *({f"{name}@jjk_book.{name}": {"layer": 3}} for name in PAGE),
         ]},
         # ---- somebody speaks
         "nothing": {"type": "panel", "size": [0, 0]},

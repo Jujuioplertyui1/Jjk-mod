@@ -2,42 +2,36 @@
 import { test } from "node:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { assert, clean, lang, render, solo, strip } from "./helpers.mjs";
-import { complaints, layout, loadUi, misfits, parse, received, SCREENS } from "../tools/preview_ui.mjs";
+import { complaints, everyPage, layout, loadUi, misfits, parse, SCREENS } from "../tools/preview_ui.mjs";
 
 const RP = new URL("../../JJK_RP/", import.meta.url).pathname, ui = loadUi();
 const words = (items) => items.filter((i) => i.kind === "label" && strip(i.lines.join("")).trim());
 const taps = (items) => items.filter((i) => i.kind === "tap");
+/** The place on the page a picture or a word belongs to. */
+const placeOf = ({ node }) => { let at = node; while (at && at.props.collection_index === undefined) at = at.parent; return at?.props.collection_index; };
 
-/** Every page there is to find by tapping, each once, as the menu gets it. */
-async function everyPage(W, p) {
-  const pages = new Map(), todo = [[]];
-  while (todo.length) {
-    const path = todo.shift(); let last, step = 0;
-    p.formResponder = (form) => { last = form; return step < path.length ? { selection: path[step++] } : { canceled: true, cancelationReason: "UserClosed" }; };
-    W.use(p, "jjk:handbook"); for (let i = 0; i < 40 && W.handbook && (step < path.length || i < 3); i++) await W.run(2); await W.run(3);
-    if (last?.kind !== "action" && last?.parts.every((x) => x.type !== "button")) continue;
-    const page = received(last, render), name = strip(page.title), key = JSON.stringify([name, page.buttons.map((b) => b.icon ?? strip(b.text))]); if (pages.has(key)) continue; pages.set(key, { name, page });
-    if (path.length < 2) page.buttons.forEach((b, i) => { if (i > 3 && (b.icon || strip(b.text)) && !/^(Use this|Settings)/.test(strip(b.text))) todo.push([...path, i]); else if (!path.length && i < 4) todo.push([i]); });
-  }
-  return [...pages.values()];
-}
-
+/** The window: never larger than this, and never more than this share of the screen, so that the world stays in sight around it. */
+const MOST = [300, 190], SHARE = 0.92;
 /** @type {[string, { grade: number, technique: string, journal: Record<string, number>, creative?: boolean }][]} */
 const PLAYERS = [
   ["a beginner", { grade: 0, technique: "limitless", journal: {} }],
   ["half way", { grade: 2, technique: "shrine", journal: { "jjk:flyhead": 120, "jjk:lurker": 0, "jjk:mimic": 3 } }],
   ["at the end, in creative", { grade: 4, technique: "boogie_woogie", journal: { "jjk:flyhead": 999, "jjk:lurker": 999, "jjk:mimic": 999, "jjk:slit_woman": 999, "jjk:latchkey": 999, "jjk:ganesha": 999 }, creative: true }],
+  ["at the end with a domain", { grade: 4, technique: "limitless", journal: { "jjk:slit_woman": 1, "jjk:latchkey": 1, "jjk:ganesha": 1 } }],
+  ["somebody new", { grade: 0, technique: "", journal: {} }],
 ];
-for (const [who, { grade, technique, journal, creative }] of PLAYERS) test(`screens: every page fits on every screen for ${who}`, async () => {
-  const { W, p, st } = await solo({ grade }); st().technique = technique; st().journal = { ...journal }; st().xp = [40, 0, 620, 0, 99999][grade]; if (creative) p.gameMode = "Creative"; await W.run(10);
-  const pages = await everyPage(W, p), wrong = []; assert.ok(pages.length >= 30, `only ${pages.length} pages`); assert.equal(pages.some(({ name }) => name === lang["jjk.book.test"]), !!creative);
-  for (const { name, page } of pages) for (const [screen, dim] of Object.entries(SCREENS)) {
-    const items = layout(ui, page, dim), say = (m) => wrong.push(`${name}, ${screen}: ${m}`); misfits(items, dim).forEach(say);
-    assert.equal(page.buttons.length, W.handbook.SLOTS); const seen = new Set(items.filter((i) => i.kind !== "tap").map((i) => i.index)), hit = new Set(taps(items).map((t) => t.index));
+for (const [who, { grade, technique, journal, creative }] of PLAYERS) test(`screens: every page fits into the small window on every screen for ${who}`, async () => {
+  const { W, p, st } = await solo({ grade }); if (technique) W.state.setTechnique(p.$h, technique); st().journal = { ...journal }; st().xp = [40, 0, 620, 0, 99999][grade]; st().bookTries = -1; if (creative) p.gameMode = "Creative"; await W.run(10);
+  const pages = (await everyPage({ W, p })).filter(({ form }) => form.kind === "action"), wrong = []; assert.ok(technique ? pages.length >= 40 : pages.length === 1, `${pages.length} pages`); assert.equal(pages.some(({ title }) => title === lang["jjk.book.test"]), !!creative);
+  for (const { title, page, kind } of pages) for (const [screen, dim] of Object.entries(SCREENS)) {
+    const items = layout(ui, page, dim), say = (m) => wrong.push(`${title}, ${screen}: ${m}`); misfits(items, dim, 28).forEach(say); assert.equal(page.buttons.length, W.handbook.SLOTS);
+    const box = items.find((i) => i.texture === "textures/ui/jjk_talk"); for (const [side, at, axis] of [["w", "x", 0], ["h", "y", 1]]) { if (box[side] > Math.min(MOST[axis], dim[axis] * SHARE)) say(`the window is ${box[side]} ${side}`); if (Math.abs(box[at] * 2 + box[side] - dim[axis]) > 1) say("the window is not in the middle"); }
+    for (const i of items) if (!i.clip && (i.x < box.x - 0.5 || i.y < box.y - 0.5 || i.x + i.w > box.x + box.w + 0.5 || i.y + i.h > box.y + box.h + 0.5)) say(`${i.path} sticks out of the window`);
+    for (const w of words(items)) if (w.scale < 0.8) say(`"${w.lines[0]}" is too small to read`);
+    const seen = new Set(items.filter((i) => i.kind !== "tap").map(placeOf)), hit = new Set(taps(items).map((t) => t.index));
     page.buttons.forEach((b, i) => { const there = !!(b.text.replace(/§./g, "") || b.icon); if (there && !seen.has(i)) say(`button ${i} (${strip(b.text)}) is not to be seen`); if (!there && (seen.has(i) || hit.has(i))) say(`place ${i} is empty but shows`); });
     if (page.body && !words(items).some((w) => w.index === undefined && strip(page.body).startsWith(w.lines[0]))) say("its text is missing");
-    if (!taps(items).some((t) => t.press === "button.menu_exit")) say("no close button");
-    if (screen.startsWith("phone")) for (const i of [...words(items), ...taps(items)]) if (i.x < dim[0] * 0.1 - 3 && i.kind === "tap" || i.x + (i.kind === "tap" ? i.w : 0) > dim[0] * 0.9 + 3) say(`${i.path} could be under the notch`);
+    if (!words(items).some((w) => w.index === undefined && w.lines.join(" ").startsWith(title.split(" ")[0]))) say("its title is missing"); if (!taps(items).some((t) => t.press === "button.menu_exit")) say("no close button"); assert.ok(kind);
   }
   assert.deepEqual([...new Set(wrong)].slice(0, 12), []); clean(W);
 });

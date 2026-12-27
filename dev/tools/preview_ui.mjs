@@ -4,7 +4,7 @@
  * mock game, and finds what the game would complain about.
  *
  *   node dev/tools/preview_ui.mjs                        docs/preview/gui_*.png
- *   node dev/tools/preview_ui.mjs --sheet out.png [512x236] [page,page] [columns]   pages at one screen size in one picture
+ *   node dev/tools/preview_ui.mjs --sheet out.png [512x236] [page,page] [columns] [dots]   pages at one screen size in one picture
  *   node dev/tools/preview_ui.mjs --game <folder>        are the names we use in the game's own files? one folder in it for each version
  *
  * It knows as much of the game's UI language as our files use: inheritance, variables, sizes (px, %, %c, %cm, %x, %y, default), anchors,
@@ -121,6 +121,14 @@ const LINE = 10;
 const isGlyph = (c) => c >= "\ue000" && c <= "\uf8ff";
 const advance = (c) => (isGlyph(c) ? 10 : NARROW[c] ?? 6);
 const long = (text) => [...text].reduce((n, c) => n + advance(c), 0);
+/** The colour codes we use in the middle of a text; §r goes back to the colour of the label. */
+const TINTS = { f: "FFFFFF", 7: "AAAAAA", h: "E3D4D1", e: "FFFF55", g: "DDD605" };
+/** The colour of every letter that shows, if it has one of its own. */
+function tints(text) {
+  const out = []; let now;
+  for (let i = 0; i < text.length; i++) if (text[i] === "§") { const hex = TINTS[text[++i]]; now = hex && [0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16)); } else out.push(now);
+  return out;
+}
 /** Lines as the game breaks them, without colour codes. */
 function wrap(text, width, scale) {
   const out = [];
@@ -165,8 +173,8 @@ export function layout(ui, form, [w, h], first = "jjk_book.look") {
   const walk = (node, x, y, z, clip, alpha) => {
     if (!node.shown) return; const W = size(node, 0, form), H = size(node, 1, form), { props } = node, add = (kind, more) => out.push({ kind, path: node.path, x, y, w: W, h: H, z, order: order++, clip, index: node.index, node, ...more });
     if (node.outside) throw new Error(`${node.path} shows a button the form does not have`);
-    alpha *= props.alpha ?? 1; if (node.type === "image") { const texture = node.bag["#texture"] ?? props.texture; if (texture) add("image", { texture, alpha }); }
-    if (node.type === "label") add("label", { lines: wrap(textOf(node, form), W, props.font_scale_factor ?? 1), scale: props.font_scale_factor ?? 1, color: props.color ?? [1, 1, 1], align: props.text_alignment ?? "left" });
+    alpha *= props.alpha ?? 1; if (node.type === "image") { const texture = node.bag["#texture"] ?? props.texture; if (texture) add("image", { texture, alpha, smooth: props.bilinear === true }); }
+    if (node.type === "label") add("label", { lines: wrap(textOf(node, form), W, props.font_scale_factor ?? 1), tints: tints(textOf(node, form)), scale: props.font_scale_factor ?? 1, color: props.color ?? [1, 1, 1], align: props.text_alignment ?? "left" });
     if (node.type === "button") { add("tap", { press: node.press }); node = { ...node, children: node.children.filter((c) => c.path.endsWith("/default")) }; }
     if (node.type === "scrolling_panel") clip = { x: x + 2, y, w: W - 4, h: H - 2 };
     let along = 0; for (const child of node.children) {
@@ -220,8 +228,8 @@ function ink(label) {
   const wide = Math.max(...label.lines.map((l) => long(l) * label.scale)), dx = { left: 0, center: 0.5, right: 1 }[label.align] * (label.w - wide);
   const box = { ...label, x: label.x + dx, w: wide }; if (label.clip) { const y = Math.max(box.y, label.clip.y); box.h = Math.min(box.y + box.h, label.clip.y + label.clip.h) - y; box.y = y; } return box;
 }
-/** What does not fit on one page: words over words or over the edge, touch targets that are small or overlap. */
-export function misfits(items, [w, h]) {
+/** What does not fit on one page: words over words or over the edge, touch targets that are small or overlap. least: how small one may be. */
+export function misfits(items, [w, h], least = 24) {
   const out = [], words = items.filter((i) => i.kind === "label" && i.lines.join("").trim()).map(ink), taps = items.filter((i) => i.kind === "tap");
   words.forEach((a, n) => {
     if (a.x < -0.5 || a.y < -0.5 || a.x + a.w > w + 0.5 || a.y + a.h > h + 0.5) out.push(`"${a.lines.join(" ")}" runs off the screen`);
@@ -230,7 +238,7 @@ export function misfits(items, [w, h]) {
     for (const t of taps) if (over(a, t, 2) && !within(a, t)) out.push(`"${a.lines.join(" ")}" lies across the edge of button ${t.index}`);
   });
   for (const i of items) if (i.kind === "image" && i.node.props.keep_ratio !== false) { const im = picture(i.texture); if (!im.slices && Math.abs(i.w * im.height - i.h * im.width) > 0.02 * i.w * im.height) out.push(`${i.path}: its picture is stretched`); }
-  taps.forEach((a, n) => { if (a.w < 24 || a.h < 24) out.push(`button ${a.index} is only ${a.w.toFixed(1)} by ${a.h.toFixed(1)}`); for (const b of taps.slice(n + 1)) if (over(a, b)) out.push(`buttons ${a.index} and ${b.index} overlap`); });
+  taps.forEach((a, n) => { if (a.w < least || a.h < least) out.push(`button ${a.index} is only ${a.w.toFixed(1)} by ${a.h.toFixed(1)}`); for (const b of taps.slice(n + 1)) if (over(a, b)) out.push(`buttons ${a.index} and ${b.index} overlap`); });
   return out;
 }
 
@@ -246,6 +254,15 @@ export class Sheet {
   constructor(w, h) { this.w = w; this.h = h; this.data = Buffer.alloc(w * h * 4, 255); }
   dot(x, y, r, g, b, a) { if (x < 0 || y < 0 || x >= this.w || y >= this.h || a <= 0) return; const i = (y * this.w + x) * 4; for (const [k, v] of [r, g, b].entries()) this.data[i + k] = Math.round(this.data[i + k] + (v - this.data[i + k]) * a); }
   rect(x0, y0, x1, y1, [r, g, b], a = 1) { for (let y = Math.round(y0); y < Math.round(y1); y++) for (let x = Math.round(x0); x < Math.round(x1); x++) this.dot(x, y, r, g, b, a); }
+  /** The same with soft edges ("bilinear"): every dot takes the average of what lies under it. */
+  smooth(im, x0, y0, w, h, k, alpha, limit) {
+    const X0 = Math.round(x0 * k), Y0 = Math.round(y0 * k), X1 = Math.round((x0 + w) * k), Y1 = Math.round((y0 + h) * k), fx = im.width / (X1 - X0), fy = im.height / (Y1 - Y0), rx = Math.max(1, fx) / 2, ry = Math.max(1, fy) / 2;
+    const parts = (mid, r, end) => { const out = []; for (let i = Math.floor(mid - r); i < mid + r; i++) out.push([Math.min(end - 1, Math.max(0, i)), Math.min(i + 1, mid + r) - Math.max(i, mid - r)]); return out; };
+    for (let y = Math.max(Y0, limit.y); y < Math.min(Y1, limit.y + limit.h); y++) { const down = parts((y + 0.5 - Y0) * fy, ry, im.height); for (let x = Math.max(X0, limit.x); x < Math.min(X1, limit.x + limit.w); x++) {
+      const sum = [0, 0, 0, 0]; for (const [tx, u] of parts((x + 0.5 - X0) * fx, rx, im.width)) for (const [ty, v] of down) { const i = (ty * im.width + tx) * 4, a = im.data[i + 3] * u * v; sum[3] += a; for (let c = 0; c < 3; c++) sum[c] += im.data[i + c] * a; }
+      if (sum[3] > 0) this.dot(x, y, sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3], (sum[3] / (255 * 4 * rx * ry)) * alpha);
+    } }
+  }
   image(im, x0, y0, w, h, k, alpha, limit) {
     const cut = im.slices, map = (u, full, tex) => (!cut ? (u / full) * tex : u < cut ? u : u > full - cut ? tex - (full - u) : cut + ((u - cut) / (full - 2 * cut)) * (tex - 2 * cut));
     const X0 = Math.round(x0 * k), Y0 = Math.round(y0 * k), X1 = Math.round((x0 + w) * k), Y1 = Math.round((y0 + h) * k);
@@ -258,19 +275,20 @@ export class Sheet {
 }
 /** Draws a page with k real pixels for each pixel of the menu, its corner at (left, top) of the sheet. */
 export function draw(sheet, items, [w, h], k, left = 0, top = 0) {
-  const at = { image: (im, x, y, iw, ih, a, limit) => sheet.image(im, x + left / k, y + top / k, iw, ih, k, a, limit) };
   for (const item of items) {
     const c = item.clip ?? { x: 0, y: 0, w, h }, limit = { x: Math.round(left + Math.max(0, c.x) * k), y: Math.round(top + Math.max(0, c.y) * k), w: Math.round(Math.min(w, c.w) * k), h: Math.round(Math.min(h, c.h) * k) };
-    if (item.kind === "image") at.image(picture(item.texture), item.x, item.y, item.w, item.h, item.alpha, limit);
+    if (item.kind === "image") sheet[item.smooth ? "smooth" : "image"](picture(item.texture), item.x + left / k, item.y + top / k, item.w, item.h, k, item.alpha, limit);
     if (item.kind !== "label") continue;
-    const rgb = item.color.map((v) => v * 255), s = item.scale * k;
+    const own = item.color.map((v) => v * 255), s = item.scale * k; let letter = 0;
     item.lines.forEach((line, n) => {
       let x = left + (item.x + { left: 0, center: 0.5, right: 1 }[item.align] * (item.w - long(line) * item.scale)) * k; const y = top + (item.y + (n * LINE + 1) * item.scale) * k;
       for (const c of line) {
+        const rgb = item.tints[letter++] ?? own;
         if (isGlyph(c)) { const code = c.charCodeAt(0) & 255, sheetPng = picture("font/glyph_E2"), one = { width: 16, height: 16, slices: 0, data: Buffer.alloc(1024) }; for (let r = 0; r < 16; r++) sheetPng.data.copy(one.data, r * 64, (((code >> 4) * 16 + r) * 256 + (code & 15) * 16) * 4, (((code >> 4) * 16 + r) * 256 + (code & 15) * 16 + 16) * 4); sheet.image(one, x / k, y / k - item.scale * 0.5, 9 * item.scale, 9 * item.scale, k, 1, limit); }
         else (FONT[c] ?? (c === " " ? [] : [31, 17, 17, 17, 17, 17, 31])).forEach((bits, r) => { for (let b = 0; b < 5; b++) if (bits & (16 >> b)) { const y0 = y + r * s, y1 = y0 + s; if (y0 >= limit.y - 1 && y1 <= limit.y + limit.h + 1) sheet.rect(x + b * s, y0, x + (b + 1) * s, y1, rgb); } });
         x += advance(c) * s;
       }
+      letter++; // the space or the end of the line that was here
     });
   }
 }
@@ -290,26 +308,70 @@ export function scene(sheet, w, h, left, top) {
 /** A form of the mock game as the menu gets it. */
 export const received = (form, render) => ({ title: render(form.title), body: form.parts.filter((p) => p.type === "body").map((p) => render(p.label)).join("\n"), buttons: form.parts.filter((p) => p.type === "button").map((p) => ({ text: render(p.label), icon: p.icon })) });
 
+/** A form with its colour codes taken out, for looking up a button by its words. */
+export const plainly = (text) => text.replace(/§./g, "");
+/** The button a player would tap: its place, or the first one with these words (or these as its first line). */
+export function find(form, want) {
+  if (typeof want === "number") return want;
+  const at = form.buttons.findIndex(({ text }) => plainly(text).split("\n")[0] === want); if (at < 0) throw new Error(`no button "${want}" on ${plainly(form.title)}: ${form.buttons.map(({ text }) => plainly(text)).filter(Boolean).join(" | ")}`); return at;
+}
+/**
+ * Opens the book, taps along `path` (places, or the words on the buttons) and answers with the form that is open at the end: nothing if the
+ * book closed on the way.
+ */
+export async function follow({ W, p }, path, sneak = false) {
+  const { render } = await import("../tests/helpers.mjs"), seen = []; let wrong;
+  p.formResponder = (form) => {
+    const want = path[seen.length]; seen.push(form);
+    try { if (want !== undefined && form.kind === "action") return { selection: find(received(form, render), want) }; } catch (e) { wrong = e; }
+    return { canceled: true, cancelationReason: "UserClosed" };
+  };
+  W.use(p, "jjk:handbook", { sneak }); await W.run(path.length * 4 + 8); p.isSneaking = false;
+  if (wrong) throw wrong; return seen.length === path.length + 1 ? seen.at(-1) : undefined;
+}
+/** Every page of the book, each with one way to it. What changes the player (the choice, the grades for testing) is looked at and not tapped. */
+export async function everyPage(who, sneak = false) {
+  const { render, lang } = await import("../tests/helpers.mjs"), { PAGE } = who.W.handbook, { SKIN } = who.W.forms, pages = new Map(), todo = [[]];
+  const rail = new Set(["tree", "moves", "journal", "guide", "settings", "back"].map((key) => lang[`jjk.book.${key}`])), changes = new Set([lang["jjk.choice.title"], lang["jjk.book.test"]]);
+  while (todo.length) {
+    const path = todo.shift(), form = await follow(who, path, sneak); if (!form) continue;
+    const page = received(form, render), title = plainly(page.title), key = JSON.stringify([title, page.body, page.buttons.slice(sneak ? 0 : 7)]); if (pages.has(key)) continue;
+    pages.set(key, { path, form, page, title, kind: Object.keys(PAGE).find((k) => page.title.startsWith(SKIN.book + PAGE[k])) }); if (form.kind !== "action" || changes.has(title)) continue;
+    page.buttons.forEach(({ text, icon }, i) => { if ((plainly(text) || icon) && !(path.length && (sneak ? rail.has(plainly(text)) : i < 7))) todo.push([...path, i]); });
+  }
+  return [...pages.values()];
+}
+
 /** One example of every kind of page, as a player with some progress sees it. */
 export async function examples() {
   const { solo, render, lang } = await import("../tests/helpers.mjs"), { W, p, st } = await solo({ grade: 2 });
-  st().xp = 610; st().journal = { "jjk:flyhead": 41, "jjk:lurker": 9, "jjk:mimic": 2, "jjk:slit_woman": 1, "jjk:latchkey": 0 }; st().kills = 53; st().blackFlashes = 6; st().bestChain = 2;
-  const open = async (...path) => { let last, step = 0; p.formResponder = (form) => { last = form; const selection = path[step++]; return selection === undefined ? { canceled: true, cancelationReason: "UserClosed" } : { selection }; }; W.use(p, "jjk:handbook"); await W.run(path.length * 4 + 8); return received(last, render); };
+  st().xp = 610; st().journal = { "jjk:flyhead": 41, "jjk:lurker": 9, "jjk:mimic": 2, "jjk:slit_woman": 1, "jjk:latchkey": 0 }; st().kills = 53; st().blackFlashes = 6; st().bestChain = 2; st().chosen = true;
+  const open = async (...path) => received(await follow({ W, p }, path), render);
   const says = (skin, title, body, ...answers) => ({ title: W.forms.SKIN[skin] + lang[title], body: lang[body], buttons: answers.map((key) => ({ text: lang[key] })) });
+  const pages = {
+    tree: await open(), moves: await open("Moves"), move: await open("Moves", lang["jjk.move.red.name"]), technique: await open(8), stats: await open(5),
+    journal: await open("Journal"), spirits: await open("Journal", "Cursed spirits"), curse: await open("Journal", "Cursed spirits", lang["entity.jjk:lurker.name"]), unmet: await open("Journal", "Cursed spirits", lang["jjk.journal.unmet"]),
+    tools: await open("Journal", "Cursed tools"), tool: await open("Journal", "Cursed tools", lang["item.jjk:tool_shears"]), people: await open("Journal", "Sorcerers"), users: await open("Journal", "Curse users"), person: await open("Journal", "Sorcerers", "Satoru Gojo"),
+    guide: await open("Guide"), topic: await open("Guide", lang["jjk.guide.sneak"]), settings: await open("Settings"), choice: await open("Settings", lang["jjk.settings.change"]),
+  };
+  st().chosen = false; pages.born = await open(); st().chosen = true;
   return {
-    tree: await open(), moves: await open(1), journal: await open(2), curse: await open(2, 14), guide: await open(3), technique: await open(11), move: await open(1, 13), stats: await open(4), unmet: await open(2, 20), topic: await open(3, 5),
+    ...pages,
     talk: says("talk_masked", "jjk.slit_woman.masked", "jjk.slit_woman.ask.1", "jjk.slit_woman.yes.3", "jjk.slit_woman.no.2", "jjk.slit_woman.soso.1", "jjk.slit_woman.sweet.2"),
     talk_bare: says("talk_bare", "jjk.slit_woman.bare", "jjk.slit_woman.even.2", "jjk.slit_woman.yes.2", "jjk.slit_woman.no.1"),
   };
 }
 
+/** Which pages stand for the look in docs/preview. */
+const SHOWN = ["tree", "moves", "move", "journal", "spirits", "curse", "tools", "people", "choice", "talk"];
+
 async function main() {
   const ui = loadUi(), args = process.argv.slice(2); if (args[0] === "--game") return console.log(strangers(ui, args[1]));
   const forms = await examples(), wrong = complaints(ui);
-  for (const [name, form] of Object.entries(forms)) for (const [screen, dim] of Object.entries(SCREENS)) for (const m of misfits(layout(ui, form, dim), dim)) wrong.push(`${name}, ${screen}: ${m}`);
+  for (const [name, form] of Object.entries(forms)) for (const [screen, dim] of Object.entries(SCREENS)) for (const m of misfits(layout(ui, form, dim), dim, name.startsWith("talk") ? 24 : 28)) wrong.push(`${name}, ${screen}: ${m}`);
   for (const m of wrong) console.log(m);
-  const paint = (names, dim, k, columns, path) => { const gap = names.length > 1 ? 8 : 0, w = dim[0] * k, h = dim[1] * k, rows = Math.ceil(names.length / columns), sheet = new Sheet(columns * (w + gap) - gap, rows * (h + gap) - gap); names.forEach((name, i) => { const x = (i % columns) * (w + gap), y = Math.floor(i / columns) * (h + gap); if (name.startsWith("talk")) scene(sheet, w, h, x, y); draw(sheet, layout(ui, forms[name], dim), dim, k, x, y); }); sheet.write(path); console.log(path); };
-  if (args[0] === "--sheet") return paint(args[3] ? args[3].split(",") : Object.keys(forms), (args[2] ?? "512x236").split("x").map(Number), 2, Number(args[4] ?? 2), args[1]);
-  for (const name of ["tree", "moves", "journal", "curse", "talk"]) paint([name], SCREENS.phone_large, 3, 1, join(ROOT, `docs/preview/gui_${name}.png`));
+  const paint = (names, dim, k, columns, path) => { const gap = names.length > 1 ? 8 : 0, w = dim[0] * k, h = dim[1] * k, rows = Math.ceil(names.length / columns), sheet = new Sheet(columns * (w + gap) - gap, rows * (h + gap) - gap); names.forEach((name, i) => { const x = (i % columns) * (w + gap), y = Math.floor(i / columns) * (h + gap); scene(sheet, w, h, x, y); draw(sheet, layout(ui, forms[name], dim), dim, k, x, y); }); sheet.write(path); console.log(path); };
+  if (args[0] === "--sheet") return paint(args[3] ? args[3].split(",") : Object.keys(forms), (args[2] ?? "512x236").split("x").map(Number), Number(args[5] ?? 2), Number(args[4] ?? 2), args[1]);
+  for (const name of SHOWN) paint([name], SCREENS.phone, 2, 1, join(ROOT, `docs/preview/gui_${name}.png`));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

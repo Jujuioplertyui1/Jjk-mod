@@ -16,7 +16,7 @@ export { openHandbook } from "./handbook.js";
 /** @typedef {import("./state.js").PlayerState} PlayerState */
 /** @typedef {import("./state.js").MoveKey} MoveKey */
 /** @typedef {import("./state.js").TechniqueKey} TechniqueKey */
-/** @typedef {"info" | "good" | "bad" | "epic"} Tone */
+/** The last four are the words of a maximum form. @typedef {"info" | "good" | "bad" | "epic" | "blue" | "red" | "purple" | "domain"} Tone */
 
 // ---------------------------------------------------------------- glyphs
 
@@ -66,7 +66,7 @@ const GRADE_TOASTS = new Set(["jjk.toast.locked", "jjk.toast.grade_up"]);
 /** News, unlike an answer to a tap: when something else takes its place too early, it shows again after that. */
 const NEWS = new Set([...LONG_TOASTS, "jjk.toast.exorcised"]);
 /** @type {Record<Tone, string>} */
-const TONE = { info: "§f", good: "§6", bad: "§7", epic: "§l§f" };
+const TONE = { info: "§f", good: "§6", bad: "§7", epic: "§l§f", blue: "§l§b", red: "§l§c", purple: "§l§d", domain: "§l§f" };
 
 /** @typedef {{ key: string, message: RawMessage, epic: boolean, lasts: number, from: number, until: number }} Toast */
 /**
@@ -240,7 +240,7 @@ export function toast(player, langKey, withArgs, tone = "info") {
     }
     const colour = langKey === "jjk.toast.grade_up" ? "§l§6" : TONE[tone] ?? TONE.info;
     const lasts = LONG_TOASTS.has(langKey) ? TOAST_LONG_TICKS : TOAST_TICKS;
-    const epic = tone === "epic";
+    const epic = !["info", "good", "bad"].includes(tone);
     /** @type {Toast} */
     const fresh = { key: langKey, message: join(txt(colour), tr(langKey, args)), epic, lasts, from: now, until: now + lasts };
     screen.waiting = screen.waiting.filter(({ key }) => key !== langKey);
