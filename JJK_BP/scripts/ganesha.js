@@ -31,6 +31,7 @@ import * as fx from "./ganesha_fx.js";
  * @property {Vector3} trod where it was a tick ago
  * @property {number} went how far it has walked since it put its last foot down
  * @property {number} foot which one that was: 1 the right one, -1 the left one
+ * @property {number} rushes until when it is on its charge, from the first sign of it to the end of the way
  */
 /** @typedef {import("./brain.js").Mind<Memory>} Mind */
 /** @typedef {{ from: Vector3, way: Vector3, long: number, floor: number[] }} Path a straight way, with the height of the ground at every block of it */
@@ -225,6 +226,7 @@ function procession(mind, path) {
   const struck = new Set();
   let gone = 0;
   let before = 0;
+  mind.data.rushes = system.currentTick + tell + run + 1;
   perform(mind, {
     name: "procession",
     event: "jjk:brace",
@@ -688,7 +690,7 @@ export function registerGanesha() {
       const now = system.currentTick;
       const share = healthShare(entity);
       /** @type {Memory} */
-      const memory = { gates: K.gate.at.filter((at) => share <= at).length, seen: now, fought: now, risen: false, walking: false, spot: entity.location, since: now, archer: undefined, turns: 0, trod: entity.location, went: 0, foot: -1 };
+      const memory = { gates: K.gate.at.filter((at) => share <= at).length, seen: now, fought: now, risen: false, walking: false, spot: entity.location, since: now, archer: undefined, turns: 0, trod: entity.location, went: 0, foot: -1, rushes: 0 };
       return memory;
     },
     always(mind, now) {
@@ -738,6 +740,7 @@ export function registerGanesha() {
       mind.data.walking = true;
       rest(mind, K.flinch);
     },
+    steady: ({ data }) => system.currentTick <= data.rushes,
     die({ entity }) {
       const { dimension, location } = entity;
       dimension.spawnEntity("jjk:ganesha_ruin", location, { initialRotation: entity.getRotation().y });

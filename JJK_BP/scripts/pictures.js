@@ -41,7 +41,7 @@ let loop;
 export const isPicture = (id) => pictures.has(id);
 /** What the next blow adds. @param {string} id */
 export const crackOf = (id) => pictures.get(id)?.crack ?? 0;
-/** @param {string} id */
+/** Not the same one again so soon. @param {string} id */
 export const canFreeze = (id) => !pictures.has(id) && system.currentTick >= (freeAgain.get(id) ?? 0);
 
 /** The one this player has just touched and can kick away. @param {string} playerId */

@@ -62,6 +62,7 @@ import { canSee, dot, length, safely, sub, unit } from "./space.js";
  * @property {(mind: Mind<T>, blow: { damage: number, attacker: Entity | undefined, projectile: Entity | undefined }) => void} [hurt] damage that really landed, and it is still alive
  * @property {(mind: Mind<T>, from: Vector3) => void} [flinch] a Black Flash went off close by. Without this it breaks off and gets jjk:flinch
  * @property {(mind: Mind<T>) => boolean} [hidden] nobody should sense it yet
+ * @property {(mind: Mind<T>) => boolean} [steady] nothing holds it right now, not even a picture
  * @property {(mind: Mind<T>, killer: Player | undefined) => boolean | void} [die] true when it plays its own ending in place of the usual one
  * @property {(mind: Mind<T>, player: Player, first: boolean) => void} [spoils] what it leaves the player who exorcised it. first: never done before
  * @property {(mind: Mind<T>) => void} [end] gone for whatever reason: tidy up. The entity may already be invalid
@@ -228,6 +229,12 @@ export function flinch(curse, from) {
   }
   if (mind) breakOff(mind);
   curse.triggerEvent("jjk:flinch");
+}
+
+/** Nothing holds it right now. @param {Entity} curse */
+export function isSteady(curse) {
+  const mind = minds.get(curse.id);
+  return mind !== undefined && natures.get(mind.type)?.steady?.(mind) === true;
 }
 
 /** Nobody should feel this one yet. @param {Entity} curse */

@@ -1,8 +1,11 @@
-# v0.4 build contract
+# Build contract, v0.5
 
 Fan-made JJK add-on for Minecraft Bedrock 26.60 and 26.70. It must run well on an iPhone. The player has v0.3 and likes it. What they asked for now, in their own words: "improve all cursed spirits animations
 and models and make them different except lurker and fly head. They're all green tinted which is kinda dumb. Make mimic look like an [actual] chest or villager." Also a HUD, a smaller Handbook and a better
 Limitless. Read this page to the end before you write a line. It is the law here; your own brief says what to build.
+
+## v0.5 in short
+- One technique more: Projection Sorcery, with a domain of its own. No curse, tool or older technique changes. What every technique has to keep to stands under "Techniques".
 
 ## v0.4 in short
 - **What a curse does stays as it is.** Its script, numbers, attacks and tests are good. What changes is how it looks and moves. Names of clips that a script, a controller or a particle uses stay, and so do
@@ -111,6 +114,7 @@ ending in place of `fx.exorcise`. An ending longer than a second needs a second 
 3. A colour has one meaning everywhere:
    - Cursed energy / Blue `#3FB8FF`, core `#E8FAFF`, falloff `#12305E`; Red `#FF5A36`; Hollow Purple `#A24BFF`; Infinity `#BFE6F2`
    - Shrine: bone white `#F4EDE4` with wine `#7A1F2B`; Fuga alone burns `#FFB23E`; Boogie Woogie teal `#35E0C2`
+   - Projection Sorcery is drawn, not lit: cream paper `#F7EBCC` for what is there now, blue pencil `#6B99FF` for what is planned or past, graphite lines, pale glass `#D6EDFF`, film black
    - Danger, "it lands here": vermilion `#FF5A2E` on the ground, for every curse the same (`warnRing`, `warnLane`)
    - Curses: each its own, see the table
    - Reward and tappable: gold `#F2C14E` on dark brown `#1E1712`; bronze `#6B5236` when locked
@@ -159,6 +163,25 @@ ending in place of `fx.exorcise`. An ending longer than a second needs a second 
   Sneaking gets out. A rider cannot hit what they ride: listen to `playerSwingStart` and `playerButtonInput`.
 - Forms: `show()` in `forms.js` waits while another screen is open. A player can close any form; closing is an answer too.
 - Inside a before-event nothing in the world may be changed. `system.run` first.
+
+## Techniques
+A technique is: its blocks in `config.js` (`MOVES`, `DOMAINS`), one script for the moves, one `<key>_fx.js`, `particles_<key>.py` and `sounds_<key>.py`, icons in `make_ui_art.py`, emblem and buttons
+in `make_hud_art.py`, held models in `make_models.py`, its texts, and somebody in the Journal who has it. Shared by all of them:
+
+| File | What it is for |
+|---|---|
+| `abilities.js` | The only way in. `castMove` checks grade, energy, cooldown and whether the player can act at all, then calls the move. A move returns nothing, or a reason why not, or another price or cooldown. `startEffect` runs every other tick and ends with its caster, whatever happens to them |
+| `combat.js` | `techniqueDamage`, `push`, `targetsNear`: every blow goes through them, so that PvP, grade, MAX, domains and pictures always count |
+| `stillness.js` | Whoever cannot act. One list for everything, so that one thing ending never sets free what another still holds. Never freeze anybody another way |
+| `pictures.js` | Frozen into a frame, how long, by whom, and what the next blow on it is worth |
+| `course.js` | The way of a run, worked out before the first step: along the ground, up a step, over a gap, round a post, never through a wall |
+| `domain.js`, `domain_laws.js` | Price, words, shell, sky and end are the same for every domain. What holds inside is a law with `take`, `step` and `close` |
+
+- A player who is moved is put back where they can stand. Nobody ends inside a block or on the far side of a wall.
+- Nothing stays behind: no effect, no slowness, no model, whether the caster dies, leaves, changes the dimension or the technique.
+- What the player sees of their own move must leave the middle of the picture free. They have to see who is coming.
+- Every move stands in the lists of `techniques.test.mjs`, every effect in `world.test.mjs`, every technique in `together.test.mjs`.
+- To look at it: `node dev/tools/stage/shoot.mjs <scene> <folder> third:0.4 first:0.5`, scenes in `dev/tools/stage/scenes.mjs`.
 
 ## Checking your work
 From the repository root. Run what concerns you; the whole suite takes minutes and is the lead's job.

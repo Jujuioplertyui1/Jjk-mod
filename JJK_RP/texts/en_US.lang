@@ -1,5 +1,5 @@
 pack.name=Jujutsu Kaisen Add-On
-pack.description=v0.4 Limitless. Unofficial fan project, free, not affiliated with the creators or publishers of Jujutsu Kaisen.
+pack.description=v0.5 Projection Sorcery. Unofficial fan project, free, not affiliated with the creators or publishers of Jujutsu Kaisen.
 
 ## Items
 item.jjk:blue=Blue
@@ -124,6 +124,7 @@ jjk.toast.run_blocked=No room to run
 jjk.toast.stuck=You ran into a wall and froze
 jjk.toast.frozen=You are frozen
 jjk.toast.frozen_again=Not the same one again so soon
+jjk.toast.unstoppable=Nothing stops it now
 jjk.toast.picture_far=Too far away to kick
 jjk.toast.too_slow=Too slow
 jjk.toast.keep_up=Keep up if you can

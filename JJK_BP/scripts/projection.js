@@ -3,8 +3,9 @@
  * their palm touches has to keep up, or is a flat picture for a second (pictures.js). Runs in a row get faster and faster.
  * The price: a run cannot be changed once it has begun, and whoever runs into a wall at speed is the picture themselves.
  */
-import { Player as PlayerClass, system, world } from "@minecraft/server";
+import { EntityDamageCause, Player as PlayerClass, system, world } from "@minecraft/server";
 import { beginCast, endCast, isAlive, startCooldown, startEffect } from "./abilities.js";
+import { isSteady } from "./brain.js";
 import { gripOn, push, targetsNear, techniqueDamage } from "./combat.js";
 import { LOOP, MOVES, SPEED } from "./config.js";
 import { course } from "./course.js";
@@ -32,10 +33,15 @@ const WAIST = 1; // blocks above the feet: what is on the way is looked for at t
 const BLUR = 2; // ticks a runner stays untouchable after a run
 const AGAIN_TICKS = 5; // after a touch the button is free this soon, for the kick
 const RUN_TICKS = 4; // each run of the star
+const HIGH = 2.5; // blocks of air under the end of a run: from here on it is a fall
+const SOFT_TICKS = 120; // time enough to come down from the highest leap
+const DOWN = { x: 0, y: -1, z: 0 };
 const STAR = (144 * Math.PI) / 180; // from one point of a five-pointed star to the next
 
 /** Until when nobody can hit this player, because nobody can follow them. @type {Map<string, number>} */
 const blurred = new Map();
+/** Until when their next fall does no harm: a run may end high up in the air, and it was drawn down to the landing. @type {Map<string, number>} */
+const landings = new Map();
 /** Where each player's last run began. @type {Map<string, { from: Vector3, dim: string, at: number }>} */
 const lastRuns = new Map();
 /** Who is waiting for a blow. @type {Map<string, { until: number, great: boolean, restUntil: number }>} */
@@ -80,9 +86,15 @@ function rush(player, places, ticks, pass, done) {
   const dim = player.dimension.id;
   let here = 0;
   let step = 0;
-  /** @type {number | undefined} */
-  let timer;
+  let ended = false;
   blurred.set(player.id, Math.max(blurred.get(player.id) ?? 0, system.currentTick + ticks + BLUR));
+  if (clearDistance(player.dimension, places[last], DOWN, HIGH) >= HIGH) landings.set(player.id, system.currentTick + ticks + SOFT_TICKS);
+  /** @param {boolean} arrived */
+  const end = (arrived) => {
+    if (ended) return;
+    ended = true;
+    done(arrived);
+  };
   const go = () => {
     step++;
     const next = Math.round((step / ticks) * last);
@@ -93,20 +105,22 @@ function rush(player, places, ticks, pass, done) {
       pass(from, places[next]);
     }
     if (step < ticks) return false;
-    done(true);
+    end(true);
     return true;
   };
-  if (go()) return;
-  timer = system.runInterval(() => {
-    let over = true;
+  /** Whatever happens on the way, a run comes to its end: nobody may stay in the middle of one for good. */
+  const tick = () => {
     try {
-      const here = isAlive(player) && player.dimension.id === dim;
-      if (here) over = go();
-      else done(false);
+      if (isAlive(player) && player.dimension.id === dim) return go();
     } catch (error) {
       console.warn(`[JJK] run: ${error}`);
     }
-    if (over && timer !== undefined) system.clearRun(timer);
+    end(false);
+    return true;
+  };
+  if (tick()) return;
+  const timer = system.runInterval(() => {
+    if (tick()) system.clearRun(timer);
   }, 1);
 }
 
@@ -295,6 +309,7 @@ export function castFreezeFrame(player, st, maximum) {
   const target = aimedAt(player, targetsNear(player, player.getHeadLocation(), reach + 2), reach, aim);
   if (!target) return "jjk.toast.no_target";
   if (!canFreeze(target.id)) return "jjk.toast.frozen_again";
+  if (isSteady(target)) return "jjk.toast.unstoppable";
   look.touch(player);
   freeze(target, player, ticks, {
     crack, again, byHand: true,
@@ -380,7 +395,7 @@ function wholeScene(player, st) {
       centre = player.location;
       look.scene(player, centre, radius, ticks);
       for (const target of targetsNear(player, centre, radius)) {
-        if (!isPicture(target.id)) safely(() => void taken.push(freeze(target, player, target instanceof PlayerClass ? playerTicks : ticks + LOOP.fast, { crack, again })));
+        if (!isPicture(target.id) && !isSteady(target)) safely(() => void taken.push(freeze(target, player, target instanceof PlayerClass ? playerTicks : ticks + LOOP.fast, { crack, again })));
       }
       return false;
     }
@@ -425,12 +440,17 @@ export function castMissingFrame(player, st, maximum) {
 }
 
 /**
- * Asked by the entityHurt before-event, so it only reads the world; everything else is deferred.
+ * Asked by the entityHurt before-event, so it only reads the world; everything else is deferred. The landing after a leap counts, too.
  * @param {Player} player @param {import("@minecraft/server").EntityDamageSource} source @returns {boolean} true = it finds nobody
  */
-export function slipsAway(player, { damagingEntity, damagingProjectile }) {
-  if (!damagingEntity && !damagingProjectile) return false;
+export function slipsAway(player, { cause, damagingEntity, damagingProjectile }) {
   const now = system.currentTick;
+  if (cause === EntityDamageCause.fall) {
+    const soft = now < (landings.get(player.id) ?? 0);
+    landings.delete(player.id);
+    return soft;
+  }
+  if (!damagingEntity && !damagingProjectile) return false;
   if (now < (blurred.get(player.id) ?? 0)) return true;
   const stance = waiting.get(player.id);
   if (!stance || now >= stance.until || !damagingEntity || damagingEntity.id === player.id || isStill(player.id)) return false;
@@ -459,7 +479,7 @@ function answer(player, foe, great) {
   look.slip(player.dimension, from, spot ?? from);
   if (!near) return;
   if (great) techniqueDamage(player, foe, maximum.damage);
-  if (foe.isValid && canFreeze(foe.id)) freeze(foe, player, great ? maximum.rest : ticks, { crack, again: great ? 0 : again });
+  if (foe.isValid && canFreeze(foe.id) && !isSteady(foe)) freeze(foe, player, great ? maximum.rest : ticks, { crack, again: great ? 0 : again });
 }
 
 /** Right behind them, or as near to that as there is room. @param {Dimension} dim @param {Entity} foe @returns {Vector3 | undefined} */
@@ -560,6 +580,6 @@ function sonicBoom(player, at, dir, { radius, damage, edge, push: force, lift },
 
 export function registerProjection() {
   world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-    for (const memory of [blurred, lastRuns, waiting]) memory.delete(playerId);
+    for (const memory of [blurred, landings, lastRuns, waiting]) memory.delete(playerId);
   });
 }

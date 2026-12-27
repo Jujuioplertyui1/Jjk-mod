@@ -1,22 +1,37 @@
 # Jujutsu Kaisen Add-On (Minecraft Bedrock 26.60 and newer)
 
-**v0.4 Limitless.** An unofficial fan project. Not for sale, and not affiliated with the rights holders.
+**v0.5 Projection Sorcery.** An unofficial fan project. Not for sale, and not affiliated with the rights holders.
 
 You start as a Grade 4 sorcerer. Choose a technique in the Handbook, exorcise curses in the dark, earn XP, and unlock a move per grade.
 
 ![All six curses next to a player](docs/preview/curses.png)
 
-## New in v0.4
+## New in v0.5
 
-- **Gojo's technique rebuilt from the source material**: new effects, new second forms, and a maximum form for every move.
-- **Unlimited Void**, his domain. It runs down over the world like wet paint and runs off again at the end.
-- **MAX**, a gauge that fills while you fight. Full, it sends out your next move at full power.
-- **A status panel** with health, cursed energy and MAX, and **round buttons** for your moves on touch screens.
-- **A smaller Handbook** made of buttons. It shows your own technique and nobody else's.
-- **A Journal with sections**: cursed spirits by grade, cursed tools, curse users, sorcerers.
-- **New bodies and movements for four curses.** Only the Flyhead and the Lurker are still green.
+- **Projection Sorcery, Naoya's technique**: a fourth technique to be born with. Four moves, each with a form at MAX.
+- **Speed that builds up.** Every run in a row is faster and hits harder. The ring around your emblem shows how fast you are.
+- **Whoever cannot keep up is a picture.** Touch an enemy and it is flat and frozen for a second. Then break it, or kick it away.
+- **Time Cell Moon Palace**, his domain. Film winds the place shut, an eye opens in the dark, and whoever moves is cut.
+- **Naoya in the Journal**, and a page about speed in the Handbook.
 
-![Unlimited Void opening and running off](docs/preview/domain.gif)
+Everything you had is still there. v0.4 brought Gojo's technique as it is now, MAX, the status panel, the buttons and the smaller Handbook.
+
+![Time Cell Moon Palace winding shut and opening its eye](docs/preview/palace.gif)
+
+## Projection Sorcery
+
+| Grade | Move | Its second use | At MAX |
+|---|---|---|---|
+| 4 | **24 Frames**: you run through everyone in your way, and nobody can hit you while you run. Each run in a row is faster | Sneak + use: you run back to where you started | Six runs without a pause, from enemy to enemy |
+| 3 | **Freeze Frame**: whoever you touch is a picture for one second. The next hit breaks it and hurts much more | Use it again: the picture flies off and breaks on whatever it hits | Everyone around you is a picture for two seconds, then all of them break |
+| 2 | **Missing Frame**: the next blow hits nobody. You stand behind whoever struck, and now they are the picture | It works on arrows too | For five seconds every blow misses you, and you strike back each time |
+| 1 | **Top Speed**: you draw 24 frames along your path, then run through all of them at once. The boom comes after you | The faster you already are, the farther and harder it goes | Mach 3: twice as strong, and the boom reaches nearly twice as far |
+| Special | **Time Cell Moon Palace**: a strip of film in every neck. Whoever moves is cut, and the farther they move, the deeper. Standing still is safe, and so are animals and villagers | | |
+
+The price: never run into a wall at speed, or you are the one who freezes.
+
+Pictures: [every move](docs/preview/projection.png), [the domain](docs/preview/palace.png), [the Handbook](docs/preview/gui_projection.png).
+What was read for it, with links: [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## Limitless
 
@@ -26,11 +41,11 @@ You start as a Grade 4 sorcerer. Choose a technique in the Handbook, exorcise cu
 | 3 | **Red** hits hard and throws enemies back | It flies round the enemy, hits from behind and throws it at you | Twice the reach, twice the blast |
 | 2 | **Infinity**: the closer something gets to you, the slower it goes. Every blow it stops costs energy. From Grade 1 on it comes up by itself when you are hit | It widens, pushes everybody away, and crushes them if there is a wall behind them | Widens much farther and holds much longer |
 | 1 | **Hollow Purple** goes through everything in its path. Keep aiming while it charges | Or fire Red into your own Blue: they go off in every direction, and you feel it too | Two hundred percent: longer, wider, twice as strong |
-| Special | **Unlimited Void**: nobody inside can move. Sneak and tap MAX when it is full. It takes more than half of your energy, and your technique is burnt out for half a minute afterwards | | |
+| Special | **Unlimited Void** runs down over the world like wet paint, and nobody inside can move. Sneak and tap MAX when it is full. It takes more than half of your energy, and your technique is burnt out for half a minute afterwards | | |
 
-Pictures: [every move](docs/preview/limitless.png), [the domain](docs/preview/domain.png). What was read for it, with links: [docs/RESEARCH.md](docs/RESEARCH.md).
+Pictures: [every move](docs/preview/limitless.png), [the domain](docs/preview/domain.png), [the domain moving](docs/preview/domain.gif).
 
-## The other techniques
+## Shrine and Boogie Woogie
 
 | Grade | Shrine | Boogie Woogie |
 |---|---|---|
@@ -39,7 +54,7 @@ Pictures: [every move](docs/preview/limitless.png), [the domain](docs/preview/do
 | 2 | **Spiderweb** cracks the ground and cuts all who stand on it | **Partner Swap** makes two others trade places |
 | 1 | **Fuga** is an arrow of fire. Hold your aim while it charges | **Pebble** is thrown first. Use again to trade places with it |
 
-At MAX their next move simply hits much harder. Maximum forms and domains of their own are not in yet.
+At MAX the next move of these two simply hits much harder. Maximum forms and domains of their own are not in yet.
 
 Everyone can **dash**: sneak, then jump.
 
@@ -87,7 +102,7 @@ Spare Key locks one enemy in place. The Broken Tusk is a short charge that throw
 
 ## Install on iPhone
 
-1. Download `dist/JJK_AddOn_v0.4.0.mcaddon` and open it with Minecraft.
+1. Download `dist/JJK_AddOn_v0.5.0.mcaddon` and open it with Minecraft.
 2. Settings → Creator: turn on the content log.
 3. Make a **new test world**, then activate the behaviour pack and the resource pack. No experiments are needed.
 
@@ -98,27 +113,27 @@ A world from an older version also works: swap both packs for the new ones. Your
 About fifteen minutes. If something looks wrong, the step number and a screenshot are enough. The pictures on this page come from our own
 preview tools, not from the game, so small differences are normal.
 
-1. Join the test world. The content log stays empty, and the panel and the button for Blue are on the screen.
-2. Open the Handbook and tap all five buttons at the side. Does it open quickly? If there are no buttons, close it and open it while sneaking.
+1. Join the test world. The content log stays empty, and the panel and the button for your first move are on the screen.
+2. Open the Handbook → Settings → **Change technique** → Projection Sorcery. If there are no buttons, close it and open it while sneaking.
 3. Go to Creative, open the Handbook → Settings → **Test grade** → Special grade. In Creative nothing costs energy, and MAX is always full.
-4. Tap each move button. Then sneak and tap Blue, Red and Infinity. Do the buttons get in the way of jumping or placing blocks?
-5. Tap MAX, then Blue, and look around: does the great Blue follow smoothly? Then the same with Red and Hollow Purple.
-6. Sneak and tap MAX: does the paint run down over the world, and does the game stay smooth inside? In Creative you can open it again at once.
-7. Take the spawn eggs of the curses from the Creative inventory. Place one at night, then switch to Survival, because the
-   Slit-Mouthed Woman ignores Creative players. Does MAX fill up while you fight?
-8. Mimic: does it look like every other chest or villager? Tap one with an empty hand, hit the next one with a sword.
-9. Slit-Mouthed Woman: try all four answers. Latchkey: let it swallow you, and get out by tapping and jumping.
-10. Ganesha: does the game still run smoothly, and do you see its health bar?
+4. Tap 24 Frames three times in a row, also up a hill and between trees. Is the picture calm while you run? Does the ring around the emblem fill up?
+5. Touch a zombie with Freeze Frame. Is the glass pane in front of it, from every side? Hit it, and next time tap again for the kick.
+6. In Survival, tap Missing Frame just before a zombie hits you. Do you stand behind it?
+7. Run through a few zombies with Top Speed. Then tap MAX first, and try all four moves again.
+8. Sneak and tap MAX: does the film wind shut, does the eye open behind you, and does the game stay smooth? Turn round and look.
+9. Change to Limitless and do the same there: sneak and tap MAX, then MAX and each move.
+10. Take the spawn eggs of the curses from the Creative inventory. Place one at night, then switch to Survival, because the
+    Slit-Mouthed Woman ignores Creative players. Freeze a Lurker, and run through a Ganesha.
 11. Leave and rejoin. Grade, Journal and settings are still there. Then compare Low and High particles in the Options.
 
 ## What has been tested
 
-**v0.3 has been played on a phone. Nobody has seen or heard v0.4 in the real game yet.** How the new bodies walk, how the paint of the domain
-runs, the panel and the buttons on a touch screen, the sounds and the frame rate are what the phone test is for.
+**v0.3 has been played on a phone. As far as we know, nobody has seen or heard v0.4 or v0.5 in the real game yet.** How the runs feel, how the
+glass and the film look on a phone, the domains, the sounds and the frame rate are what the phone test is for.
 
 What ran is a simulation of the game's script system, written for this project:
 
-- **Rules:** almost 400 tests, for every attack, answer, menu page and technique.
+- **Rules:** more than 400 tests, for every attack, answer, menu page and technique.
 - **Together:** all 21 pairs of curses against two players. Nobody gets stuck, nothing is left behind, and no pair takes a healthy player
   down within one second.
 - **Endurance:** twenty minutes with four players and everything at once, four times over. The scripts need well under 1 ms of the 50 ms in
@@ -134,7 +149,7 @@ follows are in `dev/CONTRACT.md`, look and feel in `docs/RESEARCH.md`.
 cd dev && npm ci && npm run check    # types, references, simulated gameplay tests
 sh tools/test_all.sh                 # the same tests, side by side
 python3 tools/make_previews.py       # the curse pictures; make_lineup.py draws all six side by side
-python3 tools/make_effects.py        # the Limitless pictures; needs `npm ci --prefix tools/stage` once
+python3 tools/make_effects.py        # the pictures of the big techniques; needs `npm ci --prefix tools/stage` once
 node tools/preview_ui.mjs            # the menu pictures; preview_hud.mjs draws the status panel
 python3 tools/package.py             # builds dist/*.mcaddon
 ```

@@ -1,6 +1,6 @@
 # Research behind the look and feel
 
-Four questions, and what each finding turned into. The binding version of the rules is in `dev/CONTRACT.md`.
+Five questions, and what each finding turned into. The binding version of the rules is in `dev/CONTRACT.md`.
 
 ## 1. What makes the best mods feel alive
 
@@ -56,6 +56,26 @@ line of code is our own.
 
 What is ours: the numbers, the gauge, and the look. The domain does not appear with a flash, it runs down over the world like wet paint,
 because that is how it could be drawn with one model and one long moving picture, and because it looked best.
+
+## 5. How Naoya's Projection Sorcery works in the story (v0.5)
+
+Read on the same wiki, and in reviews of the third season for how it looks in motion. Again only what the technique does was taken over.
+
+| Finding | Source | Used here as |
+|---|---|---|
+| One second is cut into 24 frames, and what the user sees is the picture. They lay down their movements in advance and then perform exactly those (chapters 106 and 107) | [Projection Sorcery](https://jujutsu-kaisen.fandom.com/wiki/Projection_Sorcery) | A run is worked out before the first step. The figures along the way are its drawings |
+| Once laid down, the course cannot be changed, and one that ignores physics freezes the user instead (chapter 111) | [Projection Sorcery](https://jujutsu-kaisen.fandom.com/wiki/Projection_Sorcery) | Run into a wall at speed, and you are the one who is frozen for a second |
+| Whatever the palm touches has to keep to the 24 frames as well. Whoever does not is caught in a flat frame for a second, and a blow that breaks the frame injures them badly | [Projection Sorcery](https://jujutsu-kaisen.fandom.com/wiki/Projection_Sorcery) | Freeze Frame, and the extra damage of the next hit |
+| Naobito, who has it too, freezes water into frames and stamps on an enemy caught in one | [Projection Sorcery](https://jujutsu-kaisen.fandom.com/wiki/Projection_Sorcery) | A picture is a thing: it can be kicked, and it breaks on whatever it hits |
+| Used again and again it adds up to more and more speed, past the speed of sound (chapter 151) | [Projection Sorcery](https://jujutsu-kaisen.fandom.com/wiki/Projection_Sorcery) | Three steps of speed for runs in a row. The noise of Top Speed comes after the runner |
+| He turns up between his enemies and is gone when they strike back | [Naoya Zen'in](https://jujutsu-kaisen.fandom.com/wiki/Naoya_Zenin) | Missing Frame, and that nobody can hit you while you run |
+| Later he circles to gather speed until he reaches Mach 3 (chapter 193) | [Naoya Zen'in](https://jujutsu-kaisen.fandom.com/wiki/Naoya_Zenin) | The laps before Top Speed at MAX, with Mach 1, 2 and 3 on the screen |
+| His domain is a dark space with a path of flesh to a giant eye behind him. Strips of film reach into the necks of everybody inside, and whoever moves without keeping to the 24 frames is cut open cell by cell (chapter 198) | [Time Cell Moon Palace](https://jujutsu-kaisen.fandom.com/wiki/Time_Cell_Moon_Palace) | The domain, as it is. Standing still is safe, being thrown is moving too |
+| It could not find somebody without cursed energy | [Time Cell Moon Palace](https://jujutsu-kaisen.fandom.com/wiki/Time_Cell_Moon_Palace) | Animals and villagers are left alone |
+| In the anime his moves turn into pencil key frames, and in the third season half-transparent blue figures stand along his way | [Episodes 1 and 2](https://www.animeexplained.com/explained/jujutsu-kaisen-season-3-episodes-1-and-2-review/), [episode 4](https://www.animeexplained.com/explained/jujutsu-kaisen-season-3-episode-4-review/) | Blue pencil for what is planned or past, paper for the moment of the blow. Figures jump from drawing to drawing, nothing glides |
+
+What is ours: the three steps of speed, waiting for a blow as a move of its own, the kick, the way the domain winds itself shut, and the dial
+that counts 3, 2, 1. That dial is the leader at the start of old films, and its beep has the 1000 Hz of a real one.
 
 ## For the map, later
 

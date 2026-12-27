@@ -34,8 +34,8 @@ LIMITLESS = [
     ("Infinity with sneak: it widens and pushes everybody away", WHITE, "widen", "third:0.1,0.2,0.5"),
 ]
 PROJECTION = [
-    ("Frame Run: straight through, decided before the first step", PENCIL, "run", "wide:0.2,0.3,0.4"),
-    ("Frame Run at MAX: six runs through the same enemy", GOLD, "star", "third:0.3,1.3 high:2.8"),
+    ("24 Frames: straight through, decided before the first step", PENCIL, "run", "wide:0.2,0.3,0.4"),
+    ("24 Frames at MAX: six runs without a pause", GOLD, "star", "third:0.3,1.3 high:2.8"),
     ("Freeze Frame: one touch, and it is a picture for a second", CREAM, "freeze", "first:0.1,0.5 close:0.6"),
     ("Hit the picture, and it breaks", CREAM, "freeze_hit", "close:0.6,0.7 first:0.62"),
     ("Freeze Frame again: the picture is kicked away", CREAM, "freeze_kick", "wide:0.65,0.85,1"),

@@ -54,6 +54,14 @@ test("run: a leap when you look up or aim at somebody in the air", async () => {
   const s = await runner(); const { W, p } = s; W.look(p, 0, -40); await run(s, 6); assert.ok(p.loc.y > 67, JSON.stringify(p.loc)); clean(W);
   const a = await runner(); const fly = dummy(a.W, 5, .5, "jjk:flyhead", 68); a.W.look(a.p, 0, -Math.atan2(fly.loc.y + fly.hgt / 2 - 65.62, 5) * 180 / Math.PI); const t = a.W.tick; await run(a, 7); assert.equal(dealtTo(a.W, fly, t).length, 1); clean(a.W);
 });
+test("run: it ends high up without a hard landing, once, and a run along the ground saves nobody from a cliff", async () => {
+  for (const item of [RUN, TOP]) { const s = await runner(); const { W, p } = s; W.look(p, 0, -50); W.use(p, item); await W.run(item === TOP ? 36 : 8); assert.ok(p.loc.y > 68, `${item} ${p.loc.y}`); p.applyDamage(15, { cause: "fall" }); W.mc.flush(); assert.equal(p.hp, 20, item); p.applyDamage(3, { cause: "fall" }); W.mc.flush(); assert.ok(p.hp < 20, "the next fall is one"); clean(W); }
+  const s = await runner(); await run(s); s.p.applyDamage(3, { cause: "fall" }); s.W.mc.flush(); assert.ok(s.p.hp < 20); clean(s.W);
+});
+test("run: if a step of it fails, it is over, and the next one works", async () => {
+  const s = await runner(); const { W, p, st } = s; let n = 0; const real = p.tryTeleport; p.tryTeleport = (...a) => { if (++n === 3) throw new Error("no such place"); return real.apply(p, a); };
+  await run(s, 10); delete p.tryTeleport; assert.equal(n, 3); assert.equal(st().casting, null); const z = p.loc.z; await W.run(10); await run(s, 8); assert.ok(p.loc.z > z + 5); assert.ok(W.problems().every((m) => /no such place/.test(m)), W.problems().join());
+});
 test("run, sneaking: back to where the last one began, through the same enemy again; without one it is a step back", async () => {
   const s = await runner(); const { W, p } = s; const foe = dummy(W, 5); await run(s); const t = W.tick; await run(s, 12, { sneak: true }); assert.ok(near(p.loc.z, .5, .3), `${p.loc.z}`); assert.equal(dealtTo(W, foe, t).length, 1); assert.equal(speed(s), 2);
   const a = await runner(); await run(a, 12, { sneak: true }); assert.ok(a.p.loc.z < -7, `${a.p.loc.z}`); assert.equal(a.p.rot.y, 0, "still looks ahead"); clean(W); clean(a.W);
@@ -100,6 +108,13 @@ test("missing frame: the blow finds nobody; the runner is behind whoever struck,
   assert.ok(p.loc.z > foe.loc.z + 1, `${p.loc.z}`); assert.ok(Math.abs(Math.abs(p.rot.y) - 180) < 5, `${p.rot.y}`); assert.ok(still(W, foe)); assert.ok(toastSeen(W, p, "too_slow", t)); assert.equal(speed(s), 1);
   assert.ok(st().cooldowns.missing_frame - W.tick <= W.config.MOVES.missing_frame.answered); await W.run(30); const later = p.hp; W.attack(foe, p, 6); assert.ok(p.hp < later, "one blow, not more"); clean(W);
 });
+test("freeze: Ganesha's charge is stopped by nothing, but at the end of it, stuck, it can be a picture", async () => {
+  const s = await runner(); const { W, p } = s; const K = W.config.GANESHA; for (const k of Object.keys(K.weights)) if (k !== "procession") K.weights[k] = 0; W.$.creatureTimers = true; p.maxHp = p.hp = 1000; W.mc.world.setTimeOfDay?.(18000);
+  const e = W.spawn("jjk:ganesha", { x: .5, y: 64, z: 11.5 }); e.maxHp = e.hp = 1e5; e.rot = { x: 0, y: 180 }; e.$h.triggerEvent("minecraft:entity_spawned"); const doing = () => W.brain.mindOf(e.$h)?.doing?.action.name; for (let i = 0; i < 700 && doing() !== "procession"; i++) await W.run(1); assert.equal(doing(), "procession");
+  const t = W.tick, { tell } = K.procession; await W.run(tell - 4); p.loc = { ...e.loc, z: e.loc.z - 3.4 }; W.look(p, 0, -5); W.use(p, FREEZE); await W.run(2); assert.ok(toastSeen(W, p, "unstoppable", t)); assert.ok(!still(W, e)); p.loc = { x: 6.5, y: 64, z: 4.5 };
+  const seen = []; for (let i = 0; i < 700 && W.brain.mindOf(e.$h).data.rushes >= W.tick; i++) { seen.push(e.loc.z); await W.run(1); } assert.ok(seen.every((z, i) => !i || z <= seen[i - 1] + .01), `it goes one way only: ${seen}`); assert.equal(doing(), "procession", "stuck"); await W.run(3);
+  p.loc = { x: e.loc.x + 3.4, y: 64, z: e.loc.z }; W.look(p, 90, -5); W.use(p, FREEZE); await W.run(2); assert.ok(still(W, e)); clean(W);
+});
 test("missing frame: works on arrows, not on a fall, and only for a moment", async () => {
   const s = await runner(); const { W, p, st } = s; const archer = W.spawn("minecraft:skeleton", { x: .5, y: 64, z: 14.5 }); archer.rot = { x: 0, y: 180 }; W.use(p, WAIT); await W.run(3); const hp = p.hp; const arrow = W.shoot("minecraft:arrow", { x: .5, y: 65, z: 6 }, { x: 0, y: 0, z: 0 }, archer);
   p.applyDamage(3, { damagingEntity: archer.$h, damagingProjectile: arrow.$h }); W.mc.flush(); await W.run(2); assert.equal(p.hp, hp); assert.ok(p.loc.z > 14, JSON.stringify(p.loc)); clean(W);
@@ -135,6 +150,14 @@ test("palace: whoever moves is cut, the farther the deeper; whoever stands still
 test("palace: nobody gets out, speed stays, and at its end everything is gone and the technique burnt out", async () => {
   const s = await palace(); const { W, p, st } = s; assert.equal(models(W, PALACE).length, 1); await run(s, 10); assert.equal(speed(s), 1); await W.run(100); assert.equal(speed(s), 1, "it does not wear off in there"); const z = W.spawn("minecraft:zombie", { x: .5, y: 64, z: 12.8 }); z.maxHp = z.hp = 1e6; await W.run(30); assert.ok(z.loc.z < 12.7, `${z.loc.z}`);
   await W.run(200); assert.equal(models(W, PALACE).length, 0); assert.equal(st().domainUntil, 0); assert.equal(speed(s), 0); assert.ok(!p.effects.has("minecraft:speed")); const t = W.tick; W.use(p, RUN); await W.run(2); assert.ok(toastSeen(W, p, "burnout_left", t)); clean(W);
+});
+test("friends: with PvP off nobody is a picture, and the palace cuts none of them; with PvP on it does", async () => {
+  for (const pvp of [false, true]) for (const what of ["touch", "scene", "palace"]) {
+    const s = what === "touch" ? await runner() : what === "scene" ? await maxed() : await runner(); const { W, p } = s; const friend = await W.join("Nobara", { x: .5, y: 64, z: 3.5 }); friend.maxHp = friend.hp = 1000; W.mc.world.gameRules.pvp = pvp; await W.run(30); W.resetLogs(); s.st().ce = 1e4;
+    if (what === "palace") { s.st().maximum = 100; W.use(p, MAX, { sneak: true }); await W.run(90); p.isSneaking = false; for (let i = 0; i < 40; i++) { friend.loc = { ...friend.loc, x: friend.loc.x + (i % 2 ? .4 : -.4) + .05 }; await W.run(1); } assert.equal(dealtTo(W, friend).length > 0, pvp, "palace"); }
+    else { W.use(p, FREEZE); await W.run(what === "touch" ? 3 : 24); assert.equal(still(W, friend), pvp, what); await W.run(60); assert.ok(!still(W, friend)); if (!pvp) assert.equal(dealtTo(W, friend).length, 0); }
+    clean(W);
+  }
 });
 test("dying, leaving or another dimension in the middle of anything leaves nothing behind", async () => {
   for (const item of [RUN, FREEZE, WAIT, TOP, "domain"]) for (const great of [false, true]) for (const end of ["die", "leave", "dimension"]) {
