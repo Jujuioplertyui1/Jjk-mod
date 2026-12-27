@@ -98,6 +98,11 @@ test("domain: it ends by itself, and then the technique is burnt out", async () 
   const s = await domain(); const { W, p, st } = s; W.use(p, INFINITY); await W.run(3); await cast(s); assert.ok(st().infinity); await W.run(250); assert.match(fogs(W, p).at(-1), /push/); await W.run(34); assert.match(fogs(W, p).at(-1), /remove/, "the world shows again while the paint runs off"); assert.equal(models(W, VOID).length, 1); await W.run(22); assert.equal(models(W, VOID).length, 0); assert.match(fogs(W, p).at(-1), /remove/); assert.equal(st().domainUntil, 0); assert.equal(st().infinity, false);
   const t = W.tick; W.use(p, BLUE); await W.run(2); assert.ok(toastSeen(W, p, "burnout_left", t)); st().maximum = 100; W.use(p, MAX, { sneak: true }); await W.run(2); assert.equal(models(W, VOID).length, 0); await W.run(600); const u = W.tick; W.use(p, BLUE); await W.run(2); assert.ok(!toastSeen(W, p, "burnout_left", u)); st().maximum = 100; W.use(p, MAX, { sneak: true }); await W.run(2); assert.ok(toastSeen(W, p, "domain_wait", u)); clean(W);
 });
+test("domain: in Creative it has no price, so it can be opened again at once", async () => {
+  const s = await domain(); const { W, p, st } = s; p.gameMode = "Creative"; await W.run(12); st().ce = 0; st().maximum = 0; W.use(p, INFINITY); await W.run(3);
+  for (const again of [1, 2]) { await cast(s); assert.equal(models(W, VOID).length, 1, `time ${again}`); await W.run(306); assert.equal(models(W, VOID).length, 0); assert.match(fogs(W, p).at(-1), /remove/); assert.ok(st().infinity, "nothing is burnt out"); p.isSneaking = false; await W.run(2); }
+  const t = W.tick; W.use(p, BLUE); await W.run(2); assert.ok(!toastSeen(W, p, "burnout_left", t)); await W.run(60); clean(W);
+});
 test("domain: dying, leaving, another dimension or walking off, and nothing stays behind", async () => {
   for (const dark of [false, true]) for (const end of ["die", "leave", "nether", "walk"]) {
     const s = await domain(); const { W, p, st } = s; await cast(s); assert.equal(models(W, VOID).length, 1); const id = p.id, sky = () => W.$.commands.filter((c) => c.by === id && /^fog/.test(c.c)).map((c) => c.c);

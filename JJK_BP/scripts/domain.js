@@ -56,7 +56,7 @@ export function expandDomain(player, st) {
 
   closeMaximum(st, true);
   spendCe(st, price);
-  st.cooldowns.domain = now + domain.cooldown;
+  if (!st.freeCe) st.cooldowns.domain = now + domain.cooldown; // in Creative it can be opened again and again
   const cast = beginCast(st, "domain", domain.chant);
   const say = chant(player, "domain", 2, domain.chant);
   /** @type {ReturnType<typeof open> | undefined} */
@@ -137,8 +137,9 @@ function open(player, st, domain, begun) {
       for (const id of taken.keys()) stunned.delete(id);
       safely(() => look.voidClose(dim, centre, radius, system.currentTick < until));
       st.domainUntil = 0;
-      st.burnoutUntil = system.currentTick + burnout;
       st.armed = false;
+      if (st.freeCe) return;
+      st.burnoutUntil = system.currentTick + burnout;
       endInfinity(player, st);
       if (player.isValid) toast(player, "jjk.toast.burnout", undefined, "info");
     },

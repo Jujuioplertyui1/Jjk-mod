@@ -1,0 +1,13 @@
+{
+  "name": "jjk-mod-stage",
+  "private": true,
+  "type": "module",
+  "description": "Plays a move in the test simulation and draws its real particle, model and fog files. Dev-only, nothing in here ships.",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "molangjs": "1.7.1",
+    "three": "0.134.0",
+    "tinycolor2": "1.6.0",
+    "wintersky": "1.4.0"
+  }
+}

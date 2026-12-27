@@ -1,6 +1,6 @@
 # Research behind the look and feel
 
-Three questions, and what each finding turned into. The binding version of the rules is in `dev/CONTRACT.md`.
+Four questions, and what each finding turned into. The binding version of the rules is in `dev/CONTRACT.md`.
 
 ## 1. What makes the best mods feel alive
 
@@ -32,6 +32,30 @@ Three questions, and what each finding turned into. The binding version of the r
 | Fast particles without a blur read as noise, and look like dropped frames | same guide, Shapes | Sparks, shards, droplets and Red's comet are drawn as streaks along their own flight |
 | Simple hand-painted shapes with a clear outline beat detail | same guide, Shapes | Hand-coded cel animation with four or five flat tones per colour, instead of many soft dots |
 | Mojang's own smoke, gust and sonic boom are single sprites with an animated picture | [bedrock-samples](https://github.com/Mojang/bedrock-samples/tree/main/resource_pack/particles) | One animated picture does the work of many particles, so v0.2 looks fuller on the same phone budget |
+
+## 4. How Gojo's Limitless works in the story (v0.4)
+
+Read on the Jujutsu Kaisen Wiki, which names the chapter for each fact. Only what the technique does was taken over: every picture, sound and
+line of code is our own.
+
+| Finding | Source | Used here as |
+|---|---|---|
+| Infinity is the neutral form. It divides the space in front of him without end, so things slow down the closer they come and never arrive | [Limitless](https://jujutsu-kaisen.fandom.com/wiki/Limitless) | Arrows and enemies get slower with every step instead of bouncing off a shield |
+| At first he had to switch it on by hand, and it wore him out. Later it runs by itself and judges what comes near by cursed energy, mass, speed and shape | [Limitless](https://jujutsu-kaisen.fandom.com/wiki/Limitless), [Satoru Gojo](https://jujutsu-kaisen.fandom.com/wiki/Satoru_Gojo) | A switch at Grade 2. From Grade 1 on it comes up by itself when you are hit |
+| He widens it to keep harmful substances out, and raises it to crush an enemy against a wall (chapters 13 and 85) | [Limitless](https://jujutsu-kaisen.fandom.com/wiki/Limitless) | Poison finds no way in. Sneak + use pushes everybody away, and a wall behind them makes it a crush |
+| Only a domain, a special tool or his own will gets through it | [Limitless](https://jujutsu-kaisen.fandom.com/wiki/Limitless) | Ganesha's charge is the one attack that ignores it |
+| Blue is attraction. It drags targets into each other, and it also moves him at a speed that hits "like a truck" (chapter 84) | [Lapse: Blue](https://jujutsu-kaisen.fandom.com/wiki/Cursed_Technique_Lapse:_Blue) | Each further enemy in the pull adds damage. The warp throws aside whoever stands at the other end |
+| Maximum output makes Blue a huge field whose centre he moves as he likes | [Lapse: Blue](https://jujutsu-kaisen.fandom.com/wiki/Cursed_Technique_Lapse:_Blue) | At MAX it follows your view for four seconds |
+| Red has at least twice the output of Blue, and he can send it round to hit from behind | [Reversal: Red](https://jujutsu-kaisen.fandom.com/wiki/Cursed_Technique_Reversal:_Red) | Sneak + use flies a curve and throws the enemy towards you |
+| Both have a chant that raises the output, spoken line by line | [Lapse: Blue](https://jujutsu-kaisen.fandom.com/wiki/Cursed_Technique_Lapse:_Blue), [Reversal: Red](https://jujutsu-kaisen.fandom.com/wiki/Cursed_Technique_Reversal:_Red) | The lines appear one after the other while a MAX form charges |
+| Hollow Purple is both at once. With chant and hand signs it reaches two hundred percent | [Hollow Purple](https://jujutsu-kaisen.fandom.com/wiki/Hollow_Technique:_Purple) | MAX: longer, wider, twice the damage |
+| Fired into a Blue that is still out there, Red sets off an explosion in every direction that also hurts him (chapter 235) | [Hollow Purple](https://jujutsu-kaisen.fandom.com/wiki/Hollow_Technique:_Purple) | Red into your own Blue, for everybody who has unlocked Hollow Purple |
+| "Maximum output" is a move with everything behind it. It is not the same as a "maximum technique", the secret art of a technique | [Cursed technique](https://jujutsu-kaisen.fandom.com/wiki/Cursed_Technique) | The gauge says MAX and the message says "Maximum output" |
+| Unlimited Void floods everybody inside with endless information, so that they can neither act nor think. Whoever touches him is spared | [Unlimited Void](https://jujutsu-kaisen.fandom.com/wiki/Unlimited_Void) | Everybody but the caster stands still and strikes at nothing |
+| After a domain the technique is burnt out for a while | [Domain expansion](https://jujutsu-kaisen.fandom.com/wiki/Domain_Expansion) | Half a minute without your technique, Infinity included |
+
+What is ours: the numbers, the gauge, and the look. The domain does not appear with a flash, it runs down over the world like wet paint,
+because that is how it could be drawn with one model and one long moving picture, and because it looked best.
 
 ## For the map, later
 
