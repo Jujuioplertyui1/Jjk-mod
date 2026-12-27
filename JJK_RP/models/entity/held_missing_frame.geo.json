@@ -1,0 +1,154 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.held_missing_frame",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "held",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "binding": "query.item_slot_to_bone_name(context.item_slot)"
+        },
+        {
+          "name": "strip",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -16.0,
+                17.0,
+                0.0
+              ],
+              "size": [
+                10,
+                18,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    10,
+                    18
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    10,
+                    0
+                  ],
+                  "uv_size": [
+                    -10,
+                    18
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                6.0,
+                17.0,
+                0.0
+              ],
+              "size": [
+                10,
+                18,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    10,
+                    0
+                  ],
+                  "uv_size": [
+                    10,
+                    18
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    20,
+                    0
+                  ],
+                  "uv_size": [
+                    -10,
+                    18
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "held"
+        },
+        {
+          "name": "lost",
+          "pivot": [
+            0,
+            26,
+            0
+          ],
+          "parent": "strip",
+          "cubes": [
+            {
+              "origin": [
+                -6.0,
+                18.5,
+                0.4
+              ],
+              "size": [
+                12,
+                15,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    20,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    15
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    32,
+                    0
+                  ],
+                  "uv_size": [
+                    -12,
+                    15
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

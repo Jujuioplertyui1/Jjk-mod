@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_freeze_frame.idle": {
+      "loop": true,
+      "bones": {
+        "pane": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 34.0) * 30.0",
+            0
+          ],
+          "position": [
+            "math.mod(query.life_time, 3.2) > 2.6 && math.mod(query.life_time, 3.2) < 2.7 ? 0.7 : 0.0",
+            0,
+            0
+          ]
+        },
+        "crack": {
+          "scale": "math.mod(query.life_time, 3.2) > 2.6 ? 1.0 : 0.0"
+        }
+      }
+    }
+  }
+}

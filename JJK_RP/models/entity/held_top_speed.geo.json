@@ -1,0 +1,334 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.held_top_speed",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "held",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "binding": "query.item_slot_to_bone_name(context.item_slot)"
+        },
+        {
+          "name": "way",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "rotation": [
+            8,
+            38,
+            0
+          ],
+          "parent": "held"
+        },
+        {
+          "name": "runner",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "way",
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                12.0,
+                0.0
+              ],
+              "size": [
+                24,
+                24,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    24,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    24,
+                    0
+                  ],
+                  "uv_size": [
+                    -24,
+                    24
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "cloud0",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "way",
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                12.0,
+                0.0
+              ],
+              "size": [
+                24,
+                24,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    24,
+                    0
+                  ],
+                  "uv_size": [
+                    24,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    48,
+                    0
+                  ],
+                  "uv_size": [
+                    -24,
+                    24
+                  ]
+                }
+              },
+              "pivot": [
+                0,
+                24,
+                0
+              ],
+              "rotation": [
+                0,
+                90,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "cloud1",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "way",
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                12.0,
+                0.0
+              ],
+              "size": [
+                24,
+                24,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    24,
+                    0
+                  ],
+                  "uv_size": [
+                    24,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    48,
+                    0
+                  ],
+                  "uv_size": [
+                    -24,
+                    24
+                  ]
+                }
+              },
+              "pivot": [
+                0,
+                24,
+                0
+              ],
+              "rotation": [
+                0,
+                90,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "line0",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "way",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                30.5,
+                2.0
+              ],
+              "size": [
+                8,
+                1,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    48,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    56,
+                    0
+                  ],
+                  "uv_size": [
+                    -8,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "line1",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "way",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                23.5,
+                -3.0
+              ],
+              "size": [
+                8,
+                1,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    48,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    56,
+                    0
+                  ],
+                  "uv_size": [
+                    -8,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "line2",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "way",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                15.5,
+                1.0
+              ],
+              "size": [
+                8,
+                1,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    48,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    56,
+                    0
+                  ],
+                  "uv_size": [
+                    -8,
+                    1
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

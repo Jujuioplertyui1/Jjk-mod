@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import particles_projection as pencil
+
 ROOT = Path(__file__).resolve().parents[2]
 BP, RP = ROOT / "JJK_BP", ROOT / "JJK_RP"
 
@@ -105,6 +107,8 @@ PALE = ramp("#F8FDFF", "#DDF3FA", "#BFE6F2", "#7F9FAC", "#33454F")
 BONE = ramp("#FFFFFF", "#F4EDE4", "#D8BDB2", "#A8434F", "#7A1F2B")
 GOLD = ramp("#FFFDF2", "#FFE9A8", "#F2C14E", "#A9741F", "#4B2E0C")
 FIRE = ramp("#FFF8E2", "#FFD98C", "#FFB23E", "#EE6A1C", "#8A2C10")
+FILM = ramp("#FFFDF4", "#E8DEC6", "#A79E8C", "#4A4652", "#1B1A1F")
+PENCIL = ramp("#DCE9FF", "#93B6F6", "#5C86DC", "#2F4F97", "#16244A")
 
 
 def paint(width, height, tone_at, tones):
@@ -794,6 +798,104 @@ def held_pebble():
     }})
 
 
+def drawn(picture, k, size, tones, art=None, at=(0, 0)):
+    """One of the pencil figures that run through the game, on a card of its own or laid onto `art`. `tones`: light, shade, edge."""
+    there, dark = pencil.small(picture, k, size)
+    one = Image.new("RGBA", art.size if art else (size + 2, size + 2))
+    for y in range(size):
+        for x in range(size):
+            if there[y, x]:
+                one.putpixel((x + 1 + at[0], y + 1 + at[1]), tones[1] if dark[y, x] else tones[0])
+    one = outlined(one, tones[2])
+    if art:
+        one = Image.composite(one, art, one.getchannel("A").point(lambda a: 255 if a else 0))
+    return one
+
+
+NOW, BEFORE = (FILM["w"], FILM["m"], FILM["k"]), (PENCIL["m"], PENCIL["d"], PENCIL["k"])
+
+
+def held_frame_run():
+    """A flip book: eight drawings of a run, one after the other, and behind each of them the one before."""
+    sheet, count = Sheet(128, 64), 8
+    turn = f"math.mod(math.floor({LIFE} * 9.0), {count}.0)"  # it does not flow, it jumps from drawing to drawing
+    bones, idle = [bone("page", rotation=[0, -14, 0])], {}
+    for k in range(count):
+        art = drawn(pencil.stride, (k - 1) % count, 18, BEFORE, Image.new("RGBA", (30, 22)), (0, 1))
+        art = drawn(pencil.stride, k, 20, NOW, art, (8, 0))
+        bones.append(bone(f"drawing{k}", [card(sheet, art)], "page"))
+        idle[f"drawing{k}"] = {"scale": f"{turn} == {k}.0 ? 1.0 : 0.0"}
+    held("frame_run", sheet, bones, idle)
+
+
+def held_freeze_frame():
+    """Somebody in a pane of glass. Now and then the first crack runs through it."""
+    sheet = Sheet()
+    glass = {**FILM, "g": rgba("#A9C8EC", 60), "s": rgba("#E6F2FF", 30)}
+
+    def frame(x, y):
+        if abs(x) > 8:
+            return "l" if abs(x) < 10 and int(y + 40) % 4 < 2 else "k"
+        return "w" if abs(y) > 11 else "s" if 5 < x - y < 7 or 8.4 < x - y < 9.4 else "g"
+
+    pane = drawn(pencil.pose, 5, 20, BEFORE, paint(22, 24, frame, glass), (0, 1))
+    lines = [((3, -11), (0, -5), (2, 0), (-4, 6), (-2, 11)), ((0, -5), (-7, -7)), ((2, 0), (8, 3)), ((-4, 6), (-8, 5))]
+
+    def crack(x, y):
+        def far(a, b):
+            ux, uy = b[0] - a[0], b[1] - a[1]
+            t = max(0, min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy)))
+            return math.hypot(x - a[0] - t * ux, y - a[1] - t * uy)
+        return "w" if min(far(a, b) for path in lines for a, b in zip(path, path[1:])) < 0.72 else None
+
+    cracks = paint(16, 22, crack, FILM)
+    beat = f"math.mod({LIFE}, 3.2)"
+    held("freeze_frame", sheet, [bone("pane", [card(sheet, pane)]), bone("crack", [card(sheet, cracks, (0, 0, z)) for z in (-0.6, 0.6)], "pane")], {
+        "pane": {"rotation": [0, f"math.sin({LIFE} * 34.0) * 30.0", 0], "position": [f"{beat} > 2.6 && {beat} < 2.7 ? 0.7 : 0.0", 0, 0]},
+        "crack": {"scale": f"{beat} > 2.6 ? 1.0 : 0.0"},
+    })
+
+
+def held_missing_frame():
+    """Three pictures of a film. The one in the middle falls out, and is there again."""
+    sheet = Sheet()
+
+    def film(x, y):
+        if abs(y) > 6:
+            return "l" if abs(y) < 8 and int(x + 40) % 3 < 2 else "k"
+        return "k" if abs(x) > 4 else "l"
+
+    side = [drawn(pencil.stride, k, 10, (PENCIL["d"], PENCIL["d"], FILM["l"]), paint(10, 18, film, FILM), (-1, 3)) for k in (2, 5)]
+    lost = drawn(pencil.pose, 4, 11, (PENCIL["m"], PENCIL["d"], PENCIL["w"]), paint(12, 15, lambda x, y: "d" if abs(x) > 5 or abs(y) > 6.5 else "w", PENCIL), (-1, 1))
+    beat = f"math.mod({LIFE}, 2.6)"
+    gone = f"math.max(0.0, {beat} - 1.1)"  # a second in its place, then it goes
+    held("missing_frame", sheet, [
+        bone("strip", [card(sheet, side[0], (-11, 2, 0)), card(sheet, side[1], (11, 2, 0))]), bone("lost", [card(sheet, lost, (0, 2, 0.4))], "strip", pivot=[0, 2, 0]),
+    ], {
+        "strip": {"rotation": [0, f"math.sin({LIFE} * 40.0) * 18.0", 0]},
+        "lost": {"position": [0, f"0.0 - {gone} * {gone} * 13.0", f"{gone} * 3.0"], "rotation": [f"{gone} * -40.0", 0, f"{gone} * 34.0"], "scale": f"{beat} > 2.2 ? 0.0 : 1.0"},
+    })
+
+
+def held_top_speed():
+    """Somebody in full stride, and the walls of sound that open around them one after another."""
+    sheet = Sheet()
+    runner = drawn(pencil.stride, 0, 22, NOW)
+    cloud = paint(24, 24, lambda x, y: bands(math.hypot(x, y) + 0.7 * math.sin(7 * math.atan2(y, x)), [(8.2, None), (9.2, "d"), (10.2, "l"), (11.4, "w")]), PALE)
+    line = paint(8, 1, lambda x, y: "l", PENCIL)
+    bones, idle = [bone("way", rotation=[8, 38, 0]), bone("runner", [card(sheet, runner)], "way")], {}
+    for i in range(2):
+        beat = f"math.mod({LIFE} * 1.1 + {i / 2}, 1.0)"
+        bones.append(bone(f"cloud{i}", [card(sheet, cloud, turn=(0, 90, 0))], "way"))
+        idle[f"cloud{i}"] = {"position": [f"11.0 - {beat} * 24.0", 0, 0], "scale": f"math.min(1.0, 0.25 + {beat} * 1.3) * ({beat} > 0.92 ? 0.0 : 1.0)"}
+    for i, (y, z) in enumerate(((7, 2), (0, -3), (-8, 1))):
+        beat = f"math.mod({LIFE} * 2.6 + {round(i * 0.37, 2)}, 1.0)"
+        bones.append(bone(f"line{i}", [card(sheet, line, (0, y, z))], "way"))
+        idle[f"line{i}"] = {"position": [f"6.0 - {beat} * 24.0", 0, 0], "scale": f"math.sin({beat} * 180.0)"}
+    idle["runner"] = {"position": [f"math.sin({LIFE} * 900.0) * 0.25", f"math.cos({LIFE} * 1130.0) * 0.25", 0]}
+    held("top_speed", sheet, bones, idle)
+
+
 BOOK = {"k": rgba("#1E1712"), "d": rgba("#33261B"), "m": rgba("#4A3826"), "l": rgba("#6B5236"), "g": rgba("#F2C14E"), "h": rgba("#B9862F"),
         "p": rgba("#E9DDBF"), "q": rgba("#C4B48F"), "b": BLUE["m"], "w": BLUE["w"]}
 COVER = ("kkkkkkkkkkkk", "kmmmmmmmmmmk", "kmghhhhhhgmk", "kmhddddddhmk", "kmhdddgddhmk", "kmhddghgdhmk", "kmhdghbhghmk", "kmhdghbhghmk",
@@ -822,5 +924,5 @@ if __name__ == "__main__":
     pebble()
     hold_clips()
     for model in (held_blue, held_red, held_infinity, held_hollow_purple, held_dismantle, held_cleave, held_spiderweb, held_fuga,
-                  held_clap, held_fake_clap, held_partner_swap, held_pebble, held_maximum, held_handbook):
+                  held_clap, held_fake_clap, held_partner_swap, held_pebble, held_frame_run, held_freeze_frame, held_missing_frame, held_top_speed, held_maximum, held_handbook):
         model()

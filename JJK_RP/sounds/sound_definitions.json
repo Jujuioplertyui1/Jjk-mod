@@ -2351,6 +2351,241 @@
           "is3D": true
         }
       ]
+    },
+    "jjk.projection_step": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 20,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_step1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_step2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_stuck": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 28,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_stuck1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_run": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 28,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_run1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_run2",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_run3",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_hit": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_hit1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_hit2",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_hit3",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_charge": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_charge1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_shutter": {
+      "category": "player",
+      "min_distance": 3,
+      "max_distance": 36,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_shutter1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_shutter2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_break": {
+      "category": "player",
+      "min_distance": 4,
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_break1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_break2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_tick": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_tick1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_scene": {
+      "category": "player",
+      "min_distance": 6,
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_scene1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_slip": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 28,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_slip1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_slip2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_boom": {
+      "category": "player",
+      "min_distance": 8,
+      "max_distance": 96,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_boom1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_rush": {
+      "category": "player",
+      "min_distance": 6,
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_rush1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_cut": {
+      "category": "player",
+      "min_distance": 2,
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_cut1",
+          "volume": 1.0,
+          "is3D": true
+        },
+        {
+          "name": "sounds/jjk/projection_cut2",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_palace_open": {
+      "category": "player",
+      "min_distance": 6,
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_palace_open1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
+    },
+    "jjk.projection_palace_hum": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_palace_hum1",
+          "volume": 1.0,
+          "is3D": false
+        }
+      ]
+    },
+    "jjk.projection_palace_close": {
+      "category": "player",
+      "min_distance": 5,
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/jjk/projection_palace_close1",
+          "volume": 1.0,
+          "is3D": true
+        }
+      ]
     }
   }
 }

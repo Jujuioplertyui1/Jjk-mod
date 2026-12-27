@@ -1,0 +1,154 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.held_freeze_frame",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "held",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "binding": "query.item_slot_to_bone_name(context.item_slot)"
+        },
+        {
+          "name": "pane",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11.0,
+                12.0,
+                0.0
+              ],
+              "size": [
+                22,
+                24,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    22,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    22,
+                    0
+                  ],
+                  "uv_size": [
+                    -22,
+                    24
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "held"
+        },
+        {
+          "name": "crack",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "pane",
+          "cubes": [
+            {
+              "origin": [
+                -8.0,
+                13.0,
+                -0.6
+              ],
+              "size": [
+                16,
+                22,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    22,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    22
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    38,
+                    0
+                  ],
+                  "uv_size": [
+                    -16,
+                    22
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -8.0,
+                13.0,
+                0.6
+              ],
+              "size": [
+                16,
+                22,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    22,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    22
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    38,
+                    0
+                  ],
+                  "uv_size": [
+                    -16,
+                    22
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
