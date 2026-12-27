@@ -175,7 +175,7 @@ jjk.move.missing_frame.short=The next blow misses, and you stand behind them.
 jjk.move.top_speed.name=Top Speed
 jjk.move.top_speed.what=You draw 24 frames along your path, then run through all of them at once. The boom comes after you and throws everyone aside. Your strongest move.
 jjk.move.top_speed.how=Tap Run and keep aiming until you start. The faster you already are, the farther and harder it goes.
-jjk.move.top_speed.max=MAX: Mach 3. Twice as strong, and the boom reaches twice as far.
+jjk.move.top_speed.max=MAX: Mach 3. Twice as strong, with a far bigger boom.
 jjk.move.top_speed.short=One run, faster than sound.
 
 ## HUD
