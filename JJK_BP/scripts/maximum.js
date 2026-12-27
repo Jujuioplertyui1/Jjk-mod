@@ -26,6 +26,11 @@ export function chargeMaximum(player, amount) {
   toast(player, "jjk.toast.maximum_full", undefined, "good");
 }
 
+/** What a maximum form does by itself does not fill the gauge again, however long it lasts. @param {PlayerState} st */
+export function restMaximum(st) {
+  st.chargeFrom = Math.max(st.chargeFrom, system.currentTick + MAXIMUM.restTicks);
+}
+
 /** The MAX item or button: arms the next move, or takes it back. @param {Player} player @returns {string | undefined} a lang key when it refused */
 export function pressMaximum(player) {
   const st = getState(player);
@@ -55,5 +60,5 @@ export function closeMaximum(st, used) {
   }
   st.armed = false;
   st.maximum = 0;
-  st.chargeFrom = system.currentTick + MAXIMUM.restTicks; // it does not fill itself up again
+  restMaximum(st);
 }

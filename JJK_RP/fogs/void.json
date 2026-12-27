@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "jjk:void"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 3.0,
+        "fog_end": 26.0,
+        "fog_color": "#07050F",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 3.0,
+        "fog_end": 26.0,
+        "fog_color": "#07050F",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

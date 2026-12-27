@@ -1,0 +1,43 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.blue_orb_max.live": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 6,
+      "particle_effects": {
+        "0.0": [
+          {
+            "effect": "core",
+            "locator": "mid",
+            "pre_effect_script": "variable.s = 0.95;"
+          },
+          {
+            "effect": "light",
+            "locator": "mid",
+            "pre_effect_script": "variable.s = 0.95;"
+          },
+          {
+            "effect": "halo",
+            "locator": "mid",
+            "pre_effect_script": "variable.s = 0.95;"
+          },
+          {
+            "effect": "ink",
+            "locator": "mid",
+            "pre_effect_script": "variable.s = 0.95;"
+          },
+          {
+            "effect": "ribbon",
+            "locator": "mid",
+            "pre_effect_script": "variable.s = 0.95;"
+          }
+        ]
+      },
+      "bones": {
+        "root": {
+          "scale": 1
+        }
+      }
+    }
+  }
+}

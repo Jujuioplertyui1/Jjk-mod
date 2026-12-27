@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.jjk.void": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true,
+      "uv_anim": {
+        "offset": [
+          0.0,
+          "query.life_time < 13.7 ? math.lerp(0.53125, 0.26562, math.hermite_blend(math.min(query.life_time / 1.7, 1))) : math.lerp(0.26562, 0.0, math.hermite_blend(math.min((query.life_time - 13.7) / 1.25, 1)))"
+        ],
+        "scale": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "controller.render.jjk.void_hole": {
+      "geometry": "Geometry.hole",
+      "materials": [
+        {
+          "*": "Material.hole"
+        }
+      ],
+      "textures": [
+        "Texture.hole"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

@@ -191,23 +191,6 @@ def swirl(t, u, v, seed):
     return np.where(r < .15, 0, np.maximum(body, rim)) * (r < .98)
 
 
-def implode(t, u, v, seed):
-    """Everything rushes inward, meets, and leaves a pin of light."""
-    g = np.random.default_rng(seed)
-    r = np.hypot(u, v)
-    heat = 1.3 - r / (.03 + .3 * smooth(.42, .78, t) * (1 - .75 * smooth(.84, 1.02, t)))
-    heat = np.where(t > .28, heat, 0)
-    for i in range(16):
-        a, k = (i + g.uniform(-.36, .36)) / 16 * 2 * math.pi, g.random()
-        head = max(.03, .68 - 1.05 * smooth(0, .8, t) * (.8 + .4 * k))
-        tail = min(1, head + (.26 + .6 * k) * (1.1 - t))
-        if t > .82 or tail - head < .05: continue
-        c, d = math.cos(a), math.sin(a)
-        belly = head + (tail - head) * .16
-        heat = np.maximum(heat, polyline(u, v, [(c * q, d * q) for q in (head, belly, tail)], [.012, .05 + .024 * k, .008]) * 1.25)
-    return heat
-
-
 def orb(t, u, v, seed):
     """Loops. A ball of energy: a white heart, currents turning under the skin, small flames running along the rim."""
     r, a = np.hypot(u, v), np.arctan2(v, u)
@@ -497,13 +480,6 @@ SHEETS = {
     "bf": [("storm", storm, "bf_line", 3, 128), ("crack", cracks, "bf_line", 21, 128), ("flare", flare, "bf_flare", 1, 64), ("ring", shock, "bf_line", 5, 64),
            ("flame", flame, "bf", 9, 64),
            ("bolt_a", bolt, "bf_line", 11, 16), ("bolt_b", bolt, "bf_line", 12, 16), ("bolt_c", bolt, "bf_line", 13, 16), ("bolt_d", bolt, "bf_line", 14, 16)],
-    "red": [("blast", blast, "red", 31, 64), ("flare", flare, "red", 1, 64), ("ring", shock, "red", 33, 64), ("orb", orb, "red", 34, 64),
-            ("shards", shards, "red", 38, 64), ("comet", comet, "red", 35, 32), ("wisp", wisp, "red", 36, 32), ("crack", cracks, "red", 37, 128)],
-    "blue": [("swirl", swirl, "blue", 41, 64), ("implode", implode, "blue", 42, 64), ("ring", shock, "blue", 43, 64), ("orb", orb, "blue", 44, 64),
-             ("wisp", wisp, "blue", 45, 32), ("glint", glint, "blue", 46, 32), ("column", column, "blue", 47, 64), ("shards", shards, "blue", 48, 64)],
-    "purple": [("orb", orb, "purple", 51, 64), ("shards", shards, "purple", 52, 64), ("ring", shock, "purple", 53, 64), ("implode", implode, "purple", 54, 64),
-               ("wisp", wisp, "purple", 55, 32), ("bolt_a", bolt, "purple", 56, 16), ("bolt_b", bolt, "purple", 57, 16), ("beam", beam, "purple", 59, 64),
-               ("flare", flare, "purple", 58, 64), ("blast", blast, "purple", 60, 64)],
     "shrine": [("crescent", crescent, "bone", 61, 64), ("cut", cut, "bone", 62, 16), ("glint", glint, "bone", 63, 32),
                ("web", lambda t, u, v, s: cracks(t, u, v, s, 10, True), "bone", 65, 128)],
     "fire": [("flame", flame, "fire", 71, 64), ("blast", blast, "fire", 72, 64), ("ring", shock, "fire", 73, 64), ("arrow", arrow, "fire", 74, 32),

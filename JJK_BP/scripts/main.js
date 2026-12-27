@@ -11,6 +11,7 @@ import { registerButtons, restHand } from "./buttons.js";
 import { registerCombat } from "./combat.js";
 import { HANDBOOK_ITEM, LOOP, MAXIMUM, MOVES } from "./config.js";
 import { registerCurses } from "./curses.js";
+import { registerDomain } from "./domain.js";
 import { registerFlyhead } from "./flyhead.js";
 import { registerGanesha } from "./ganesha.js";
 import { forgetPanel } from "./hud.js";
@@ -114,6 +115,7 @@ system.runInterval(() => {
 attempt("abilities", registerAbilities);
 attempt("buttons", registerButtons);
 attempt("infinity", registerInfinity);
+attempt("domain", registerDomain);
 attempt("shrine", registerShrine);
 attempt("boogie woogie", registerBoogieWoogie);
 attempt("combat", registerCombat);

@@ -69,7 +69,7 @@ test("a cast ends with its caster: dying, leaving or changing dimension stops it
   for (const [key, sneak] of [["purple"], ["fuga"], ["dismantle", true], ["spiderweb"], ["blue"], ["pebble"]]) for (const how of ["die", "leave", "changeDim"]) {
     const s = await caster(TECHNIQUE_OF[key]); const { W, p, st } = s; await W.join("Witness", { x: 20, y: 64, z: -20 }); await W.run(30); const idle = W.mc.timerCount().intervals, far = dummy(W, 6); await cast(s, key, { sneak, run: 1 }); const mineNow = st(); const t = W.tick;
     how === "changeDim" ? W.changeDim(p, "nether") : W[how](p); await W.run(1); const label = `${key} and ${how}`; const later = W.tick; await W.run(260);
-    assert.ok(!dealtTo(W, far, later + 1).length, `${label}: still cutting`); assert.equal(mineNow.casting, null, `${label}: still casting`); for (const type of ["jjk:pebble", "jjk:fuga_arrow", "jjk:blue_orb"]) assert.equal(mine(W, type).length, 0, `${label}: ${type} is left`); assert.equal(W.mc.timerCount().intervals, idle, `${label}: a loop keeps running`); assert.ok(later >= t); clean(W);
+    assert.ok(!dealtTo(W, far, later + 1).length, `${label}: still cutting`); assert.equal(mineNow.casting, null, `${label}: still casting`); for (const type of ["jjk:pebble", "jjk:fuga_arrow", "jjk:blue_orb_max", "jjk:void"]) assert.equal(mine(W, type).length, 0, `${label}: ${type} is left`); assert.equal(W.mc.timerCount().intervals, idle, `${label}: a loop keeps running`); assert.ok(later >= t); clean(W);
   }
 });
 

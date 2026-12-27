@@ -28,14 +28,24 @@ export const MOVES = {
   blue: {
     item: "jjk:blue", gradeIndex: 0, ce: 15, cooldown: 120,
     distance: 8, radius: 7, duration: 24, pull: 0.55, damage: 4,
+    crowd: 1.5, crowdMost: 6, // what is pulled together hits each other: this much more for every other one, up to a limit
     warpRange: 8, // sneak variant: warp to the point
+    arrival: { radius: 2.5, damage: 5, knockback: 1.1, lift: 0.3 }, // for whoever stands where you come out
+    maximum: { chant: 24, duration: 80, distance: 10, follow: 0.9, radius: 11, pull: 0.8, every: 10, grind: 2, damage: 12, collapse: 4.5 }, // follow = blocks per tick
   },
   red: {
     item: "jjk:red", gradeIndex: 1, ce: 25, cooldown: 160,
     range: 16, windup: 6, radius: 3.5, damage: 10, knockback: 3.2, lift: 0.55,
+    around: { aim: 14, behind: 3.5, side: 4.5, ticks: 14, pull: 2.2, lift: 0.4 }, // sneak variant: round the target and into its back
+    maximum: { chant: 24, range: 30, radius: 7, damage: 22, knockback: 5.5, lift: 0.9 },
   },
   infinity: {
-    item: "jjk:infinity", gradeIndex: 2, ce: 0, cePerSecond: 4, cooldown: 20,
+    item: "jjk:infinity", gradeIndex: 2, ce: 0, cooldown: 20,
+    cePerSecond: 4, cheaper: 1, // and this much less for every grade above the first that has it
+    blow: 1, // energy for each point of damage it stops
+    auto: { gradeIndex: 3, least: 20, blow: 2, lasts: 100, rest: 300 }, // from this grade on it comes up by itself under a blow: that costs more, does not last and needs a rest
+    push: { ce: 20, cooldown: 160, radius: 6, ticks: 16, force: 0.9, crush: 5, every: 10 }, // sneak variant: it widens, and whoever has a wall behind them is crushed
+    maximum: { radius: 10, ticks: 36, force: 1.4, crush: 8, every: 10 }, // a body feels no second hit within 10 ticks
     slowRadius: 6, // enemies start to slow down here
     holdDistance: 2.2, // and never get closer than this
     projectileRadius: 10, projectileHold: 1.8,
@@ -46,6 +56,8 @@ export const MOVES = {
   purple: {
     item: "jjk:hollow_purple", gradeIndex: 3, ce: 60, cooldown: 600,
     charge: 30, range: 24, width: 1.6, speed: 3, damage: 30,
+    maximum: { charge: 56, range: 48, width: 3, speed: 4, damage: 60 },
+    unlimited: { ce: 20, near: 2.5, radius: 9, damage: 30, edge: 0.5, knockback: 3, lift: 0.7, self: 6 }, // Red fired into your own Blue goes off in all directions
   },
   // Shrine
   dismantle: {
@@ -87,6 +99,16 @@ export const MAXIMUM = {
   blackFlash: 18,
   most: 20, // no single blow fills more than this
   damage: 1.6, boostTicks: 60, restTicks: 80, // moves without a maximum form of their own simply hit this much harder for this long
+};
+/**
+ * Sneak + MAX at the highest grade. A technique without an entry has no domain.
+ * share = how much of all the energy you can hold it needs and takes; burnout = ticks without your technique afterwards.
+ */
+export const DOMAINS = {
+  limitless: {
+    gradeIndex: 4, share: 0.6, cooldown: 3600, chant: 30,
+    radius: 13, ticks: 300, mobTicks: 200, playerTicks: 100, boost: 1.2, burnout: 600,
+  },
 };
 export const DEFAULT_TECHNIQUE = "limitless";
 export const HANDBOOK_ITEM = "jjk:handbook";
@@ -266,11 +288,13 @@ export const MIMIC = {
   sight: 20,
   /** Comes nearer while nobody looks. `edge`: cosine of the angle off the crosshair that still counts as looking; `shy`: how long it waits after a look. */
   creep: { near: 5, far: 16, every: [100, 180], first: [40, 90], shy: 25, ticks: 6, eyes: 40, edge: 0.35 },
+  /** Nobody has looked for so long: the lid comes up by two fingers and it looks out itself. It is shut again the moment somebody turns round. */
+  peek: { after: 30 },
   /** Somebody stands close with their back to it: a creak, then the bite. */
   spring: { range: 2.5, back: 0, patience: 20, creak: 12, turn: 24, hit: 14, length: 28, damage: 5, reach: 2.1, arc: 65, push: 0.45, lift: 0.2, rest: 20 },
   /** Somebody opens the chest, or touches it with something that does no more than `tap`: on a phone, touching a creature is hitting it. */
   grip: { tap: 1.5, hit: 2, damage: 5, reach: 4.5, hold: 25, slow: 4, growl: 7, length: 35, rest: 20 },
-  /** Found out, or picked out among its copies: on its back. The entity file adds half to every blow meanwhile. */
+  /** Found out, or picked out among its copies: upside down on its lid, rocking. The entity file adds half to every blow meanwhile. */
   caught: { land: 6, flail: [10, 34], length: 42, rest: 10 },
   /** It cannot leave an emerald alone. */
   treat: { range: 3, swallow: 10, cough: [18, 74], length: 78, rest: 10, again: 400, purse: 16 },
@@ -282,7 +306,7 @@ export const MIMIC = {
   leave: { after: 300, walk: 90, notice: 10, patience: 240 },
   /** As bright as this under open sky: it goes. At night the game itself dims the sky to 4. */
   day: { sky: 11, every: 60 },
-  /** Real villagers within `near`: it may come as one of them. */
+  /** Real villagers within `near`: it may come as one of them, in the clothes they wear there. */
   village: { near: 24, chance: 0.6 },
   /** What it swallowed, spat out one after another. */
   spoils: {
@@ -310,7 +334,7 @@ export const SLIT_WOMAN = {
   look: 80, // how long she only looks before she comes closer
   breath: 30, // the same, every time after that
   askAt: 5,
-  stride: { walk: 0.69, run: 1.12 }, // (clip) from one click of her heels to the next
+  stride: { walk: 0.56, run: 1.12 }, // (clip) from one click of her heels to the next
   follow: 40, // further away than this she gives up
   lostFor: 400, // so long without the one she chose, and she goes
   // manners: she does not ask anybody who
@@ -330,7 +354,7 @@ export const SLIT_WOMAN = {
   takes: 17, // (clip) it is in her hand
   taking: 48, // (clip)
   leaving: 90, // walks off for so long, then she fades
-  mend: 24, // (clip) the mask is back on
+  mend: 24, // (clip) her mouth is wrapped up again
   dawn: 60, // so long in daylight after a night
   byDay: 2400, // the same for one who never saw a night (spawn egg)
   // the fight
@@ -401,13 +425,13 @@ export const GANESHA = {
   breath: [[36, 54], [18, 30]],
   again: 50, // so long after its last attack it may repeat it, if nothing else reaches its prey
   weights: { sweep: 3, drop: 2, axe: 2.5, bell: 2, noose: 2, procession: 2.5 },
-  /** How it comes: a bell far away, twice, then it climbs out if somebody is still `within` reach. */
+  /** How it comes: a bell far away, twice, then it steps out of the air if somebody is still `within` reach. */
   coming: { least: 17, most: 26, half: 2, height: 5, tries: 40, tolls: [6, 60], rise: 120, within: 48 },
-  /** It leaves when nobody was near for so long, or by daylight after so long without a blow. First a short walk, then down. */
+  /** It leaves when nobody was near for so long, or by daylight after so long without a blow. First a short walk, then back through the air. */
   leaving: { lonely: 600, quiet: 300, walk: 60, sink: 52 },
   day: { until: 12500, light: 12 },
-  /** It stops this near and goes on when they are this far. `stuck`: it did not get on for so long, so the script carries it for a `slice`. After so many `turns` without getting them in front of it, it strikes all around. */
-  walk: { stop: 3.6, go: 5, stuck: 32, slice: 8, speed: 0.08, turn: 7, aim: 25, turns: 3 },
+  /** It stops this near and goes on when they are this far. `stuck`: it did not get on for so long, so the script carries it for a `slice`. After so many `turns` without getting them in front of it, it strikes all around. `step`: from one foot to the other. */
+  walk: { stop: 3.6, go: 5, stuck: 32, slice: 8, speed: 0.08, turn: 7, aim: 25, turns: 3, step: 1.5 },
   /** A path of 14 by 3. `front`: how far the body reaches ahead of its middle; `least`: a shorter path is not worth it; `lag`: further behind and it is set where it should be. */
   procession: { from: 4.5, length: 14, width: 3, least: 6, tell: 30, speed: 0.7, front: 1.6, high: 2.6, lag: 1, damage: 10, push: 0.9, ahead: 0.25, lift: 0.5, stuck: 40 },
   /** `high`: feet this far above the ground are over it. */
@@ -415,13 +439,13 @@ export const GANESHA = {
   /** The ring runs `speed` blocks in a tick. It is chosen for prey nearer than `from`. */
   bell: { from: 8.5, reach: 9, tell: 20, speed: 0.5, high: 0.3, damage: 6, push: 0.15, lift: 0.7, length: 46 },
   /** For players between `from` and `reach`. The pull lasts `pull` ticks, a tug at every `every`, `force` for every block that is left, between `least` and `most`. */
-  noose: { from: 6, reach: 14, tell: 12, width: 0.9, damage: 3, pull: 17, every: 4, to: 2.8, force: 0.13, least: 0.25, most: 1.1, lift: 0.3, length: 48, hand: { up: 2.4, left: 0.9, ahead: 1.3 } },
+  noose: { from: 6, reach: 14, tell: 12, width: 0.9, damage: 3, pull: 17, every: 4, to: 2.8, force: 0.13, least: 0.25, most: 1.1, lift: 0.3, length: 48, hand: { up: 3.5, left: 1.05, ahead: 1.05 } },
   axe: { reach: 5, width: 1.5, tell: 20, damage: 9, push: 0.5, lift: 0.3, length: 48 },
   drop: { from: 3.4, radius: 4, tell: 24, damage: 9, push: 0.5, lift: 0.45, length: 56 },
-  /** The Narrow Gate, once at each of these shares of its health. */
+  /** The Narrow Gate, once at each of these shares of its health. `eye`: the tick at which the air tears, at `eyeAt`. */
   gate: {
     at: [0.5, 0.2],
-    radius: 12, hands: 14, eye: 13, eyeAt: { up: 3.4, ahead: 0.8 }, open: 30, lasts: 300,
+    radius: 12, hands: 14, eye: 13, eyeAt: { up: 2.25, ahead: 1.8 }, open: 30, lasts: 300,
     every: 25, tell: 20, fall: 8, hit: 2, high: 2.2, damage: 8, push: 0.5, lift: 0.4, keep: 5, sink: 25,
     seals: 3, inset: [11, 9, 7], kneel: 80,
     shows: 40, breathes: 75, // a light over every seal, and a breath over the whole arena, this often
@@ -429,8 +453,8 @@ export const GANESHA = {
     back: { every: 4, slack: 0.4, lost: 6, force: 0.45, more: 0.06, lift: 0.12 }, solid: { radius: 0.8, force: 0.18 },
   },
   flinch: 18,
-  /** What falls when, after its death: the arms one by one, the plinth, the two halves, and then the dust settles. */
-  ruin: { arms: 15, each: 5, plinth: 46, split: 66, gone: 80 },
+  /** Its end, in ticks after its death: the noose falls, the bell, it sits down, the axe; then it goes in flakes, until nothing is left. */
+  ruin: { noose: 20, bell: 27, seat: 46, axe: 61, flakes: 66, gone: 100 },
 };
 // </ganesha>
 

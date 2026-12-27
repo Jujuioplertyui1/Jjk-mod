@@ -236,13 +236,17 @@ export function warnLane(dim, from, dir, length, width, ticks) {
 
 /**
  * A model that is only there to be seen. Its own timer removes it if nobody else does.
- * @param {Dimension} dim @param {string} typeId @param {Vector3} loc
+ * @param {Dimension} dim @param {string} typeId @param {Vector3} loc @param {number} [yaw]
  */
-export function model(dim, typeId, loc) {
+export function model(dim, typeId, loc, yaw) {
   /** @type {Entity | undefined} */
   let entity;
   safe(() => {
-    entity = dim.spawnEntity(typeId, loc);
+    entity = dim.spawnEntity(typeId, loc, yaw === undefined ? undefined : { initialRotation: yaw });
   });
-  return { remove: () => safe(() => entity?.isValid && entity.remove()) };
+  return {
+    remove: () => safe(() => entity?.isValid && entity.remove()),
+    /** @param {Vector3} to */
+    move: (to) => safe(() => entity?.isValid && entity.teleport(to)),
+  };
 }

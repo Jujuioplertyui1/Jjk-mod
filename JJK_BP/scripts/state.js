@@ -17,6 +17,7 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
  * @property {number} xp
  * @property {number} gradeIndex
  * @property {TechniqueKey} technique
+ * @property {boolean} chosen false until the player picked it, so the Handbook asks first
  * @property {number} kills
  * @property {number} blackFlashes
  * @property {number} bestChain
@@ -120,6 +121,7 @@ function serialize(st) {
     xp: st.xp,
     gradeIndex: st.gradeIndex,
     technique: st.technique,
+    chosen: st.chosen,
     kills: st.kills,
     blackFlashes: st.blackFlashes,
     bestChain: st.bestChain,
@@ -148,6 +150,7 @@ export function getState(player) {
     xp: count(data.xp, GRADES[gradeIndex].xp),
     gradeIndex,
     technique: /** @type {TechniqueKey} */ (Object.hasOwn(TECHNIQUES, data.technique) ? data.technique : DEFAULT_TECHNIQUE),
+    chosen: Object.keys(data).length > 0 && data.chosen !== false, // whoever has a save from before v0.4 has long since chosen
     kills: count(data.kills, 0),
     blackFlashes: count(data.blackFlashes, 0),
     bestChain: count(data.bestChain, 0),
@@ -236,6 +239,12 @@ export function movesOf(st) {
   return /** @type {MoveKey[]} */ (TECHNIQUES[st.technique]);
 }
 
+/** What Infinity takes every second. The Six Eyes get better at it with every grade. @param {PlayerState} st */
+export function infinityUpkeep(st) {
+  const { cePerSecond, cheaper, gradeIndex } = MOVES.infinity;
+  return Math.max(1, cePerSecond - cheaper * Math.max(0, st.gradeIndex - gradeIndex));
+}
+
 /** Part of the player's technique, and unlocked at their grade. @param {PlayerState} st @param {string} key */
 export function hasMove(st, key) {
   const move = /** @type {MoveKey} */ (key);
@@ -299,7 +308,9 @@ export function setGrade(player, index) {
 
 /** @param {Player} player @param {TechniqueKey} technique */
 export function setTechnique(player, technique) {
-  getState(player).technique = technique;
+  const st = getState(player);
+  st.technique = technique;
+  st.chosen = true;
   saveState(player);
 }
 

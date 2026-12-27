@@ -4,7 +4,7 @@
 
 `p(name, count, life, size, look, color, shape, speed, ...)`:
   * look: "sheet/book" = an animated picture from flipbooks.py or from your own sheet; a bare word = a white stencil that you tint
-    (dot, star, soft, flake, streak, leaf, square, glow).
+    (dot, star, soft, flake, streak, leaf, square, glow, and splat, which is another one every time).
   * color: None keeps the colours of the picture; grad((time, "#RRGGBB", alpha), ...) tints a stencil over its life; alpha(1, .5, 0) only fades.
   * size is a half extent in blocks (0.5 = one block wide); a pair [w, h] for long shapes. `variable.k` comes from curves=POP/GROW/FADE.
   * shape: point(), sphere(r, way), disc(r), box(half). way = "outwards", "inwards" or a direction. speed in blocks per second.
@@ -25,7 +25,7 @@ OUT = RP / "particles"
 AGE, LIFE, T = "variable.particle_age", "variable.particle_lifetime", "(variable.particle_age / variable.particle_lifetime)"
 R1, R2, R3, R4 = (f"variable.particle_random_{i}" for i in range(1, 5))
 S = "(variable.s ?? 1)"
-MASK = dict(dot=(0, 0), star=(16, 0), soft=(32, 0), flake=(48, 0), streak=(0, 16), leaf=(16, 16), square=(32, 16), glow=(0, 32))
+MASK = dict(splat=(f"math.floor({R2} * 3.99) * 16", f"96 + math.floor({R3} * 1.99) * 16"), dot=(0, 0), star=(16, 0), soft=(32, 0), flake=(48, 0), streak=(0, 16), leaf=(16, 16), square=(32, 16), glow=(0, 32))
 written = []
 
 
@@ -94,12 +94,13 @@ def picture(look, fps, loop, pick, frame, start):
 
 
 def p(name, count, life, size, look, color=None, shape=None, speed=0, mat="blend", face="lookat_xyz", along=None, motion=None,
-      path=None, spin=None, curves=None, secondary=False, fps=None, loop=False, pick=1, frame=None, start=0, lit=False, trail=None):
-    """trail=(per second, most alive) makes a looping emitter that an entity carries along."""
+      path=None, spin=None, curves=None, secondary=False, fps=None, loop=False, pick=1, frame=None, start=0, lit=False, trail=None, bound=False):
+    """trail=(per second, most alive[, seconds a loop]) makes a looping emitter that an entity carries along. bound=True: what it has thrown stays with that entity."""
     c = {}
+    if bound: c["emitter_local_space"] = {"position": True, "rotation": False}
     if trail:
         c["emitter_rate_steady"] = {"spawn_rate": trail[0], "max_particles": trail[1]}
-        c["emitter_lifetime_looping"] = {"active_time": 1}
+        c["emitter_lifetime_looping"] = {"active_time": trail[2] if len(trail) > 2 else 1}
     else:
         c["emitter_rate_instant"] = {"num_particles": n(count, secondary)}
         c["emitter_lifetime_once"] = {"active_time": .05}

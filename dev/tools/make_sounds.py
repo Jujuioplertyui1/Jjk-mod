@@ -412,7 +412,7 @@ if __name__ == "__main__":
             fcntl.flock(lock, fcntl.LOCK_EX)
             all_, spoken = json.loads(lists[0].read_text()), json.loads(lists[1].read_text())
             keep = {k: v for k, v in all_["sound_definitions"].items() if not k.startswith(tuple(f"jjk.{p}" for p in mine))}
-            all_["sound_definitions"] = keep | definitions(("hostile", m.SOUNDS))
+            all_["sound_definitions"] = keep | definitions((getattr(m, "CATEGORY", "hostile"), m.SOUNDS))
             spoken["entity_sounds"]["entities"].update(voices())
             write(lists[0], all_); write(lists[1], spoken)
     elif len(sys.argv) > 1:
@@ -422,5 +422,5 @@ if __name__ == "__main__":
         render(events or SOUNDS, folder)
     else:
         install(SOUNDS, lambda stem: True)
-        write(lists[0], {"format_version": "1.14.0", "sound_definitions": definitions(("player", PLAYER), ("ambient", AMBIENT), ("hostile", HOSTILE))})
+        write(lists[0], {"format_version": "1.14.0", "sound_definitions": definitions(("player", PLAYER), ("ambient", AMBIENT), *((getattr(m, "CATEGORY", "hostile"), m.SOUNDS) for m in MODULES.values()))})
         write(lists[1], {"entity_sounds": {"entities": voices()}})

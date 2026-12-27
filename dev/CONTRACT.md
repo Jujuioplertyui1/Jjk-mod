@@ -70,7 +70,7 @@ Limitless. Read this page to the end before you write a line. It is the law here
 - It fades by daylight and in peaceful, and has `minecraft:despawn` like the Lurker, or a script that does the same.
 - Things a player can hit that are not the body (decoys, seals): list them in `CURSE_PARTS`, family `curse_part` and none of curse, mob, monster, inanimate;
   `minecraft:transient`, health, `minecraft:knockback_resistance` 1, and a `minecraft:timer` of at most 40 s that ends in `instant_despawn`.
-- Things that are only looks: family `inanimate`, `transient`, a timer, nothing can hit them (copy `blue_orb.json`). Projectiles have neither `inanimate` nor `mob`.
+- Things that are only looks: family `inanimate`, `transient`, a timer, nothing can hit them (copy `blue_orb_max.json`). Projectiles have neither `inanimate` nor `mob`.
 - The game walks wide bodies badly: `minecraft:collision_box` at most 1.9 wide, and `minecraft:custom_hit_test` for the rest of a big body.
 
 ### Mind (`brain.js`, read its head comment first)

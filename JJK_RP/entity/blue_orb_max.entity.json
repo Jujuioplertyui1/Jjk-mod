@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:blue_orb_max",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/blue_orb_max"
+      },
+      "geometry": {
+        "default": "geometry.jjk.blue_orb_max"
+      },
+      "particle_effects": {
+        "core": "jjk:limitless_orb_core",
+        "light": "jjk:limitless_orb_light",
+        "halo": "jjk:limitless_orb_halo",
+        "ink": "jjk:limitless_orb_ink",
+        "ribbon": "jjk:limitless_orb_ribbon"
+      },
+      "animations": {
+        "live": "animation.jjk.blue_orb_max.live"
+      },
+      "scripts": {
+        "animate": [
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.blue_orb_max"
+      ]
+    }
+  }
+}

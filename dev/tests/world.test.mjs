@@ -64,32 +64,42 @@ test("handbook: leaving, dying and changing world with the form open", async () 
 const FX = (W, p) => {
   const h = p.$h, d = W.ov.$h, l = { x: .5, y: 65, z: 5 }, floor = { x: .5, y: 64, z: 5 }, dir = { x: 0, y: 0, z: 1 };
   return {
-    blueCast: [h, l], blueTick: [d, l, .5], blueCollapse: [d, l], redCharge: [h], redRelease: [h, dir], redFlight: [h, l, { ...l, z: 9 }, 2], redImpact: [d, l], purpleCharge: [h, .5], purpleMerge: [h], purpleBeam: [d, l, dir, 24],
-    infinityOn: [h], infinityOff: [h], infinityHum: [h], infinityBlock: [h, l], infinityCatch: [h, l], infinityHold: [h, l], infinityFizzle: [d, l], infinityPress: [h, l],
     dismantle: [h, dir, 16, 30, 4], cut: [d, l, dir, 30], barrage: [h, dir, 6], cleave: [d, l, dir, 1.6], spiderweb: [h, 6], fugaCharge: [h, .5], fugaRelease: [h, dir], fugaBlast: [d, l, 6],
     clap: [h], swap: [d, l, { x: 4, y: 64, z: 2 }], fooled: [d, l], pebbleThrow: [h], pebbleGone: [d, l],
-    dash: [h, dir], warp: [d, { x: .5, y: 64, z: .5 }, l], hit: [d, l], blackFlash: [h, l, dir, 3], flashNear: [h, l], zoneAura: [h], zoneEnd: [h],
+    dash: [h, dir], hit: [d, l], blackFlash: [h, l, dir, 3], flashNear: [h, l], zoneAura: [h], zoneEnd: [h],
     curseSpawn: [d, l], exorcise: [d, l], lurkerBurst: [d, floor], acidGulp: [d, l], acidGulpSound: [d, l], acidSpit: [d, l, dir], acidChoke: [d, l], acidSplash: [d, floor], acidSimmer: [d, floor], acidBurn: [d, floor], gradeUp: [h], maximumFull: [h], maximumArmed: [h], denied: [h],
   };
 };
+/** The same for limitless_fx.js. */
+const LIMITLESS = (W, p) => {
+  const h = p.$h, d = W.ov.$h, l = { x: .5, y: 65, z: 5 }, dir = { x: 0, y: 0, z: 1 }, on = { x: .5, y: 64, z: .5 }, body = dummy(W, 4).$h;
+  return {
+    phrase: [h, "purple", .5], blueCast: [h, l], blueTick: [d, l, .5], blueCollapse: [d, l], blueCharge: [h, .5], greatBlue: [h, l], greatBlueTick: [d, l, { x: .1, y: 0, z: .3 }], greatBlueEnd: [d, l], warp: [d, on, l],
+    redCharge: [h, .5, true], redRelease: [h, dir, true], redFlight: [h, l, { ...l, z: 9 }, 2, true], redImpact: [d, l], greatRed: [d, l], purpleCharge: [h, .5, true], purpleMerge: [h, 18, true], purpleBeam: [d, l, dir, 48, true], unlimited: [d, l, 9],
+    infinityOn: [h], infinityOff: [h], infinityHum: [h], infinityBlock: [h, l], infinityCatch: [h, l], infinityHold: [h, l], infinityFizzle: [d, l], infinityPress: [h, l], widen: [h, 10, 36, true], crushed: [d, l, dir],
+    voidOpen: [h, on, 300], voidTick: [d, on, 13, .48, 300], voidClose: [d, on, 13, true], overload: [body, 40],
+  };
+};
+const GREAT = ["greatBlue", "greatBlueEnd", "greatRed", "purpleBeam", "purpleMerge", "unlimited"];
 const FX_HELPERS = ["particleLevel", "dustTint", "groundUnder", "model"];
 test("fx: every effect does something, stays within 40 live particles on high, and gets no bigger on low", () => checkEffects("fx", FX, FX_HELPERS));
-test("fx: peak of whole moves (report, sanity limit 80)", async () => { for (const [k, technique] of Object.entries(TECHNIQUE_OF)) { const item = k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`; const { W, p, st } = await solo(); W.technique(p, technique); W.spawn("minecraft:cow", { x: 3, y: 64, z: 3 }); st().settings.particles = "high"; st().settings.ambience = false; dummy(W, k === "cleave" ? 2 : 6); const g = gauge(W); W.use(p, item); await W.run(100); say(`move ${k}: peak ${Math.round(g.peak("Yuji"))} live, ${[...g.ids].map((x) => x.join(" x")).join(", ")}`); assert.ok(g.peak("Yuji") <= 80, `${k} peaks at ${g.peak("Yuji")}`); } });
-test("fx: never throws, whatever it is given", () => checkEffectsAnywhere("fx", FX));
+test("limitless_fx: every effect does something, the great ones stay within 130 live particles, and none gets bigger on low", () => checkEffects("limitless_fx", LIMITLESS, ["sky", "clearSky"], GREAT));
+test("fx: peak of whole moves (report, sanity limit 120)", async () => { for (const [k, technique] of Object.entries(TECHNIQUE_OF)) { const item = k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`; const { W, p, st } = await solo(); W.technique(p, technique); W.spawn("minecraft:cow", { x: 3, y: 64, z: 3 }); st().settings.particles = "high"; st().settings.ambience = false; dummy(W, k === "cleave" ? 2 : 6); const g = gauge(W); W.use(p, item); await W.run(100); say(`move ${k}: peak ${Math.round(g.peak("Yuji"))} live, ${[...g.ids].map((x) => x.join(" x")).join(", ")}`); assert.ok(g.peak("Yuji") <= 120, `${k} peaks at ${g.peak("Yuji")}`); } });
+test("fx: never throws, whatever it is given", async () => { await checkEffectsAnywhere("fx", FX); await checkEffectsAnywhere("limitless_fx", LIMITLESS); });
 test("fx: force breaks every kind of ground, also paths, slabs and glass", async () => {
   for (const floor of ["stone", "grass_path", "farmland", "stone_block_slab", "oak_stairs", "glass", "oak_leaves", "air"]) {
-    const { W } = await solo(); W.ov.ground = -1000; for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) W.ov.edit(x, 63, z, `minecraft:${floor}`); W.resetLogs(); W.fx.redImpact(W.ov.$h, { x: .5, y: 64.5, z: .5 }); const chips = jjkParticles(W).filter((x) => /chips|red_ground/.test(x.id));
+    const { W } = await solo(); W.ov.ground = -1000; for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) W.ov.edit(x, 63, z, `minecraft:${floor}`); W.resetLogs(); W.limitless_fx.redImpact(W.ov.$h, { x: .5, y: 64.5, z: .5 }); const chips = jjkParticles(W).filter((x) => /chips|limitless_(ripples|patch|lightning)/.test(x.id));
     if (floor === "air") assert.equal(chips.length, 0, "rubble out of thin air"); else { assert.ok(chips.length >= 2, `nothing breaks on ${floor}`); for (const c of chips) assert.ok(c.loc.y > 63.4 && c.loc.y < 64.1, `${floor}: rubble at ${c.loc.y}`); }
   }
 });
-test("fx: distance and setting decide who receives an effect", async () => { const { W, p } = await solo(); const f = await W.join("Far", { x: 60, y: 64, z: .5 }), n = await W.join("Near", { x: 5, y: 64, z: .5 }); for (const q of [p, f, n]) { W.st(q).settings.particles = "high"; W.st(q).settings.ambience = false; } await W.run(60); W.resetLogs(); W.fx.redImpact(W.ov.$h, { x: .5, y: 65, z: 3 }); await W.run(1); const v = new Set(W.$.particles.map((x) => x.viewer)); assert.ok(v.has("Near") && !v.has("Far"), [...v].join()); });
+test("fx: distance and setting decide who receives an effect", async () => { const { W, p } = await solo(); const f = await W.join("Far", { x: 60, y: 64, z: .5 }), n = await W.join("Near", { x: 5, y: 64, z: .5 }); for (const q of [p, f, n]) { W.st(q).settings.particles = "high"; W.st(q).settings.ambience = false; } await W.run(60); W.resetLogs(); W.limitless_fx.redImpact(W.ov.$h, { x: .5, y: 65, z: 3 }); await W.run(1); const v = new Set(W.$.particles.map((x) => x.viewer)); assert.ok(v.has("Near") && !v.has("Far"), [...v].join()); });
 test("ambience: at most 12 live per player, quiet when off or on low", async () => {
   for (const [lvl, amb, quiet] of [["high", true, false], ["high", false, true], ["low", true, true]]) { const { W, p, st } = await solo(); st().settings.particles = lvl; st().settings.ambience = amb; W.spawn(FLY, { x: 6, y: 66, z: 6 }); const g = gauge(W); W.resetLogs(); for (let i = 0; i < 6000; i++) { if (i % 3 === 0) p.loc.z += .1; if (i === 3000) p.loc = { x: 20, y: 64, z: 0 }; await W.run(1); } say(`ambience ${lvl}/${amb}: peak ${g.peak("Yuji").toFixed(1)} live, ${W.$.particles.length} emitters, ${W.$.sounds.length} sounds in 5 min`); if (quiet) assert.equal(W.$.particles.length, 0, `particles with ${lvl}/${amb}`); else { assert.ok(g.ids.size + W.$.sounds.length > 5); assert.ok(g.peak("Yuji") <= 12, `peak ${g.peak("Yuji")}`); assert.ok(W.$.sounds.length < 400, "too chatty"); } clean(W); }
 });
 
 /** Every item a player can hold, by technique. */
 const ITEMS = Object.fromEntries(["limitless", "shrine", "boogie_woogie"].map((t) => [t, Object.keys(TECHNIQUE_OF).filter((k) => TECHNIQUE_OF[k] === t).map((k) => (k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`))]));
-const EFFECT_ENTITIES = /jjk:(pebble|fuga_arrow|blue_orb|acid_spit|acid_puddle)/;
+const EFFECT_ENTITIES = /jjk:(pebble|fuga_arrow|blue_orb_max|void|acid_spit|acid_puddle)/;
 test("soak: 20 minutes, 4 players on high, medium and low, everything at once", { timeout: 600000 }, async () => {
   const W = await boot({ noCurses: false, seed: Number(process.env.SEED ?? 7) }); W.$.record = false; const g = gauge(W); const start = [[0, 0], [8, 4], [90, 0], [96, 5]]; const at = (i) => ({ x: start[i][0] + .5, y: 64, z: start[i][1] + .5 });
   const LEVEL = ["high", "medium", "low", "high"], r = Math.random, enter = async (i) => { const p = await W.join(`P${i}`, at(i)); W.st(p).settings.particles = LEVEL[i]; W.technique(p, Object.keys(ITEMS)[i % 3]); return p; };

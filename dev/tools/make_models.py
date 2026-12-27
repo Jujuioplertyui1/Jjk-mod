@@ -67,12 +67,6 @@ def behaviours():
         # without this, arrows stop on it and knock it away
         "minecraft:custom_hit_test": {"hitboxes": [{"width": 0, "height": 0, "pivot": [0, -100, 0]}]},
     }
-    entity("blue_orb", {
-        "minecraft:type_family": {"family": ["inanimate"]},
-        "minecraft:collision_box": {"width": 0, "height": 0},
-        "minecraft:physics": {"has_gravity": False, "has_collision": False},
-        **untouchable,
-    }, 3)
     entity("fuga_arrow", {
         "description": {"runtime_identifier": "minecraft:arrow"},
         "minecraft:type_family": {"family": ["projectile", "fuga_arrow"]},
@@ -373,35 +367,6 @@ def broken_ring(x, y):
     if not -0.2 < off < thick:
         return None
     return bands(turn, [(18, "w"), (48, "l"), (96, "m"), (200, "d")])
-
-
-def blue_orb():
-    """The point everything falls into. Winds up over its 1.2 seconds, swells once and closes to nothing."""
-    sheet = Sheet()
-    ring = outlined(paint(28, 28, broken_ring, BLUE), BLUE["k"])
-    streak = paint(5, 2, lambda x, y: "w" if x < 0 else "l", BLUE)
-    bones = [
-        bone("root"),
-        bone("core", ball(sheet, heart_of(12, BLUE, 3, 4.3, 5.7)), "root"),
-    ]
-    spin = "({0} + {1} * query.life_time * query.life_time)"  # faster and faster
-    grow = {"0.0": 0, "0.1": 1.3, "0.18": 1, "0.92": 1, "1.02": 1.25, "1.16": 0}
-    clip = {
-        "root": {"scale": {time: [size] * 3 for time, size in grow.items()}},
-        "core": {"rotation": [spin.format(0, 260), spin.format(20, 420), 0], "scale": f"1.0 + math.sin({LIFE} * 1500.0) * 0.05"},
-    }
-    for i, (tilt, lean, size) in enumerate(((68, 0, 1), (-38, 52, 0.86), (12, -64, 0.72))):
-        bones.append(bone(f"axis{i}", parent="root", rotation=[tilt, lean, 0]))
-        bones.append(bone(f"ring{i}", [card(sheet, ring)], f"axis{i}"))
-        closing = {"0.0": 2.1 * size, "0.3": 1.35 * size, "0.95": 0.92 * size, "1.1": 0.4 * size}
-        clip[f"ring{i}"] = {"rotation": [0, 0, spin.format(i * 70, 620 + i * 160)], "scale": {time: [round(k, 3)] * 3 for time, k in closing.items()}}
-    for i in range(6):
-        bones.append(bone(f"streak{i}", [block(sheet, (5, 1.5, 1.5), streak, (17, 0, 0))], "root"))
-        near = f"(1.0 - math.mod({LIFE} * 1.9 + {round(i / 6, 2)}, 1.0))"
-        clip[f"streak{i}"] = {"rotation": [i * 73 % 180 - 90, i * 60, f"{near} * -110.0"], "scale": near}
-    geometry("blue_orb", bones, sheet, (4, 4, 0))
-    animation("blue_orb", {"live": clip}, 1.2)
-    client("blue_orb", animations={"live": "animation.jjk.blue_orb.live"}, scripts={"animate": ["live"]})
 
 
 STONE = {"w": rgba("#A9B0B8"), "l": rgba("#8E959E"), "m": rgba("#737A84"), "d": rgba("#585E68"), "k": rgba("#41464F"),
@@ -853,7 +818,6 @@ def held_handbook():
 
 if __name__ == "__main__":
     behaviours()
-    blue_orb()
     fuga_arrow()
     pebble()
     hold_clips()

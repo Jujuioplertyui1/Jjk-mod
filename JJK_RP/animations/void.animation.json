@@ -1,0 +1,94 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.void.live": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 16,
+      "particle_effects": {
+        "0.0": [
+          {
+            "effect": "dust",
+            "locator": "mid"
+          }
+        ]
+      },
+      "bones": {
+        "dome": {
+          "rotation": [
+            0,
+            "query.life_time * 1.4",
+            0
+          ]
+        },
+        "hole": {
+          "rotation": [
+            0,
+            0,
+            "8 * math.sin(query.life_time * 20)"
+          ],
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.80": [
+              0,
+              0,
+              0
+            ],
+            "2.05": [
+              1.15,
+              0.2,
+              1
+            ],
+            "2.35": [
+              1,
+              1,
+              1
+            ],
+            "13.70": [
+              1,
+              1,
+              1
+            ],
+            "13.95": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "spot": {
+          "scale": {
+            "0.0": [
+              0,
+              1,
+              0
+            ],
+            "0.35": [
+              1.1,
+              1,
+              1.1
+            ],
+            "0.6": [
+              1,
+              1,
+              1
+            ],
+            "14.50": [
+              1,
+              1,
+              1
+            ],
+            "15.00": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

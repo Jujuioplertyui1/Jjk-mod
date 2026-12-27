@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:void",
+      "materials": {
+        "default": "breeze_wind",
+        "hole": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/void",
+        "hole": "textures/entity/void_hole"
+      },
+      "geometry": {
+        "default": "geometry.jjk.void",
+        "hole": "geometry.jjk.void_hole"
+      },
+      "particle_effects": {
+        "dust": "jjk:limitless_star_dust"
+      },
+      "animations": {
+        "live": "animation.jjk.void.live"
+      },
+      "scripts": {
+        "animate": [
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.void",
+        "controller.render.jjk.void_hole"
+      ]
+    }
+  }
+}

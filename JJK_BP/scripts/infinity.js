@@ -2,17 +2,20 @@
  * Infinity. The space around the caster never runs out: the closer something gets, the slower it goes,
  * so it never arrives. Arrows end up hanging in the air, and enemies wade until they stand still.
  *
+ * From Grade 1 on it also comes up by itself under a blow, the way it does for somebody who no longer has to think about it.
+ * And it can be widened: then everything around the caster is pushed out, and crushed if there is no room to go.
+ *
  * One area query every other tick finds what comes in from outside; a shot fired inside the radius is caught
  * the moment it appears. Projectiles that are already held are steered every tick from a list, without a query.
  * The interval for that only exists while the list is not empty.
  */
-import { EntityDamageCause, system, world } from "@minecraft/server";
+import { EntityDamageCause, Player as PlayerClass, system, world } from "@minecraft/server";
 import { startCooldown, startEffect } from "./abilities.js";
-import { push, targetsNear } from "./combat.js";
+import { push, targetsNear, techniqueDamage } from "./combat.js";
 import { LOOP, MOVES } from "./config.js";
-import * as fx from "./fx.js";
-import { add, bodyCentre, dot, length, nearestOnRay, safely, sub, times, unit } from "./space.js";
-import { getState, spendCe } from "./state.js";
+import * as look from "./limitless_fx.js";
+import { add, bodyCentre, clearDistance, dot, length, nearestOnRay, safely, sub, times, unit } from "./space.js";
+import { getState, hasMove, infinityUpkeep, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -29,6 +32,7 @@ const UNBLOCKABLE = new Set([
   EntityDamageCause.selfDestruct,
   EntityDamageCause.starve,
   EntityDamageCause.suffocation,
+  EntityDamageCause.drowning, // it keeps things out, it does not bring air in
   EntityDamageCause.override,
 ]);
 const HUM_TICKS = 40;
@@ -46,6 +50,15 @@ const DROP_GRAVITY = 0.05;
 const STILL_SPEED = 0.03;
 const GO_OUT_TICKS = 20; // energy hangs this long once it is still; long enough to see, too short to pile up
 
+const BLOW_TICKS = 10; // a wound heals no faster in the game, so nothing is paid for twice within this time
+const FLOAT_TICKS = 10;
+const CRUSH_ROOM = 0.6; // closer to a wall than this there is no room to go
+/** What comes from outside and does harm. Hunger is not on the list: that is something you ate. @type {ReadonlySet<string>} */
+const HARMFUL = new Set([
+  "poison", "fatal_poison", "wither", "slowness", "weakness", "mining_fatigue", "nausea", "blindness", "darkness", "levitation",
+  "infested", "oozing", "weaving", "wind_charged",
+]);
+
 /** These have weight, but would still do their harm on the way down: a homing shot, flasks that splash, acid that leaves a puddle. @type {ReadonlySet<string>} */
 const NEVER_FALLS = new Set(["minecraft:shulker_bullet", "minecraft:splash_potion", "minecraft:lingering_potion", "jjk:acid_spit"]);
 
@@ -57,6 +70,14 @@ const held = new Map();
 const dropped = new Map();
 /** Mobs that struck at a caster: when, and how much farther out they are kept since. @type {Map<string, { at: number, extra: number }>} */
 const attackers = new Map();
+/** Whose Infinity came up by itself, and until when it lasts. @type {Map<string, number>} */
+const reflex = new Map();
+/** Until when it will not do that again. @type {Map<string, number>} */
+const spent = new Map();
+/** When the last blow was paid for. @type {Map<string, number>} */
+const paidAt = new Map();
+/** An effect of our own is on its way to somebody whose Infinity may be up. */
+let letIn = false;
 /** @type {number | undefined} */
 let heldLoop;
 /** Last blocked-hit effect per player. @type {Map<string, number>} */
@@ -64,19 +85,27 @@ const blockFxAt = new Map();
 
 // ---------------------------------------------------------------- on and off
 
-/** @param {Player} player @param {PlayerState} st @returns {import("./abilities.js").CastResult} */
-export function toggleInfinity(player, st) {
-  if (st.infinity) {
+/** On and off. While sneaking, and always at maximum output, it widens instead. @param {Player} player @param {PlayerState} st @param {boolean} maximum @returns {import("./abilities.js").CastResult} */
+export function castInfinity(player, st, maximum) {
+  if (maximum || player.isSneaking) return widen(player, st, maximum);
+  if (st.infinity && !reflex.delete(player.id)) {
     endInfinity(player, st);
     toast(player, "jjk.toast.infinity_off", undefined, "info");
     return undefined;
   }
-  if (!st.freeCe && st.ce < MOVES.infinity.cePerSecond) return "jjk.toast.no_ce";
-  st.infinity = true;
-  wearers.set(player.id, player);
-  fx.infinityOn(player);
+  if (!st.infinity) {
+    if (!st.freeCe && st.ce < infinityUpkeep(st)) return "jjk.toast.no_ce";
+    st.infinity = true;
+    begin(player, st);
+  }
   toast(player, "jjk.toast.infinity_on", undefined, "good");
+  return undefined;
+}
 
+/** @param {Player} player @param {PlayerState} st */
+function begin(player, st) {
+  wearers.set(player.id, player);
+  look.infinityOn(player);
   let last = system.currentTick;
   const startedAt = last;
   startEffect(
@@ -84,7 +113,7 @@ export function toggleInfinity(player, st) {
     player,
     (now) => {
       if (!st.infinity) return true;
-      const cost = (MOVES.infinity.cePerSecond * (now - last)) / 20;
+      const cost = (infinityUpkeep(st) * (now - last)) / 20;
       const elapsed = now - startedAt;
       last = now;
       if (!spendCe(st, cost)) {
@@ -94,24 +123,79 @@ export function toggleInfinity(player, st) {
         toast(player, "jjk.toast.infinity_empty", undefined, "bad");
         return true;
       }
+      if (now >= (reflex.get(player.id) ?? Infinity)) {
+        endInfinity(player, st);
+        return true;
+      }
       catchProjectiles(player, now);
       wade(player, elapsed % WADE_TICKS < LOOP.fast);
-      if (elapsed % HUM_TICKS < LOOP.fast) fx.infinityHum(player);
+      if (elapsed % HUM_TICKS < LOOP.fast) look.infinityHum(player);
+      if (player.isSneaking && !player.isOnGround && !player.isFlying && player.getVelocity().y < 0) {
+        player.addEffect("minecraft:slow_falling", FLOAT_TICKS, { showParticles: false });
+      }
       return false;
     },
     () => endInfinity(player, st),
   );
-  return undefined;
 }
 
 /** @param {Player} player @param {PlayerState} st */
-function endInfinity(player, st) {
+export function endInfinity(player, st) {
+  if (reflex.delete(st.id)) spent.set(st.id, system.currentTick + MOVES.infinity.auto.rest);
   if (!st.infinity) return;
   st.infinity = false;
   wearers.delete(st.id);
   if (wearers.size === 0) attackers.clear();
   for (const [id, item] of held) if (item.player.id === st.id) drop(id, item);
-  if (player.isValid) fx.infinityOff(player);
+  if (player.isValid) look.infinityOff(player);
+}
+
+/**
+ * The field widens and leaves no room for anybody else. Whoever has a wall behind them is pressed into it.
+ * @param {Player} player @param {PlayerState} st @param {boolean} maximum @returns {import("./abilities.js").CastResult}
+ */
+function widen(player, st, maximum) {
+  const { ce, cooldown } = MOVES.infinity.push;
+  const { radius, ticks, force, crush, every } = maximum ? MOVES.infinity.maximum : MOVES.infinity.push;
+  const begun = system.currentTick;
+  const wait = (st.cooldowns.push ?? 0) - begun;
+  if (wait > 0 && !maximum) return ["jjk.toast.cooldown", String(Math.ceil(wait / 20))];
+  if (!st.freeCe && st.ce < ce) return "jjk.toast.no_ce";
+  st.cooldowns.push = begun + cooldown;
+  look.widen(player, radius, ticks, maximum);
+  let nextCrush = begun;
+  startEffect("push", player, (now) => {
+    const centre = player.location;
+    const crushes = now >= nextCrush;
+    if (crushes) nextCrush = now + every;
+    for (const target of targetsNear(player, centre, radius)) {
+      safely(() => {
+        const away = sub(target.location, centre);
+        const flat = Math.hypot(away.x, away.z);
+        const out = flat > 0.05 ? { x: away.x / flat, y: 0, z: away.z / flat } : { x: 1, y: 0, z: 0 };
+        const body = bodyCentre(target);
+        const room = CRUSH_ROOM + target.getAABB().extent.x;
+        if (clearDistance(target.dimension, body, out, room) >= room) {
+          push(target, { x: out.x * force, z: out.z * force }, 0.04);
+        } else if (crushes) {
+          look.crushed(target.dimension, add(body, out, room / 2), out);
+          techniqueDamage(player, target, crush);
+        }
+      });
+    }
+    return now - begun >= ticks;
+  });
+  return { ce };
+}
+
+/** An effect of our own, which Infinity lets through. @param {Entity} entity @param {string} id @param {number} ticks @param {number} [amplifier] */
+export function giveEffect(entity, id, ticks, amplifier = 0) {
+  letIn = true;
+  try {
+    entity.addEffect(id, ticks, { amplifier, showParticles: false });
+  } finally {
+    letIn = false;
+  }
 }
 
 // ---------------------------------------------------------------- projectiles
@@ -158,7 +242,7 @@ function tryCatch(player, centre, entity, now) {
   projectile.gravity = 0;
   steer(entity.id, item, now); // at once: at three blocks per tick the next tick is too late
   heldLoop ??= system.runInterval(steerHeld, LOOP.held);
-  fx.infinityCatch(player, entity.location);
+  look.infinityCatch(player, entity.location);
 }
 
 function steerHeld() {
@@ -204,7 +288,7 @@ function steer(id, item, now) {
   if (speed > allowed) setVelocity(entity, times(velocity, allowed / speed));
   if (item.stillAt === undefined && speed < STILL_SPEED * 3) {
     item.stillAt = now;
-    fx.infinityHold(player, entity.location);
+    look.infinityHold(player, entity.location);
   }
 }
 
@@ -225,7 +309,7 @@ function drop(id, { entity, projectile, gravity, goesOut }) {
       projectile.gravity = Math.max(gravity, DROP_GRAVITY);
       return;
     }
-    fx.infinityFizzle(entity.dimension, entity.location);
+    look.infinityFizzle(entity.dimension, entity.location);
     entity.remove();
   });
 }
@@ -282,7 +366,7 @@ function wade(player, renew) {
       const closing = dot(target.getVelocity(), toward);
       const allowed = room > 0 ? room * WADE_EASE : Math.max(-0.5, room - 0.02);
       if (closing > allowed) target.applyImpulse(times(toward, allowed - closing));
-      if (room < 0.8) fx.infinityPress(player, bodyCentre(target));
+      if (room < 0.8) look.infinityPress(player, bodyCentre(target));
     });
   }
 }
@@ -294,17 +378,45 @@ function showBlock(player, from) {
   const now = system.currentTick;
   if (now - (blockFxAt.get(player.id) ?? -BLOCK_FX_TICKS) < BLOCK_FX_TICKS) return;
   blockFxAt.set(player.id, now);
-  fx.infinityBlock(player, from);
+  look.infinityBlock(player, from);
+}
+
+/** Would it come up by itself right now? @param {PlayerState} st @param {number} now */
+function comesUp(st, now) {
+  const { gradeIndex, least } = MOVES.infinity.auto;
+  return st.gradeIndex >= gradeIndex && hasMove(st, "infinity") && (st.freeCe || st.ce >= least)
+    && now >= st.burnoutUntil && now >= (st.cooldowns.infinity ?? 0) && now >= (spent.get(st.id) ?? 0);
+}
+
+/** @param {PlayerState} st @param {number} cost @param {number} now */
+function pay(st, cost, now) {
+  if (now - (paidAt.get(st.id) ?? -BLOW_TICKS) < BLOW_TICKS) return;
+  paidAt.set(st.id, now);
+  if (!spendCe(st, cost)) st.ce = 0; // this one still never arrives, but the next step finds nothing left
 }
 
 /**
- * Called from the entityHurt before-event, so it only reads; the effect is deferred.
- * @param {Player} player @param {EntityDamageSource} damageSource @returns {boolean} true = cancel the damage
+ * Called from the entityHurt before-event, so it only reads the world; everything else is deferred.
+ * @param {Player} player @param {EntityDamageSource} damageSource @param {number} damage @returns {boolean} true = cancel the damage
  */
-export function infinityBlocks(player, damageSource) {
-  if (!getState(player).infinity || UNBLOCKABLE.has(damageSource.cause)) return false;
+export function infinityBlocks(player, damageSource, damage) {
   const { cause, damagingEntity } = damageSource;
-  if (damagingEntity && cause === EntityDamageCause.entityAttack) rememberAttacker(damagingEntity.id, system.currentTick);
+  if (UNBLOCKABLE.has(cause)) return false;
+  const st = getState(player);
+  const now = system.currentTick;
+  const { blow, auto } = MOVES.infinity;
+  if (!st.infinity) {
+    if (!comesUp(st, now)) return false;
+    st.infinity = true; // at once: more may land in this very tick
+    reflex.set(st.id, now + auto.lasts);
+    system.run(() => {
+      if (!player.isValid || !st.infinity) return void (st.infinity = false);
+      begin(player, st);
+      toast(player, "jjk.toast.infinity_auto", undefined, "good");
+    });
+  }
+  pay(st, damage * (reflex.has(st.id) ? auto.blow : blow), now);
+  if (damagingEntity && cause === EntityDamageCause.entityAttack) rememberAttacker(damagingEntity.id, now);
   const source = damageSource.damagingProjectile ?? damageSource.damagingEntity;
   if (source?.isValid) {
     const from = add(source.location, { x: 0, y: 0.4, z: 0 });
@@ -316,11 +428,15 @@ export function infinityBlocks(player, damageSource) {
 }
 
 export function registerInfinity() {
+  world.beforeEvents.effectAdd.subscribe((event) => {
+    if (letIn || !(event.entity instanceof PlayerClass) || !HARMFUL.has(event.effectType.replace(/^minecraft:/, ""))) return;
+    if (getState(event.entity).infinity) event.cancel = true;
+  });
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (wearers.size > 0 && entity.isValid) catchAtBirth(entity);
   });
   world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-    blockFxAt.delete(playerId);
+    for (const memory of [blockFxAt, reflex, spent, paidAt]) memory.delete(playerId);
     for (const [id, item] of held) if (item.player.id === playerId || !item.player.isValid) drop(id, item);
   });
 }

@@ -7,7 +7,7 @@
 import { EntityDamageCause, EntitySwingSource, GameMode, Player, system, world } from "@minecraft/server";
 import { giveKit } from "./abilities.js";
 import { farewell, isHidden, leaveSpoils } from "./brain.js";
-import { BLACK_FLASH, CURSES, GRADES, LOOP, MAXIMUM, PVP } from "./config.js";
+import { BLACK_FLASH, CURSES, DOMAINS, GRADES, LOOP, MAXIMUM, PVP } from "./config.js";
 import { scatterCurses } from "./curses.js";
 import * as fx from "./fx.js";
 import { infinityBlocks } from "./infinity.js";
@@ -60,7 +60,7 @@ function pvpCap(damage) {
 /** @param {Player} attacker @param {number} now */
 function multiplier(attacker, now) {
   const st = getState(attacker);
-  return output(st) * (inZone(st, now) ? 1 + BLACK_FLASH.zoneBonus : 1) * (now < st.boostUntil ? MAXIMUM.damage : 1);
+  return output(st) * (inZone(st, now) ? 1 + BLACK_FLASH.zoneBonus : 1) * (now < st.boostUntil ? MAXIMUM.damage : 1) * (now < st.domainUntil ? DOMAINS.limitless.boost : 1);
 }
 
 /**
@@ -296,7 +296,7 @@ function introduce(player, curse) {
 /** Runs read-only: it may change this event and our own state, never the world. @param {import("@minecraft/server").EntityHurtBeforeEvent} event */
 function onHurt(event) {
   const { damageSource, hurtEntity } = event;
-  if (hurtEntity instanceof Player && infinityBlocks(hurtEntity, damageSource)) {
+  if (hurtEntity instanceof Player && infinityBlocks(hurtEntity, damageSource, event.damage)) {
     event.cancel = true;
     return;
   }

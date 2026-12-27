@@ -8,6 +8,7 @@ moves (helpers: particle_kit.py). Colours follow the colour script in dev/CONTRA
 
     python3 dev/tools/make_particles.py                 everything (before a release)
     python3 dev/tools/make_particles.py --only mimic    only particles_mimic.py; everything else stays as it is
+    python3 dev/tools/make_particles.py --stencils      only the small white shapes
 
 A creature brings its own module particles_<creature>.py: SHEETS = {"<creature>": [(book, picture, palette, seed, cell height), ...]} (may be
 empty), PALETTES, WIDE and build(). Its particles are all named <creature>_*, its sheet becomes textures/particle/jjk_fx_<creature>.png.
@@ -17,6 +18,7 @@ import math
 import pathlib
 import sys
 
+import numpy as np
 from PIL import Image
 
 import flipbooks
@@ -57,81 +59,21 @@ def masks():
         for x in range(64):
             fall = max(0, 1 - math.hypot(x - 31.5, y - 31.5) / 31.5)
             px[x, 32 + y] = (255, 255, 255, int(255 * (fall * fall * (3 - 2 * fall)) ** 1.15))
+    # splats: loose clusters of square pixels, eight different ones, some pixels fainter than the others
+    for i in range(8):
+        g, x0, y0 = np.random.default_rng(900 + i), i % 4 * 16, 96 + i // 4 * 16
+        on = {(3, 3), (4, 3), (3, 4), (4, 4)}
+        while len(on) < 15 + i % 3 * 3:
+            x, y = sorted(on)[g.integers(len(on))]
+            dx, dy = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1))[g.integers(8)]
+            if 0 <= x + dx < 8 and 0 <= y + dy < 8: on.add((x + dx, y + dy))
+        for x, y in sorted(on):
+            tone = 255 if g.random() < .7 else 190
+            for k in range(4): px[x0 + x * 2 + k % 2, y0 + y * 2 + k // 2] = (tone, tone, tone, 255)
     im.save(TEX / "jjk_masks.png", optimize=True)
 
 
 # ---------------------------------------------------------------- Limitless
-def blue():
-    ink = grad((0, "#12305E", 0), (.3, "#2A78C8", .75), (.75, "#3FB8FF", 1), (1, "#E8FAFF", 1))
-    p("blue_gather", 12, f"0.3 + {R1} * 0.15", ["0.4 * variable.k", "0.07"], "streak", ink, sphere(2.3, "inwards"), 5, "add", curves={"k": curve([.4, 1, 1, .5])}, **STREAM)
-    # two discs for the whole pull: one faces you, one lies flat, so the hole has depth from every side
-    breath = {"k": curve([0, .7, 1, 1.04, 1, .96, .9, .3])}
-    whole = "variable.life ?? 1.2"
-    p("blue_swirl", 1, whole, f"1.35 * {S} * variable.k", "blue/swirl", alpha(.4, 1, 1, 1, .8), fps=22, loop=True, curves=breath)
-    p("blue_disc", 1, whole, f"2.7 * {S} * variable.k", "blue/swirl", alpha(.2, .75, .8, .8, .4), mat="add", fps=16, loop=True, curves=breath, **FLAT)
-    p("blue_glow", 1, whole, f"2.1 * variable.k * (1 + 0.06 * math.sin({AGE} * 1400))", "glow", ["0.25", "0.65", "1", "0.5 * variable.k"], mat="add", curves=breath)
-    # each mote falls faster the closer it gets, until the core swallows it
-    r = f"({S} * (2.9 + {R3} * 0.6) * math.pow(1 - {T}, 1.25) + 0.05)"
-    a = f"((variable.a ?? 0) + math.floor({R1} * 2) * 180 + ({R3} - 0.5) * 34 + 330 * {T} * {T} + 150 * {T})"
-    p("blue_spiral", 4, f"0.55 + {R2} * 0.15", "0.05 + 0.08 * variable.k", "dot", grad((0, "#1D4F8F", 0), (.15, "#2A78C8", .85), (.7, "#3FB8FF", 1), (1, "#E8FAFF", 1)), mat="add",
-      path=[f"{r} * math.cos({a})", f"{r} * ((math.sin({a}) * 0.4) + ({R4} - 0.5) * 0.25)", f"{r} * math.sin({a})"], curves={"k": curve([.4, 1, 1, .3])})
-    p("blue_wisp", 1, "0.42", [0.75, 0.3], "blue/wisp", None, sphere(2.4, "inwards"), 4.6, secondary=True, **STREAM)
-    p("blue_implode", 1, "0.36", 2.3, "blue/implode", None, spin=ANY)
-    p("blue_burst", 1, "0.4", f"2.2 * {S}", "blue/shards", None, spin=ANY)
-    p("blue_ring", 1, "0.34", f"{S} * (0.3 + 2.4 * variable.k)", "blue/ring", None, curves=GROW)
-    p("blue_glint", 6, f"0.35 + {R1} * 0.5", f"0.14 + {R2} * 0.12", "blue/glint", None, sphere(.9, "outwards", False), f"0.5 + {R2}",
-      motion={"linear_acceleration": [0, .4, 0], "linear_drag_coefficient": 1.6}, secondary=True)
-    p("blue_column", 1, "0.36", [0.75, 1.35], "blue/column", None, face="lookat_y")
-    p("blue_step", 1, "0.4", "0.2 + 1.1 * variable.k", "blue/ring", None, curves=GROW, **FLAT)
-
-
-def red():
-    p("red_gather", 8, "0.22", ["0.2 * variable.k", "0.045"], "streak", grad((0, "#5E1712", .2), (.6, "#FF5A36", 1), (1, "#FFF0E0", 1)),
-      sphere(.85, "inwards"), 3.4, "add", curves={"k": curve([.5, 1, .6])}, **STREAM)
-    # compresses instead of growing: the held breath before the blast
-    p("red_point", 1, "0.34", "0.3 * variable.k", "red/orb", None, fps=26, loop=True, curves={"k": curve([.3, 1.3, 1, .7, .5])})
-    p("red_muzzle", 1, "0.26", "0.15 + 0.95 * variable.k", "red/ring", None, curves=GROW, **FACING)
-    p("red_flash", 1, "0.18", f"0.8 * {S}", "red/flare", None)
-    # one stretch of the flight; fx.js sends the next one from where this ends
-    p("red_comet", 1, "variable.life ?? 0.12", [1.0, 0.42], "red/comet", None, point(V), "variable.speed ?? 40", fps=30, loop=True, **STREAM)
-    p("red_wake", 3, f"0.22 + {R1} * 0.16", ["0.5 * variable.k", "0.05"], "streak", grad((0, "#FFB07A", .9), (.4, "#FF5A36", .8), (1, "#5E1712", 0)),
-      box((.2, .2, .2), scatter(.5, base=BACK)), f"3 + {R2} * 3", "add", curves=FADE, secondary=True, **STREAM)
-    p("red_burst", 1, "0.5", 2.5, "red/blast", None, spin=ANY)
-    p("red_star", 1, "0.34", 3.2, "red/shards", None, spin=ANY)
-    p("red_ring", 1, "0.36", "0.4 + 3.6 * variable.k", "red/ring", None, curves=GROW)
-    p("red_ground", 1, "0.95", 2.6, "red/crack", alpha(1, 1, .9, .6, 0), fps=22, spin=ANY, **FLAT)
-    p("red_spark", 10, f"0.28 + {R1} * 0.3", ["0.36 * variable.k", "0.06"], "streak", grad((0, "#FFF0E0", 1), (.3, "#FF5A36", 1), (1, "#5E1712", 0)),
-      sphere(.3, "outwards"), f"9 + {R2} * 7", "add", motion={"linear_acceleration": [0, -5, 0], "linear_drag_coefficient": 4}, curves=FADE, **STREAM)
-    p("red_smoke", 4, f"0.7 + {R1} * 0.5", f"0.55 + {R2} * 0.45", "soft/smoke", grad((0, "#C8553F", .9), (.25, "#7A2E24", .8), (.7, "#3A1C1A", .55), (1, "#2A1210", 0)),
-      sphere(1.0, "outwards"), 2.4, motion={"linear_acceleration": [0, .9, 0], "linear_drag_coefficient": 2.2}, spin=(f"{R3} * 360", f"40 * ({R4} - 0.5)"), secondary=True)
-
-
-def purple():
-    still = dict(frame="variable.f ?? 0")
-    for c in ("blue", "red"):
-        p(f"purple_{c}", 1, "0.14", f"0.2 + 0.16 * {S}", f"{c}/orb", None, **still)
-        p(f"purple_{c}_trail", 1, "0.34", [0.34, 0.14], f"{c}/wisp", None, sphere(.1, "outwards"), .8, secondary=True, **STREAM)
-    p("purple_arc", 1, "0.14", [f"0.5 * {S}", "0.12"], "purple/bolt_a", None, pick=2, **ALONG)
-    p("purple_dim", 1, "0.45", "1.9 * variable.k", "glow", grad((0, "#0E0618", 0), (.35, "#0E0618", .65), (.7, "#1A0A30", .6), (1, "#2C1152", 0)), curves={"k": curve([.7, 1, .8, .45])})
-    p("purple_merge", 1, "0.4", 1.15, "purple/implode", None, spin=ANY)
-    # the sphere itself: one particle that flies the whole way
-    fly = ("variable.life ?? 0.4", "variable.speed ?? 60")
-    p("purple_front", 1, fly[0], f"1.75 + 0.1 * math.sin({AGE} * 3000)", "purple/orb", None, point(V), fly[1], fps=28, loop=True)
-    p("purple_halo", 1, fly[0], 2.5, "purple/ring", None, point(V), fly[1], frame="1", secondary=True, **FACING)
-    p("purple_glow", 1, fly[0], 3.6, "glow", ["0.55", "0.22", "1", "0.55"], point(V), fly[1], "add")
-    p("purple_beam", 1, "0.5", [2.75, 1.45], "purple/beam", None, **ALONG)
-    p("purple_bolt", 1, f"0.26 + {R1} * 0.16", [2.4, 0.42], "purple/bolt_a", None, box((.9, .9, .9)), pick=2, **ALONG)
-    p("purple_tunnel", 1, "0.42", "1.5 + 1.1 * variable.k", "purple/ring", None, curves=GROW, secondary=True, **FACING)
-    p("purple_wisp", 1, f"0.7 + {R1} * 0.5", [0.8, 0.3], "purple/wisp", None, sphere(.9, "outwards"), f"0.6 + {R2} * 1.2",
-      motion={"linear_acceleration": [0, .5, 0], "linear_drag_coefficient": 1.6}, secondary=True, **STREAM)
-    p("purple_flash", 1, "0.2", f"1.6 * {S}", "purple/flare", None)
-    p("purple_burst", 2, f"0.55 + {R1} * 0.12", f"2.5 + {R2} * 1.1", "purple/blast", None, sphere(.7, "outwards"), .5, spin=ANY)
-    p("purple_star", 1, "0.4", 4.2, "purple/shards", None, spin=ANY)
-    p("purple_end_ring", 1, "0.42", "0.5 + 4.6 * variable.k", "purple/ring", None, curves=GROW)
-    p("purple_end", 7, f"0.4 + {R1} * 0.4", ["0.46 * variable.k", "0.07"], "streak", grad((0, "#F6E8FF", 1), (.3, "#A24BFF", 1), (1, "#2C1152", 0)),
-      sphere(.4, "outwards"), f"7 + {R2} * 6", "add", motion={"linear_drag_coefficient": 3}, curves=FADE, **STREAM)
-
-
 def infinity():
     # still water: slow, thin, nearly colourless, lying in the plane that faces the attacker
     p("infinity_ripple", 1, "0.75", f"{S} * 0.85", "soft/ripple", None, **FACING)
@@ -334,7 +276,9 @@ def build_module(name, m):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     TEX.mkdir(parents=True, exist_ok=True)
-    if sys.argv[1:2] == ["--only"]:
+    if sys.argv[1:] == ["--stencils"]:
+        masks()
+    elif sys.argv[1:2] == ["--only"]:
         name = sys.argv[2]
         found = modules(name)
         if not found: sys.exit(f"there is no particles_{name}.py")
@@ -349,6 +293,6 @@ if __name__ == "__main__":
         for old in [*OUT.glob("*.json"), *TEX.glob("jjk_*.png")]: old.unlink()
         flipbooks.draw_all()
         masks()
-        for build in (blue, red, purple, infinity, shrine, fuga, boogie, motion, black_flash, curses, acid, reward, ambience): build()
+        for build in (infinity, shrine, fuga, boogie, motion, black_flash, curses, acid, reward, ambience): build()
         for name, m in found.items(): build_module(name, m)
     print(len(written), "particles;", {t.name: t.stat().st_size for t in sorted(TEX.glob("jjk_*.png"))})

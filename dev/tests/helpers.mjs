@@ -9,10 +9,11 @@ export const TECHNIQUE_OF = {
   clap: "boogie_woogie", fake_clap: "boogie_woogie", partner_swap: "boogie_woogie", pebble: "boogie_woogie",
 };
 
-/** One player at 0,64,0 facing +Z on flat ground, natural spawns off, start-up noise gone. */
+/** One player at 0,64,0 facing +Z on flat ground, natural spawns off, start-up noise gone. Infinity comes up by itself only with `reflex`: other tests need the wounds. */
 export async function solo(o = {}) {
   const W = await rawBoot({ noCurses: true, ...o });
   if (o.assume) Object.assign(W.$.ASSUMPTIONS, o.assume);
+  if (!o.reflex) W.config.MOVES.infinity.auto.least = Infinity;
   const p = await W.join("Yuji"); await W.run(60);
   if (o.grade) { W.grade(p, o.grade); await W.run(2); }
   W.look(p, 0, o.pitch ?? 0); W.resetLogs();
@@ -60,11 +61,11 @@ export function gauge(W) {
 }
 
 /**
- * Every effect a module exports: it does something, stays within 40 live particles on High, and gets no bigger on Low.
+ * Every effect a module exports: it does something, stays within 40 live particles on High (`great` ones, which come once in a long while, within 130), and gets no bigger on Low.
  * `calls(W, p)` returns { effect: [arguments] } with one call for each of them; a new effect has to be added there.
  *   test("mimic_fx: budgets", () => checkEffects("mimic_fx", (W, p) => ({ snap: [W.ov.$h, { x: .5, y: 65, z: 5 }] })));
  */
-export async function checkEffects(name, calls, notEffects = []) {
+export async function checkEffects(name, calls, notEffects = [], great = []) {
   const out = {};
   for (const level of ["high", "low"]) {
     const { W, p, st } = await solo({ grade: 3 }); st().settings.particles = level; st().settings.ambience = false; const g = gauge(W), list = calls(W, p);
@@ -76,7 +77,7 @@ export async function checkEffects(name, calls, notEffects = []) {
     clean(W);
   }
   process.stdout.write(`# ${name} live (high/low): ${Object.entries(out).map(([k, v]) => `${k} ${Math.round(v.high)}/${Math.round(v.low)}`).join(", ")}\n`);
-  assert.deepEqual(Object.entries(out).filter(([, v]) => v.high > 40).map(([k, v]) => `${k}:${v.high}`), [], "over 40 live particles");
+  assert.deepEqual(Object.entries(out).filter(([k, v]) => v.high > (great.includes(k) ? 130 : 40)).map(([k, v]) => `${k}:${v.high}`), [], "too many live particles");
   assert.deepEqual(Object.entries(out).filter(([, v]) => v.low > v.high).map(([k]) => k), [], "bigger on low than on high");
 }
 

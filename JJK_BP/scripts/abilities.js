@@ -17,9 +17,10 @@ import {
 } from "@minecraft/server";
 import { castClap, castFakeClap, castPartnerSwap, castPebble, pebbleOut } from "./boogie_woogie.js";
 import { DASH, GRADES, HANDBOOK_ITEM, LOOP, MAXIMUM, MOVES } from "./config.js";
+import { domainOf, expandDomain } from "./domain.js";
 import * as fx from "./fx.js";
 import { castBlue, castPurple, castRed } from "./limitless.js";
-import { toggleInfinity } from "./infinity.js";
+import { castInfinity } from "./infinity.js";
 import { closeMaximum, openMaximum, pressMaximum } from "./maximum.js";
 import { castCleave, castDismantle, castFuga, castSpiderweb } from "./shrine.js";
 import { getState, hasMove, movesOf, setTechnique, spendCe } from "./state.js";
@@ -41,20 +42,20 @@ import { toast } from "./ui.js";
 /**
  * What a move hands back: a lang key when it refused (nothing is paid), or how this use differs from the numbers in config.
  * kept: this use has no maximum form, so the gauge stays full.
- * @typedef {string | { ce?: number, cooldown?: number, kept?: boolean } | undefined} CastResult
+ * @typedef {string | [string, ...string[]] | { ce?: number, cooldown?: number, kept?: boolean } | undefined} CastResult
  */
 
 const DENY_QUIET_TICKS = 12; // a held Use button must not spam denials
 const KIT_RETRY_TICKS = 40;
 const KIT_REMIND_TICKS = 200; // while there is no room, say so every ten seconds
 const SWITCH_QUIET_TICKS = 100; // no changing technique this soon after a hit
-const ROOTED = new Set(["purple", "fuga"]); // the big charges hold you in place, so no dashing out of them
+const ROOTED = new Set(["purple", "fuga", "domain"]); // the big charges hold you in place, so no dashing out of them
 
 /** The last argument says whether the player armed MAX for this one. @type {Record<MoveKey, (player: Player, st: PlayerState, maximum: boolean) => CastResult | void>} */
 const CASTS = {
   blue: castBlue,
   red: castRed,
-  infinity: toggleInfinity,
+  infinity: castInfinity,
   purple: castPurple,
   dismantle: castDismantle,
   cleave: castCleave,
@@ -143,6 +144,12 @@ function deny(player, key, langKey, withArgs) {
   fx.denied(player);
 }
 
+/** @param {Player} player @param {string} key @param {string | [string, ...string[]]} reason a lang key, or one with its values */
+function refuse(player, key, reason) {
+  if (typeof reason === "string") deny(player, key, reason);
+  else deny(player, key, reason[0], reason.slice(1));
+}
+
 /** Blocks other moves for a while: a wind-up or a channel. @param {PlayerState} st @param {string} key @param {number} ticks @returns {Casting} */
 export function beginCast(st, key, ticks) {
   const startedAt = system.currentTick;
@@ -202,11 +209,12 @@ export function castMove(player, key) {
 
   const maximum = openMaximum(st, move);
   const result = CASTS[move](player, st, maximum);
-  if (maximum) closeMaximum(st, typeof result !== "string" && !result?.kept);
-  if (typeof result === "string") {
-    deny(player, move, result);
+  if (typeof result === "string" || Array.isArray(result)) {
+    if (maximum) closeMaximum(st, false);
+    refuse(player, move, result);
     return;
   }
+  if (maximum) closeMaximum(st, !result?.kept);
   spendCe(st, result?.ce ?? MOVES[move].ce);
   startCooldown(player, st, move, result?.cooldown);
 }
@@ -219,8 +227,8 @@ export function useMaximum(player) {
   const now = system.currentTick;
   if (now < (st.cooldowns.maximum ?? 0)) return; // a held press is one press
   st.cooldowns.maximum = now + MAXIMUM.cooldown;
-  const refused = pressMaximum(player);
-  if (refused) deny(player, "maximum", refused);
+  const refused = player.isSneaking && domainOf(st) ? expandDomain(player, st) : pressMaximum(player);
+  if (refused) refuse(player, "maximum", refused);
 }
 
 /**

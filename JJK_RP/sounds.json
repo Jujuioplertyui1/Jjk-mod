@@ -88,14 +88,6 @@
               0.96,
               1.03
             ]
-          },
-          "step": {
-            "sound": "jjk.ganesha_step",
-            "volume": 0.55,
-            "pitch": [
-              0.85,
-              1.15
-            ]
           }
         }
       },
@@ -238,10 +230,10 @@
           },
           "step": {
             "sound": "jjk.mimic_step",
-            "volume": 0.5,
+            "volume": 0.7,
             "pitch": [
-              0.85,
-              1.15
+              0.9,
+              1.1
             ]
           }
         }

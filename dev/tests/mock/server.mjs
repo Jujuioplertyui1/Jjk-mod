@@ -370,7 +370,7 @@ class Ent {
     if (c) this.compCache.set(id, c); return c;
   }
   hasComponent(n) { return !!this.getComponent(n) || (n.includes(":") ? n : `minecraft:${n}`) in this.comps(); } getComponents() { return []; }
-  addEffect(t, d, o) { chkNum(d, "duration"); if (d < 1 || d > 2e7) throw new E.ArgumentOutOfBoundsError("duration"); this.effects.set(t, { typeId: t, duration: d, amplifier: o?.amplifier ?? 0 }); return this.effects.get(t); } getEffect(t) { return this.effects.get(t); } getEffects() { return [...this.effects.values()]; } removeEffect(t) { return this.effects.delete(t); }
+  addEffect(t, d, o) { chkNum(d, "duration"); if (d < 1 || d > 2e7) throw new E.ArgumentOutOfBoundsError("duration"); const ev = { cancel: false, duration: d, effectType: t.replace(/^minecraft:/, ""), entity: this.$h }; emitBefore("effectAdd", ev); if (ev.cancel) return undefined; this.effects.set(t, { typeId: t, duration: d, amplifier: o?.amplifier ?? 0 }); return this.effects.get(t); } getEffect(t) { return this.effects.get(t); } getEffects() { return [...this.effects.values()]; } removeEffect(t) { return this.effects.delete(t); }
   setOnFire(seconds) { chkNum(seconds, "seconds"); this.fire = seconds; return true; } extinguishFire() { return true; } lookAt() {} playAnimation(n) { chkStr(n, "animation"); }
   matches(o) { return query([this], o).length === 1; }
   applyImpulse(v) { chkVec(v); for (const a of ["x", "y", "z"]) this.vel[a] += v[a]; vlog("impulses", { id: this.id, kind: "impulse", v }); }
