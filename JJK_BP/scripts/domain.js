@@ -100,7 +100,9 @@ function open(player, st, domain, begun) {
       stunned.set(target.id, Math.max(end, stunned.get(target.id) ?? 0));
       safely(() => stun(target, player, end - now));
     }
-    const here = new Set(dim.getPlayers({ location: centre, maxDistance: radius }).map(({ id }) => id));
+    // the world stays visible while the paint runs down over it, and shows again where it runs off
+    const closed = now - begun >= look.PAINT.closes - LOOK && until - now > look.PAINT.opens;
+    const here = new Set(closed ? dim.getPlayers({ location: centre, maxDistance: radius }).map(({ id }) => id) : []);
     for (const somebody of dim.getPlayers()) {
       if (here.has(somebody.id) === dark.has(somebody.id)) continue;
       if (dark.delete(somebody.id)) look.sky(somebody, "void", false);

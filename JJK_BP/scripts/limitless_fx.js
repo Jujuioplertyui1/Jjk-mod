@@ -595,7 +595,7 @@ export function voidOpen(player, centre, ticks) {
 }
 
 /** Black, thick and wet: ticks until it is closed, ticks it needs to run off, how far round it has come by then, the size of the dome, and how fast a drop falls. */
-const PAINT = { closes: 34, opens: 26, steep: 2.9, radius: 13, fall: 14 };
+export const PAINT = { closes: 34, opens: 26, steep: 2.9, radius: 13, fall: 14 };
 const WET = rgb(0.62, 0.66, 0.8);
 /** A drop lets go of the dark and leaves a ring where it lands. @param {Dimension} dim @param {Vector3} floor @param {number} out @param {number} high */
 function drip(dim, floor, out, high) {

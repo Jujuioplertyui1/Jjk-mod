@@ -89,20 +89,21 @@ const cast = async ({ W, p }) => { W.use(p, MAX, { sneak: true }); await W.run(3
 
 test("domain: closes over the place; whoever is inside stands still and strikes at nothing", async () => {
   const s = await domain(); const { W, p, st } = s; const foe = W.spawn("minecraft:zombie", { x: .5, y: 64, z: 5 }), out = W.spawn("minecraft:zombie", { x: .5, y: 64, z: 30 }), t = W.tick; W.use(p, MAX, { sneak: true }); await W.run(2); assert.ok(said(W, p, "domain.1", t)); assert.equal(models(W, VOID).length, 0); await W.run(32);
-  assert.ok(said(W, p, "domain.2", t)); assert.equal(models(W, VOID).length, 1); assert.ok(st().domainUntil > W.tick); assert.equal(st().maximum, 0); assert.match(fogs(W, p).at(-1), /push/);
+  assert.ok(said(W, p, "domain.2", t)); assert.equal(models(W, VOID).length, 1); assert.ok(st().domainUntil > W.tick); assert.equal(st().maximum, 0); assert.ok(!fogs(W, p).some((c) => /push/.test(c)), "the world is still there while the paint runs down");
   foe.vel.x = .4; await W.run(4); assert.ok(Math.abs(foe.vel.x) < .1); assert.ok(foe.effects.has("minecraft:slowness")); assert.ok(!out.effects.has("minecraft:slowness")); const hp = p.hp; W.mc.hurt(p, 5, { cause: "override", damagingEntity: foe.$h }); assert.equal(p.hp, hp);
   const plain = W.config.MOVES.red.damage; foe.maxHp = foe.hp = 1e5; const d = W.tick; W.combat.techniqueDamage(p.$h, foe.$h, plain); assert.ok(near(dealtTo(W, foe, d)[0].full, plain * 1.75 * 1.2, .05), `${dealtTo(W, foe, d)[0].full}`);
-  await W.run(200); st().infinity = false; st().cooldowns.infinity = 1e9; const u = p.hp; W.mc.hurt(p, 5, { cause: "override", damagingEntity: foe.$h }); assert.ok(p.hp < u, "after ten seconds they come to"); clean(W);
+  await W.run(40); assert.match(fogs(W, p).at(-1), /push/, "closed, so it is dark"); await W.run(160); st().infinity = false; st().cooldowns.infinity = 1e9; const u = p.hp; W.mc.hurt(p, 5, { cause: "override", damagingEntity: foe.$h }); assert.ok(p.hp < u, "after ten seconds they come to"); clean(W);
 });
 test("domain: it ends by itself, and then the technique is burnt out", async () => {
-  const s = await domain(); const { W, p, st } = s; W.use(p, INFINITY); await W.run(3); await cast(s); assert.ok(st().infinity); await W.run(306); assert.equal(models(W, VOID).length, 0); assert.match(fogs(W, p).at(-1), /remove/); assert.equal(st().domainUntil, 0); assert.equal(st().infinity, false);
+  const s = await domain(); const { W, p, st } = s; W.use(p, INFINITY); await W.run(3); await cast(s); assert.ok(st().infinity); await W.run(250); assert.match(fogs(W, p).at(-1), /push/); await W.run(34); assert.match(fogs(W, p).at(-1), /remove/, "the world shows again while the paint runs off"); assert.equal(models(W, VOID).length, 1); await W.run(22); assert.equal(models(W, VOID).length, 0); assert.match(fogs(W, p).at(-1), /remove/); assert.equal(st().domainUntil, 0); assert.equal(st().infinity, false);
   const t = W.tick; W.use(p, BLUE); await W.run(2); assert.ok(toastSeen(W, p, "burnout_left", t)); st().maximum = 100; W.use(p, MAX, { sneak: true }); await W.run(2); assert.equal(models(W, VOID).length, 0); await W.run(600); const u = W.tick; W.use(p, BLUE); await W.run(2); assert.ok(!toastSeen(W, p, "burnout_left", u)); st().maximum = 100; W.use(p, MAX, { sneak: true }); await W.run(2); assert.ok(toastSeen(W, p, "domain_wait", u)); clean(W);
 });
 test("domain: dying, leaving, another dimension or walking off, and nothing stays behind", async () => {
-  for (const end of ["die", "leave", "nether", "walk"]) {
-    const s = await domain(); const { W, p, st } = s; await cast(s); assert.equal(models(W, VOID).length, 1); const id = p.id;
+  for (const dark of [false, true]) for (const end of ["die", "leave", "nether", "walk"]) {
+    const s = await domain(); const { W, p, st } = s; await cast(s); assert.equal(models(W, VOID).length, 1); const id = p.id, sky = () => W.$.commands.filter((c) => c.by === id && /^fog/.test(c.c)).map((c) => c.c);
+    if (dark) await W.run(40); assert.equal(sky().some((c) => /push/.test(c)), dark, `${end}, dark ${dark}`);
     if (end === "die") W.die(p); else if (end === "leave") W.leave(p); else if (end === "nether") W.changeDim(p, "nether"); else p.$h.teleport({ x: 20, y: 64, z: .5 });
-    await W.run(6); assert.equal(models(W, VOID).length, 0, end); if (end !== "leave") { assert.equal(st().domainUntil, 0, end); assert.match(W.$.commands.filter((c) => c.by === id && /fog/.test(c.c)).at(-1).c, /remove/, end); } clean(W);
+    await W.run(6); assert.equal(models(W, VOID).length, 0, end); if (end !== "leave") { assert.equal(st().domainUntil, 0, end); assert.ok(!/push/.test(sky().at(-1) ?? ""), `${end}, dark ${dark}`); if (dark) assert.match(sky().at(-1), /remove/, end); } clean(W);
   }
 });
 test("domain: says what is missing, and below Special Grade a sneaking tap is only MAX", async () => {

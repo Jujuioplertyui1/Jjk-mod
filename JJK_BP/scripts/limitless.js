@@ -10,7 +10,7 @@ import { model } from "./fx_kit.js";
 import { giveEffect } from "./infinity.js";
 import * as look from "./limitless_fx.js";
 import { restMaximum } from "./maximum.js";
-import { add, aimedAt, bodyCentre, canSee, clearDistance, fitsPlayer, isSafeToStand, length, nearestOnRay, safely, sub, unit } from "./space.js";
+import { add, aimedAt, bodyCentre, canSee, clearDistance, fitsPlayer, isSafeToStand, length, nearestOnRay, safely, sub, times, unit } from "./space.js";
 import { hasMove, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
@@ -157,8 +157,11 @@ function greatBlue(player, st) {
     if (far > 0.05) {
       const dir = unit(way);
       const free = clearDistance(dim, blue.point, dir, Math.min(far, follow * LOOP.fast) + WALL_GAP) - WALL_GAP;
-      if (free > 0) blue.point = add(blue.point, dir, free);
-      orb?.move(blue.point);
+      if (free > 0) blue.point = add(before, dir, free);
+      // half the way now and the rest on the tick in between, so that it glides
+      const goal = blue.point;
+      orb?.move(times(add(before, goal), 0.5));
+      system.runTimeout(() => orb?.move(goal), 1);
     }
     const { point } = blue;
     if (steps++ % 2 === 0) targets = targetsNear(player, point, radius);

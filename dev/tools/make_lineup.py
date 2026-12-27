@@ -83,7 +83,8 @@ def main():
     def label(at, name, under):
         cam = canvas.view @ (np.array((at, 0.0, 0.0)) - canvas.eye)
         sx = w / 2 + cam[0] / cam[2] * canvas.focus / canvas.fine
-        for text, font, y in ((name, big, h - 62), (under, small, h - 30)):
+        lines = name.rsplit(" ", 1) if len(name) > 12 else [name]  # a long name would run into its neighbour's
+        for text, font, y in (*((line, big, h - 62 - 27 * (len(lines) - 1 - k)) for k, line in enumerate(lines)), (under, small, h - 30)):
             draw.text((sx - draw.textlength(text, font) / 2, y), text, ink, font)
 
     label(-0.55, "You", "")
