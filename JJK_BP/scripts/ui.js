@@ -7,6 +7,7 @@ import { EquipmentSlot, system, world } from "@minecraft/server";
 import { pebbleOut } from "./boogie_woogie.js";
 import { CE, GRADES, HANDBOOK_ITEM, MOVES } from "./config.js";
 import { drawPanel } from "./hud.js";
+import { pictureBy } from "./pictures.js";
 import { getState, hasMove, inZone, maxCe, movesOf } from "./state.js";
 
 export { openHandbook } from "./handbook.js";
@@ -16,7 +17,7 @@ export { openHandbook } from "./handbook.js";
 /** @typedef {import("./state.js").PlayerState} PlayerState */
 /** @typedef {import("./state.js").MoveKey} MoveKey */
 /** @typedef {import("./state.js").TechniqueKey} TechniqueKey */
-/** The last four are the words of a maximum form. @typedef {"info" | "good" | "bad" | "epic" | "blue" | "red" | "purple" | "domain"} Tone */
+/** The last six are the words of a maximum form. @typedef {"info" | "good" | "bad" | "epic" | "blue" | "red" | "purple" | "domain" | "palace" | "frames"} Tone */
 
 // ---------------------------------------------------------------- glyphs
 
@@ -33,6 +34,7 @@ const MOVE_GLYPH = {
   blue: glyph(0x40), red: glyph(0x41), infinity: glyph(0x42), purple: glyph(0x43),
   dismantle: glyph(0x47), cleave: glyph(0x48), spiderweb: glyph(0x49), fuga: glyph(0x4a),
   clap: glyph(0x4b), fake_clap: glyph(0x4c), partner_swap: glyph(0x4d), pebble: glyph(0x4e),
+  frame_run: glyph(0x50), freeze_frame: glyph(0x51), missing_frame: glyph(0x52), top_speed: glyph(0x53),
 };
 const LOCK = glyph(0x44);
 const CLOCK = glyph(0x45);
@@ -66,7 +68,7 @@ const GRADE_TOASTS = new Set(["jjk.toast.locked", "jjk.toast.grade_up"]);
 /** News, unlike an answer to a tap: when something else takes its place too early, it shows again after that. */
 const NEWS = new Set([...LONG_TOASTS, "jjk.toast.exorcised"]);
 /** @type {Record<Tone, string>} */
-const TONE = { info: "§f", good: "§6", bad: "§7", epic: "§l§f", blue: "§l§b", red: "§l§c", purple: "§l§d", domain: "§l§f" };
+const TONE = { info: "§f", good: "§6", bad: "§7", epic: "§l§f", blue: "§l§b", red: "§l§c", purple: "§l§d", domain: "§l§f", palace: "§l§h", frames: "§l§h" };
 
 /** @typedef {{ key: string, message: RawMessage, epic: boolean, lasts: number, from: number, until: number }} Toast */
 /**
@@ -145,6 +147,7 @@ function moveParts(st, key, now) {
       : [txt(`${MOVE_GLYPH[key]} §7`), moveName(key), txt(" "), tr("jjk.hud.off")];
   }
   if (key === "pebble" && pebbleOut(st.id)) return [txt(`${MOVE_GLYPH[key]} §f`), tr("jjk.hud.swap")];
+  if (key === "freeze_frame" && pictureBy(st.id)) return [txt(`${MOVE_GLYPH[key]} §f`), tr("jjk.hud.kick")];
   const wait = (st.cooldowns[key] ?? 0) - now;
   if (wait > 0) return [txt(`${MOVE_GLYPH[key]} §7`), moveName(key), txt(` §r${CLOCK} §f${seconds(wait)}`)];
   const cost = MOVES[key].ce;

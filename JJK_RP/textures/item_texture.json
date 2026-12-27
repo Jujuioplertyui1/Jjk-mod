@@ -86,6 +86,26 @@
       "textures": [
         "textures/items/jjk_tool_tusk"
       ]
+    },
+    "jjk_frame_run": {
+      "textures": [
+        "textures/items/jjk_frame_run"
+      ]
+    },
+    "jjk_freeze_frame": {
+      "textures": [
+        "textures/items/jjk_freeze_frame"
+      ]
+    },
+    "jjk_missing_frame": {
+      "textures": [
+        "textures/items/jjk_missing_frame"
+      ]
+    },
+    "jjk_top_speed": {
+      "textures": [
+        "textures/items/jjk_top_speed"
+      ]
     }
   }
 }

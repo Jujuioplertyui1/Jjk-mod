@@ -656,7 +656,7 @@ export function overload(target, ticks) {
 
 // ---------------------------------------------------------------- the sky of whoever is close
 
-const SKIES = ["void", "red", "purple"];
+const SKIES = ["void", "red", "purple", "palace"];
 /** The fog around one player. @param {Player} player @param {string} name @param {boolean} on */
 export function sky(player, name, on) {
   safe(() => player.runCommand(on ? `fog @s push jjk:${name} jjk_${name}` : `fog @s remove jjk_${name}`));

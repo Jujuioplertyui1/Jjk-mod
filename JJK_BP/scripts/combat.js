@@ -7,12 +7,14 @@
 import { EntityDamageCause, EntitySwingSource, GameMode, Player, system, world } from "@minecraft/server";
 import { giveKit } from "./abilities.js";
 import { farewell, isHidden, leaveSpoils } from "./brain.js";
-import { BLACK_FLASH, CURSES, DOMAINS, GRADES, LOOP, MAXIMUM, PVP } from "./config.js";
+import { BLACK_FLASH, CURSES, DOMAINS, GRADES, LOOP, MAXIMUM, PVP, SPEED } from "./config.js";
 import { scatterCurses } from "./curses.js";
 import * as fx from "./fx.js";
 import { infinityBlocks } from "./infinity.js";
 import { chargeMaximum } from "./maximum.js";
-import { addXp, getState, inZone, meet, moveBeat, output, recordKill, spendCe } from "./state.js";
+import { breakPicture, crackOf } from "./pictures.js";
+import { slipsAway } from "./projection.js";
+import { addXp, getState, inZone, meet, moveBeat, output, recordKill, speedOf, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -60,7 +62,10 @@ function pvpCap(damage) {
 /** @param {Player} attacker @param {number} now */
 function multiplier(attacker, now) {
   const st = getState(attacker);
-  return output(st) * (inZone(st, now) ? 1 + BLACK_FLASH.zoneBonus : 1) * (now < st.boostUntil ? MAXIMUM.damage : 1) * (now < st.domainUntil ? DOMAINS.limitless.boost : 1);
+  const zone = inZone(st, now) ? 1 + BLACK_FLASH.zoneBonus : 1;
+  const maximum = now < st.boostUntil ? MAXIMUM.damage : 1;
+  const domain = now < st.domainUntil && Object.hasOwn(DOMAINS, st.technique) ? DOMAINS[/** @type {keyof typeof DOMAINS} */ (st.technique)].boost : 1;
+  return output(st) * zone * maximum * domain * (1 + SPEED.harder * speedOf(st, now));
 }
 
 /**
@@ -70,7 +75,7 @@ function multiplier(attacker, now) {
 export function techniqueDamage(attacker, target, base) {
   if (!attacker?.isValid || !isValidTarget(attacker, target)) return false;
   const now = system.currentTick;
-  let damage = base * multiplier(attacker, now);
+  let damage = (base + crackOf(target.id)) * multiplier(attacker, now);
   if (target instanceof Player) damage = pvpCap(damage);
   if (!(damage > 0)) return false;
   // Credited first: the death event may arrive before applyDamage returns.
@@ -296,7 +301,7 @@ function introduce(player, curse) {
 /** Runs read-only: it may change this event and our own state, never the world. @param {import("@minecraft/server").EntityHurtBeforeEvent} event */
 function onHurt(event) {
   const { damageSource, hurtEntity } = event;
-  if (hurtEntity instanceof Player && infinityBlocks(hurtEntity, damageSource, event.damage)) {
+  if (hurtEntity instanceof Player && (slipsAway(hurtEntity, damageSource) || infinityBlocks(hurtEntity, damageSource, event.damage))) {
     event.cancel = true;
     return;
   }
@@ -305,7 +310,7 @@ function onHurt(event) {
   if (!(attacker instanceof Player) || !(event.damage > 0)) return;
 
   const now = system.currentTick;
-  let damage = event.damage * multiplier(attacker, now);
+  let damage = (event.damage + crackOf(hurtEntity.id)) * multiplier(attacker, now);
   if (judgeFlash(attacker, hurtEntity, now)) damage *= BLACK_FLASH.multiplier;
   event.damage = hurtEntity instanceof Player ? pvpCap(damage) : damage;
 }
@@ -317,6 +322,7 @@ export function registerCombat() {
   world.afterEvents.entityHurt.subscribe(({ damage, damageSource, hurtEntity }) => {
     const attacker = damageSource.damagingEntity;
     if (attacker?.isValid && attacker.id !== hurtEntity.id) {
+      attempt("picture", () => breakPicture(hurtEntity.id));
       if (attacker instanceof Player) attempt("maximum", () => chargeMaximum(attacker, damage * MAXIMUM.dealt));
       if (hurtEntity instanceof Player) attempt("maximum", () => chargeMaximum(hurtEntity, damage * MAXIMUM.taken));
     }

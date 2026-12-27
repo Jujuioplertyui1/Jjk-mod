@@ -1,6 +1,6 @@
 /**
  * What every technique shares: the list of running effects, the cast button, the dash and the item kit.
- * The moves themselves live in limitless.js, infinity.js, shrine.js and boogie_woogie.js.
+ * The moves themselves live in limitless.js, infinity.js, shrine.js, boogie_woogie.js and projection.js.
  *
  * Every running technique is an Effect in one list, driven by one interval that
  * only exists while the list is not empty.
@@ -22,8 +22,11 @@ import * as fx from "./fx.js";
 import { castBlue, castPurple, castRed } from "./limitless.js";
 import { castInfinity } from "./infinity.js";
 import { closeMaximum, openMaximum, pressMaximum } from "./maximum.js";
+import { pictureBy } from "./pictures.js";
+import { castFrameRun, castFreezeFrame, castMissingFrame, castTopSpeed } from "./projection.js";
 import { castCleave, castDismantle, castFuga, castSpiderweb } from "./shrine.js";
 import { getState, hasMove, movesOf, setTechnique, spendCe } from "./state.js";
+import { isStill } from "./stillness.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -49,7 +52,7 @@ const DENY_QUIET_TICKS = 12; // a held Use button must not spam denials
 const KIT_RETRY_TICKS = 40;
 const KIT_REMIND_TICKS = 200; // while there is no room, say so every ten seconds
 const SWITCH_QUIET_TICKS = 100; // no changing technique this soon after a hit
-const ROOTED = new Set(["purple", "fuga", "domain"]); // the big charges hold you in place, so no dashing out of them
+const ROOTED = new Set(["purple", "fuga", "top_speed", "domain"]); // the big charges hold you in place, so no dashing out of them
 
 /** The last argument says whether the player armed MAX for this one. @type {Record<MoveKey, (player: Player, st: PlayerState, maximum: boolean) => CastResult | void>} */
 const CASTS = {
@@ -65,6 +68,10 @@ const CASTS = {
   fake_clap: castFakeClap,
   partner_swap: castPartnerSwap,
   pebble: castPebble,
+  frame_run: castFrameRun,
+  freeze_frame: castFreezeFrame,
+  missing_frame: castMissingFrame,
+  top_speed: castTopSpeed,
 };
 
 // ---------------------------------------------------------------- effects
@@ -187,6 +194,10 @@ export function castMove(player, key) {
     else deny(player, move, "jjk.toast.other_technique");
     return;
   }
+  if (isStill(player.id)) {
+    deny(player, move, "jjk.toast.frozen");
+    return;
+  }
   if (system.currentTick < st.burnoutUntil) {
     deny(player, move, "jjk.toast.burnout_left", [String(Math.ceil((st.burnoutUntil - system.currentTick) / 20))]);
     return;
@@ -201,13 +212,14 @@ export function castMove(player, key) {
     deny(player, move, "jjk.toast.busy");
     return;
   }
-  const price = move === "pebble" && pebbleOut(player.id) ? 0 : MOVES[move].ce; // the throw has paid for the swap
+  const kick = move === "freeze_frame" && pictureBy(player.id) !== undefined;
+  const price = kick || (move === "pebble" && pebbleOut(player.id)) ? 0 : MOVES[move].ce; // the touch has paid for the kick, the throw for the swap
   if (!st.freeCe && st.ce < price) {
     deny(player, move, "jjk.toast.no_ce");
     return;
   }
 
-  const maximum = openMaximum(st, move);
+  const maximum = !kick && openMaximum(st, move);
   const result = CASTS[move](player, st, maximum);
   if (typeof result === "string" || Array.isArray(result)) {
     if (maximum) closeMaximum(st, false);
@@ -244,6 +256,7 @@ export function changeTechnique(player, technique) {
   }
   cancelEffects(player.id);
   st.armed = false;
+  st.speed = 0;
   setTechnique(player, technique);
   giveKit(player);
   toast(player, "jjk.toast.technique", [technique], "epic");
@@ -268,7 +281,7 @@ function dashDirection(player) {
 /** @param {Player} player */
 function dash(player) {
   if (!player.isSneaking || !isAlive(player)) return;
-  if (player.isFlying || player.isGliding || player.isClimbing || player.isInWater) return;
+  if (player.isFlying || player.isGliding || player.isClimbing || player.isInWater || isStill(player.id)) return;
   const mode = player.getGameMode();
   if (mode === GameMode.Spectator || player.getComponent("minecraft:riding")) return;
   const st = getState(player);

@@ -82,12 +82,44 @@ export const MOVES = {
   fake_clap: { item: "jjk:fake_clap", gradeIndex: 1, ce: 0, cooldown: 80, radius: 8, flinchTicks: 24 },
   partner_swap: { item: "jjk:partner_swap", gradeIndex: 2, ce: 20, cooldown: 160, range: 20 },
   pebble: { item: "jjk:pebble", gradeIndex: 3, ce: 5, cooldown: 120, power: 1.5, lastsTicks: 200 },
+  // Projection Sorcery. How speed builds up is in SPEED.
+  frame_run: {
+    item: "jjk:frame_run", gradeIndex: 0, ce: 8, cooldown: 14,
+    range: 9, aim: 14, past: 2.4, ticks: 5, // past = how far behind the target it ends
+    width: 1.5, damage: 4, push: 0.5, lift: 0.15,
+    back: { within: 100, far: 34 }, // sneak variant: back to where the last run began, for this long afterwards
+    maximum: { runs: 6, every: 10, reach: 12, round: 3.6, damage: 7 }, // a star of runs. round = how far from the target each one ends
+  },
+  freeze_frame: {
+    item: "jjk:freeze_frame", gradeIndex: 1, ce: 18, cooldown: 60,
+    reach: 4.5, aim: 24, ticks: 20, again: 40, // again = ticks from its end until the same one can be frozen once more
+    crack: 9, // what the blow that breaks the picture adds to its own damage
+    kick: { reach: 6, speed: 1.5, far: 15, near: 1.3, crash: 5, radius: 2.6, shards: 6, grip: 0.5 }, // second tap: the picture flies
+    maximum: { windup: 20, radius: 11, ticks: 40, playerTicks: 20, damage: 16 },
+  },
+  missing_frame: {
+    item: "jjk:missing_frame", gradeIndex: 2, ce: 16, cooldown: 110,
+    ticks: 24, range: 24, behind: 1.9, grace: 10, answered: 50, // answered = cooldown after it worked
+    maximum: { ticks: 110, damage: 9, rest: 12 }, // rest = ticks between two answers
+  },
+  top_speed: {
+    item: "jjk:top_speed", gradeIndex: 3, ce: 50, cooldown: 500,
+    charge: 24, range: 22, aim: 10, past: 4, ticks: 6, width: 2, damage: 27,
+    boom: { radius: 5, damage: 10, edge: 0.5, push: 2.4, lift: 0.5 }, // whoever stood beside its way
+    maximum: { charge: 48, range: 34, damage: 56, boom: { radius: 9, damage: 30, edge: 0.5, push: 4, lift: 0.8 } },
+  },
 };
+/**
+ * Projection Sorcery: every run in a row is faster than the one before. Each step makes runs longer and every blow harder.
+ * The price: whoever runs into a wall at speed is frozen themselves.
+ */
+export const SPEED = { most: 3, lasts: 80, farther: 2, harder: 0.15, stuck: 20 };
 /** Moves in unlock order. The first technique is the default, also for saves from before there was a choice. */
 export const TECHNIQUES = {
   limitless: ["blue", "red", "infinity", "purple"],
   shrine: ["dismantle", "cleave", "spiderweb", "fuga"],
   boogie_woogie: ["clap", "fake_clap", "partner_swap", "pebble"],
+  projection: ["frame_run", "freeze_frame", "missing_frame", "top_speed"],
 };
 /**
  * The MAX gauge: it fills in a fight, and once it is full the next move goes out at maximum output.
@@ -108,6 +140,12 @@ export const DOMAINS = {
   limitless: {
     gradeIndex: 4, share: 0.6, cooldown: 3600, chant: 30,
     radius: 13, ticks: 300, mobTicks: 200, playerTicks: 100, boost: 1.2, burnout: 600,
+  },
+  projection: {
+    gradeIndex: 4, share: 0.6, cooldown: 3600, chant: 30,
+    radius: 13, ticks: 300, boost: 1.2, burnout: 600,
+    // every so many ticks: whoever has moved farther than `still` is cut, and the farther, the deeper. Whoever wants out is pulled back
+    cut: { every: 12, still: 0.25, damage: 1.5, perBlock: 0.5, most: 4, leash: 0.8 },
   },
 };
 export const DEFAULT_TECHNIQUE = "limitless";

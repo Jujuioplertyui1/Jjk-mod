@@ -38,16 +38,17 @@ const standing = new Map();
 
 /**
  * The words of a maximum form, one line after the other while it winds up. Call it every step with the time that has passed.
- * @param {Player} player @param {"blue" | "red" | "purple" | "domain"} key @param {number} lines @param {number} ticks
+ * @template {"blue" | "red" | "purple" | "domain" | "palace"} K
+ * @param {Player} player @param {K} key @param {number} lines @param {number} ticks @param {(player: Player, key: any, ratio: number) => void} [show] what is seen with each line
  */
-export function chant(player, key, lines, ticks) {
+export function chant(player, key, lines, ticks, show = look.phrase) {
   let said = 0;
   return (/** @type {number} */ elapsed) => {
     const due = Math.min(lines, Math.floor((elapsed / ticks) * lines) + 1);
     if (due <= said) return;
     said = due;
     toast(player, `jjk.chant.${key}.${said}`, undefined, key);
-    look.phrase(player, key, said / lines);
+    show(player, key, said / lines);
   };
 }
 

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:frame_run",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "jjk_frame_run",
+      "minecraft:display_name": {
+        "value": "item.jjk:frame_run"
+      },
+      "minecraft:hover_text_color": "material_quartz",
+      "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "jjk:frame_run",
+        "duration": 0.1
+      },
+      "minecraft:interact_button": "action.interact.jjk:run",
+      "jjk:cast": {}
+    }
+  }
+}

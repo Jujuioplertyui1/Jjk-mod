@@ -147,6 +147,8 @@ export function safely(action) {
 const PASSABLE = /(^minecraft:(short_grass|tall_grass|fern|large_fern|deadbush|snow_layer|vine|glow_lichen|water|flowing_water|torch|.*_torch|.*_carpet|.*_tulip|dandelion|poppy|cornflower|allium|oxeye_daisy|azure_bluet|blue_orchid|lily_of_the_valley|seagrass|kelp))$/;
 const BAD_FLOOR = /lava|fire|magma|cactus|sweet_berry|wither_rose|powder_snow|portal|gateway/;
 const MAX_DROP = 3;
+/** Nothing to stand on: it burns, stings or takes you away. @param {string} typeId */
+export const isBadFloor = (typeId) => BAD_FLOOR.test(typeId);
 
 /** @param {Dimension} dim @param {Vector3} location */
 export function isOpen(dim, location) {

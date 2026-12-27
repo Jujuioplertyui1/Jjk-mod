@@ -31,6 +31,8 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
  * @property {number} chargeFrom runtime only: until then the gauge rests
  * @property {number} burnoutUntil runtime only: after a domain the technique is gone for a while
  * @property {number} domainUntil runtime only: how long the player's own domain stands
+ * @property {number} speed runtime only: runs in a row, see speedOf
+ * @property {number} speedUntil runtime only: until then they still count
  * @property {number} zoneUntil
  * @property {number} chain
  * @property {number} chainAt
@@ -172,6 +174,8 @@ export function getState(player) {
     chargeFrom: 0,
     burnoutUntil: 0,
     domainUntil: 0,
+    speed: 0,
+    speedUntil: 0,
     zoneUntil: 0,
     chain: 0,
     chainAt: LONG_AGO,
@@ -232,6 +236,11 @@ export function output(st) {
 /** @param {PlayerState} st @param {number} [now] */
 export function inZone(st, now = system.currentTick) {
   return now < st.zoneUntil;
+}
+
+/** Projection Sorcery: how fast the player is right now, 0 to SPEED.most. @param {PlayerState} st @param {number} [now] */
+export function speedOf(st, now = system.currentTick) {
+  return now < st.speedUntil ? st.speed : 0;
 }
 
 /** The four moves of the player's technique, in unlock order. @param {PlayerState} st @returns {MoveKey[]} */

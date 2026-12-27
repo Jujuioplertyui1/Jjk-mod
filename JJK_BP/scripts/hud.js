@@ -8,7 +8,9 @@
 import { HudElement, HudVisibility, InputMode, world } from "@minecraft/server";
 import { pebbleOut } from "./boogie_woogie.js";
 import { MAXIMUM, MOVES, TECHNIQUES } from "./config.js";
-import { hasMove, inZone, maxCe, movesOf } from "./state.js";
+import { pictureBy } from "./pictures.js";
+import { isWaiting } from "./projection.js";
+import { hasMove, inZone, maxCe, movesOf, speedOf } from "./state.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("./state.js").PlayerState} PlayerState */
@@ -58,12 +60,22 @@ function step(share, steps) {
 /** @param {string} letter @param {number} number */
 const picture = (letter, number) => letter + String(number).padStart(2, "0");
 
-/** What the crest shows: 3 burnt out, 4 domain, 2 zone, 1 Infinity, 0 nothing. @param {PlayerState} st @param {number} now */
+/** What the crest shows: 3 burnt out, 4 domain, 2 zone, 1 Infinity, 5 to 7 how fast somebody with Projection Sorcery is, 0 nothing. @param {PlayerState} st @param {number} now */
 function stateOf(st, now) {
   if (now < st.domainUntil) return 4;
   if (now < st.burnoutUntil) return 3;
   if (inZone(st, now)) return 2;
-  return st.infinity ? 1 : 0;
+  if (st.infinity) return 1;
+  const speed = speedOf(st, now);
+  return speed > 0 ? 4 + speed : 0;
+}
+
+/** Moves that are on, or that do something else at the next tap. @param {PlayerState} st @param {MoveKey} key */
+function isRunning(st, key) {
+  if (key === "infinity") return st.infinity;
+  if (key === "pebble") return pebbleOut(st.id);
+  if (key === "freeze_frame") return pictureBy(st.id) !== undefined;
+  return key === "missing_frame" && isWaiting(st.id);
 }
 
 /**
@@ -74,7 +86,7 @@ function faceOf(st, key, index, now) {
   /** @param {number} state @param {number} [ticks] @returns {[string, string]} */
   const face = (state, ticks = 0) => [`b${EMBLEMS.indexOf(st.technique)}${index}${state}`, ticks > 0 ? String(Math.min(99, Math.ceil(ticks / 20))) : ""];
   if (now < st.burnoutUntil) return face(1, st.burnoutUntil - now);
-  if ((key === "infinity" && st.infinity) || (key === "pebble" && pebbleOut(st.id))) return face(3);
+  if (isRunning(st, key)) return face(3);
   const wait = (st.cooldowns[key] ?? 0) - now;
   if (wait > 0) return face(1, wait);
   if (!st.freeCe && st.ce < MOVES[key].ce) return face(2);
