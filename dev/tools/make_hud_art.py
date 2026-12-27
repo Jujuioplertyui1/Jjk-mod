@@ -338,10 +338,10 @@ def crest(grade):
 def emblem(index):
     """The technique's own sign, in the window of the diamond."""
     art.crest = lambda field, *figures: art.stack(*figures)
-    figure = (art.crest_limitless, art.crest_shrine, art.crest_boogie_woogie)[index]()
+    figure = (art.crest_limitless, art.crest_shrine, art.crest_boogie_woogie, art.crest_projection)[index]()
     size = 2 * (WINDOW + 1)
     shape = Shape((size, size), diamond((size / 2, size / 2), WINDOW + 0.6))
-    top, bottom = (("2B2A5E", "0B0A1C"), ("5A1421", "17060A"), ("14524E", "061817"))[index]
+    top, bottom = (("2B2A5E", "0B0A1C"), ("5A1421", "17060A"), ("14524E", "061817"), ("2C3A62", "0A0D18"))[index]
     im = finish(flat(shape, top, bottom))
     figure = figure.resize((32 * (4 if index == 0 else 3),) * 2, Image.NEAREST)
     room = Image.new("RGBA", im.size)
@@ -369,7 +369,7 @@ def bolt(points, width, seed):
 
 
 def state(index):
-    """Lies over the crest: nothing, Infinity, the zone, burnt out, an open domain."""
+    """Lies over the crest: nothing, Infinity, the zone, burnt out, an open domain, and three steps of speed."""
     size = HEAD
     if index == 0:
         return Image.new("RGBA", (4, 4))
@@ -388,6 +388,16 @@ def state(index):
             glow.add(bolt(path, 4.6, i))
             core.add(bolt(path, 2.1, i))
         return finish(over(*(flat(part.cut(diamond(GEM, 8.4)), *paint) for part, paint in ((glow, ("FF1F3D", "B00022")), (core, ("0A0206", "0A0206"))))))
+    if index > 4:
+        # the rim fills up like the dial of a countdown: a third for every run in a row
+        round_ = [c] + [(c[0] + 60 * math.sin(a), c[1] - 60 * math.cos(a)) for a in np.linspace(0, math.tau * (index - 4) / 3, 40)]
+        rest = [c] + [(c[0] + 60 * math.sin(a), c[1] - 60 * math.cos(a)) for a in np.linspace(math.tau * (index - 4) / 3, math.tau, 40)]
+        lines, soft = Shape(size, diamond(c, RIM + 2.6)).cut(diamond(c, RIM + 0.6)), Shape(size, diamond(c, RIM + 3.6)).cut(diamond(c, RIM - 0.4))
+        inner = Shape(size, diamond(c, WINDOW - 0.4)).cut(diamond(c, WINDOW - 1.5))
+        if index < 7:
+            for part in (lines, soft, inner): part.cut(rest)
+        tone = ("FFFDF4", "93B6F6") if index < 7 else ("FFFFFF", "E8DEC6")
+        return finish(over(*(flat(part.cut(diamond(GEM, 8.4)), *paint) for part, paint in ((soft, ("5C86DC", "5C86DC", 0.4)), (lines, tone), (inner, tone)))))
     window = Shape(size, diamond(c, WINDOW + 0.4))
     if index == 3:
         cracks = Shape(size)
@@ -413,8 +423,9 @@ def state(index):
 
 # ---------------------------------------------------------------- buttons
 
-MOVES = [("blue", "red", "infinity", "purple"), ("dismantle", "cleave", "spiderweb", "fuga"), ("clap", "fake_clap", "partner_swap", "pebble")]
-FIELD = [("1E2036", "0C0D16"), ("2A1318", "100709"), ("122A2A", "070F0F")]
+MOVES = [("blue", "red", "infinity", "purple"), ("dismantle", "cleave", "spiderweb", "fuga"), ("clap", "fake_clap", "partner_swap", "pebble"),
+         ("frame_run", "freeze_frame", "missing_frame", "top_speed")]
+FIELD = [("1E2036", "0C0D16"), ("2A1318", "100709"), ("122A2A", "070F0F"), ("1D2438", "0B0D14")]
 RIMS = {0: STEEL, 1: ("0C0D10", "2C2E36", "4A4D58"), 2: ("0A1020", "27406B", "4C77B8"), 3: ("2A6072", "A9E6F7", "FFFFFF"), 4: GOLD}
 
 
@@ -474,8 +485,8 @@ def work(job):
 
 def main():
     jobs = [("bar", key, name, step, steps, name == "g") for key, name, steps in (("h", "h", STEPS), ("h", "g", STEPS), ("c", "c", STEPS), ("m", "m", MAX_STEPS)) for step in range(steps + 1)]
-    jobs += [(kind, i) for kind, n in (("f", 5), ("k", 5), ("t", 3), ("s", 5), ("bmx", 4)) for i in range(n)]
-    jobs += [("b", t, m, s) for t in range(3) for m in range(4) for s in range(5)]
+    jobs += [(kind, i) for kind, n in (("f", 5), ("k", 5), ("t", 4), ("s", 8), ("bmx", 4)) for i in range(n)]
+    jobs += [("b", t, m, s) for t in range(4) for m in range(4) for s in range(5)]
     with multiprocessing.Pool(3) as pool:
         made = dict(pool.map(work, sorted(jobs, key=lambda job: job[0] not in "fk"), chunksize=4))
     made["press"] = save(finish(flat(Shape((SIDE, SIDE), [(6, 1.4), (18, 1.4), (22.6, 6), (22.6, 18), (18, 22.6), (6, 22.6), (1.4, 18), (1.4, 6)]), "FFFFFF", "FFFFFF", 0.3)), "press")
@@ -486,24 +497,24 @@ def main():
 
 
 def sheet(made):
-    """All five grades with their bars at work, the three techniques, the states and the buttons."""
+    """All five grades with their bars at work, the techniques, the states and the buttons."""
     w, h = PANEL[0] * K, PANEL[1] * K
     out = Image.new("RGBA", (2 * w + 60, 5 * h // 2 + 620), "#2C3A34")
     shares = [(40, 40, 40, 3), (31, 26, 33, 9), (40, 12, 22, 14), (17, 17, 40, 20), (28, 9, 30, 20)]
     for i, (g, hp, ce, mx) in enumerate(shares):
         one = Image.new("RGBA", (w, h))
         for name, at in ((f"f{i}", (0, 0)), (f"g{g:02}", bar_rect("h")), (f"h{hp:02}", bar_rect("h")), (f"c{ce:02}", bar_rect("c")), (f"m{mx:02}", bar_rect("m")),
-                         (f"t{i % 3}", (CREST[0] - WINDOW - 1, CREST[1] - WINDOW - 1)), (f"k{i}", (0, 0)), (f"s{(0, 1, 2, 3, 4)[i]}", (0, 0))):
+                         (f"t{i % 4}", (CREST[0] - WINDOW - 1, CREST[1] - WINDOW - 1)), (f"k{i}", (0, 0)), (f"s{(0, 1, 2, 6, 4)[i]}", (0, 0))):
             part = Image.new("RGBA", (w, h))
             part.paste(made[name], (round(at[0] * K), round(at[1] * K)))
             one = Image.alpha_composite(one, part)
         out.alpha_composite(one, (20 + (i % 2) * (w + 20), 20 + (i // 2) * (h + 14)))
     y = 20 + 3 * (h + 14) + 10
-    for t in range(3):
+    for t in range(4):
         for m in range(4):
-            out.alpha_composite(made[f"b{t}{m}{(0, 1, 2, 3)[m] if t == 0 else 4 if t == 1 else 0}"], (20 + (t * 4 + m) * 102, y))
+            out.alpha_composite(made[f"b{t}{m}{(0, 1, 2, 3)[m] if t == 0 else 4 if t == 1 else 0}"], (20 + (t % 2 * 4 + m) * 102, y + t // 2 * 104))
     for s in range(4):
-        out.alpha_composite(made[f"bmx{s}"], (20 + s * 102, y + 106))
+        out.alpha_composite(made[f"bmx{s}"], (20 + s * 102, y + 212))
     return out
 
 

@@ -123,6 +123,17 @@ export function emit(dim, id, loc, vars, secondary = false) {
   }
 }
 export const extra = (dim, id, loc, vars) => emit(dim, id, loc, vars, true);
+/**
+ * For pictures that are not the same from every side: `choose` is asked once for everybody in range and names the particle and its variables, or nothing.
+ * @param {Dimension} dim @param {Vector3} loc @param {(eye: Vector3, player: Player) => [string, Record<string, number>] | undefined} choose
+ */
+export function emitEach(dim, loc, choose) {
+  for (const { player, loc: feet, level } of viewers(dim)) {
+    if (dist(feet, loc) > level.view) continue;
+    const own = choose(up(feet, EYES), player);
+    if (own) safe(() => player.spawnParticle(`jjk:${own[0]}`, loc, molang(level.mult, own[1])));
+  }
+}
 
 const vary = (pitch, spread = 0.06) => pitch * (1 + (Math.random() * 2 - 1) * spread);
 /** A sound carries 16 blocks, times its volume when that is above 1. So a far hit needs a high volume just to be heard. */

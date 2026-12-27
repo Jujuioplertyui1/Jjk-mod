@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:palace",
+      "materials": {
+        "default": "breeze_wind",
+        "eye": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/palace",
+        "eye": "textures/entity/palace_eye"
+      },
+      "geometry": {
+        "default": "geometry.jjk.palace",
+        "eye": "geometry.jjk.palace_eye"
+      },
+      "particle_effects": {
+        "dust": "jjk:projection_dust"
+      },
+      "animations": {
+        "live": "animation.jjk.palace.live"
+      },
+      "scripts": {
+        "animate": [
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.palace",
+        "controller.render.jjk.palace_eye"
+      ]
+    }
+  }
+}

@@ -86,7 +86,7 @@ export const MOVES = {
   frame_run: {
     item: "jjk:frame_run", gradeIndex: 0, ce: 8, cooldown: 14,
     range: 9, aim: 14, past: 2.4, ticks: 5, // past = how far behind the target it ends
-    width: 1.5, damage: 4, push: 0.5, lift: 0.15,
+    width: 1.5, damage: 4, push: 0.35, lift: 0.15,
     back: { within: 100, far: 34 }, // sneak variant: back to where the last run began, for this long afterwards
     maximum: { runs: 6, every: 10, reach: 12, round: 3.6, damage: 7 }, // a star of runs. round = how far from the target each one ends
   },

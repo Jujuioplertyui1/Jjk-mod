@@ -10,6 +10,7 @@
   * shape: point(), sphere(r, way), disc(r), box(half). way = "outwards", "inwards" or a direction. speed in blocks per second.
   * **STREAM = stretched along its flight, **ALONG = along the direction the script sends, **FACING = a ring across that direction, **FLAT = lies on the ground.
   * motion={"linear_acceleration": [0, -9, 0], "linear_drag_coefficient": 2}; path=[x, y, z] places it by formula instead.
+  * mirrored="variable.m ?? 0": 1 shows the book right below it on the sheet, which is its mirror image. For figures that run past somebody.
   * secondary=True: the first thing to go on the Low setting. lit=True: takes the light of the place. trail=(per second, most alive): an endless trail
     that only an entity or attachable may carry. start / pick / frame / fps / loop: which part of the animation.
 What fx_kit.js sends: variable.amt (amount, always), variable.s (size), dx dy dz (direction), r g b (colour of the ground).
@@ -74,7 +75,7 @@ def box(half, direction=(0, 1, 0), offset=(0, 0, 0)):
     return {"emitter_shape_box": {"half_dimensions": half, "direction": direction, "offset": offset}}
 
 
-def picture(look, fps, loop, pick, frame, start):
+def picture(look, fps, loop, pick, frame, start, mirrored=None):
     """Texture name and UV block. "sheet/book" is an animation, from frame `start` on; a bare word is a stencil."""
     if "/" not in look:
         return "masks", dict(texture_width=64, texture_height=128, uv=list(MASK[look]), uv_size=[64, 64] if look == "glow" else [16, 16])
@@ -82,6 +83,7 @@ def picture(look, fps, loop, pick, frame, start):
     at = BOOKS[sheet, book]
     # pick: one of several books that lie under each other, chosen per particle
     y = at["y"] if pick == 1 else f"{at['y']} + math.floor({R3} * {pick - .01}) * {at['h']}"
+    if mirrored: y = f"{at['y']} + ({mirrored}) * {at['h']}"
     uv = dict(texture_width=WIDTH, texture_height=at["height"])
     if frame is not None:  # one still from the animation, chosen by the script
         uv.update(uv=[f"({frame}) * {at['w']}", y], uv_size=[at["w"], at["h"]])
@@ -94,7 +96,7 @@ def picture(look, fps, loop, pick, frame, start):
 
 
 def p(name, count, life, size, look, color=None, shape=None, speed=0, mat="blend", face="lookat_xyz", along=None, motion=None,
-      path=None, spin=None, curves=None, secondary=False, fps=None, loop=False, pick=1, frame=None, start=0, lit=False, trail=None, bound=False):
+      path=None, spin=None, curves=None, secondary=False, fps=None, loop=False, pick=1, frame=None, start=0, lit=False, trail=None, bound=False, mirrored=None):
     """trail=(per second, most alive[, seconds a loop]) makes a looping emitter that an entity carries along. bound=True: what it has thrown stays with that entity."""
     c = {}
     if bound: c["emitter_local_space"] = {"position": True, "rotation": False}
@@ -110,7 +112,7 @@ def p(name, count, life, size, look, color=None, shape=None, speed=0, mat="blend
     if spin: c["particle_initial_spin"] = {"rotation": spin[0], "rotation_rate": spin[1]}
     if path: c["particle_motion_parametric"] = {"relative_position": path}
     else: c["particle_motion_dynamic"] = motion or {}
-    texture, uv = picture(look, fps, loop, pick, frame, start)
+    texture, uv = picture(look, fps, loop, pick, frame, start, mirrored)
     bill = {"size": size if isinstance(size, list) else [size, size], "facing_camera_mode": face, "uv": uv}
     if along == "velocity": bill["direction"] = {"mode": "derive_from_velocity", "min_speed_threshold": .01}
     elif along: bill["direction"] = {"mode": "custom", "custom_direction": along}

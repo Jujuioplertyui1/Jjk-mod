@@ -4,7 +4,7 @@
  *   npm ci --prefix dev/tools/stage          once
  *   node dev/tools/stage/shoot.mjs <scene> <folder> third:0.4,0.8 first:0.5 out:2-3/0.1
  *
- * Scenes: scenes.mjs. Cameras: third, near, first, side, far, front, out (from outside, without the fog). Times in seconds, 2-3/0.1 is a row of them.
+ * Scenes: scenes.mjs. Cameras: third, near, first, side, far, front, eye (back over the caster), out (from outside, without the fog); watch, along and high stay where the move began. Times in seconds, 2-3/0.1 is a row of them.
  * Writes <folder>/<scene>_0.png and so on, in the order they were asked for. make_effects.py makes the sheets of docs/preview out of them.
  */
 import { execFileSync } from "node:child_process";
@@ -57,7 +57,7 @@ for (const file of readdirSync(RP + "particles")) {
 
 /** The models that belong to moves, with the clips and particles they start by themselves. */
 const models = {};
-for (const id of ["blue_orb_max", "void", "purple_ball"]) {
+for (const id of ["blue_orb_max", "void", "purple_ball", "palace"]) {
   const file = `${RP}entity/${id}.entity.json`;
   if (!existsSync(file)) continue;
   const { description } = json(file)["minecraft:client_entity"];
@@ -108,20 +108,29 @@ const views = cameras.flatMap((text) => {
     .map((t) => ({ cam: camera, t }));
 });
 const browser = await playwright.chromium.launch({ args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
-const tab = await browser.newPage();
-tab.on("console", (message) => /no particle|rror/.test(message.text()) && console.log("page:", message.text().slice(0, 300)));
-tab.on("pageerror", (error) => console.log("page:", String(error).slice(0, 400)));
-await tab.setContent("<body></body>");
-await tab.evaluate(
-  (pack) => {
-    window.PACK = pack;
-  },
-  { particles, textures, models, fogs, size: [width, height] },
-);
-await tab.addScriptTag({ path: page });
-const shots = await tab.evaluate(([played, wanted]) => window.play(played, wanted), [json(recording), views]);
+const played = json(recording);
+const watched = played.parts.some((part) => !part.own);
+/** The cameras of one viewer: whoever does the move, or whoever stands there and watches. @param {{ cam: string, t: number, k: number }[]} wanted @param {boolean} own */
+async function shoot(wanted, own) {
+  const tab = await browser.newPage();
+  tab.on("console", (message) => /no particle|rror/.test(message.text()) && console.log("page:", message.text().slice(0, 300)));
+  tab.on("pageerror", (error) => console.log("page:", String(error).slice(0, 400)));
+  await tab.setContent("<body></body>");
+  await tab.evaluate(
+    (pack) => {
+      window.PACK = pack;
+    },
+    { particles, textures, models, fogs, size: [width, height] },
+  );
+  await tab.addScriptTag({ path: page });
+  const shots = await tab.evaluate(([what, from]) => window.play(what, from), [{ ...played, parts: played.parts.filter((part) => part.own === own) }, wanted]);
+  // they come back in the order of time
+  const order = [...wanted].sort((a, b) => a.t - b.t || a.k - b.k);
+  shots.forEach((shot, n) => writeFileSync(`${folder}/${scene}_${order[n].k}.png`, Buffer.from(shot.split(",")[1], "base64")));
+  return shots.length;
+}
+const all = views.map((view, k) => ({ ...view, k }));
+const aside = all.filter(({ cam }) => watched && ["watch", "high"].includes(cam));
+const counts = await Promise.all([aside, all.filter((view) => !aside.includes(view))].map((group, i) => (group.length ? shoot(group, i === 1) : 0)));
 await browser.close();
-// they come back in the order of time
-const order = views.map((view, k) => ({ t: view.t, k })).sort((a, b) => a.t - b.t || a.k - b.k);
-shots.forEach((shot, n) => writeFileSync(`${folder}/${scene}_${order[n].k}.png`, Buffer.from(shot.split(",")[1], "base64")));
-console.log(`${scene}: ${shots.length} pictures`);
+console.log(`${scene}: ${counts[0] + counts[1]} pictures`);

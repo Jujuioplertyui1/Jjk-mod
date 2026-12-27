@@ -1,0 +1,169 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.palace.live": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 16,
+      "particle_effects": {
+        "0.0": [
+          {
+            "effect": "dust",
+            "locator": "mid"
+          }
+        ]
+      },
+      "bones": {
+        "dome": {
+          "rotation": [
+            0,
+            "-170 * math.hermite_blend(math.min(query.life_time / 1.8, 1)) - 1.6 * query.life_time - 170 * math.hermite_blend(math.clamp((query.life_time - 13.8) / 1.2, 0, 1))",
+            0
+          ]
+        },
+        "eye": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.85": [
+              0,
+              0,
+              0
+            ],
+            "2.05": [
+              1.22,
+              1.26,
+              1
+            ],
+            "2.17": [
+              1.15,
+              1.15,
+              1
+            ],
+            "13.80": [
+              1.15,
+              1.15,
+              1
+            ],
+            "14.00": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "iris": {
+          "position": [
+            "math.round(1.4 * math.sin(query.life_time * 52)) * 4",
+            "math.round(1.2 * math.sin(query.life_time * 37 + 60)) * 3",
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.floor(query.life_time * 12) * 15"
+          ]
+        },
+        "lid_top": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "2.20": [
+              1,
+              1,
+              1
+            ],
+            "2.45": [
+              1,
+              0.3,
+              1
+            ],
+            "2.55": [
+              1,
+              "0.3 + 0.7 * math.min(1, math.max(0, math.sin(query.life_time * 97) - 0.985) * 66)",
+              1
+            ],
+            "13.50": [
+              1,
+              "0.3 + 0.7 * math.min(1, math.max(0, math.sin(query.life_time * 97) - 0.985) * 66)",
+              1
+            ],
+            "13.80": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "lid_low": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "2.20": [
+              1,
+              1,
+              1
+            ],
+            "2.45": [
+              1,
+              0.34,
+              1
+            ],
+            "2.55": [
+              1,
+              "0.34 + 0.6599999999999999 * math.min(1, math.max(0, math.sin(query.life_time * 97) - 0.985) * 66)",
+              1
+            ],
+            "13.50": [
+              1,
+              "0.34 + 0.6599999999999999 * math.min(1, math.max(0, math.sin(query.life_time * 97) - 0.985) * 66)",
+              1
+            ],
+            "13.80": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "path": {
+          "scale": {
+            "0.0": [
+              0,
+              1,
+              0
+            ],
+            "1.85": [
+              0,
+              1,
+              0
+            ],
+            "2.25": [
+              1,
+              1,
+              1
+            ],
+            "13.80": [
+              1,
+              1,
+              1
+            ],
+            "14.05": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

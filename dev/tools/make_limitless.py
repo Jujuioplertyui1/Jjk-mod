@@ -207,8 +207,8 @@ def unlimited_void():
 
 
 def skies():
-    """What the air looks like for whoever is close: in the void, after the great Red, under the great Purple. In fine weather and in rain."""
-    for name, (colour, start, end) in {"void": ("#07050F", 3.0, 26.0), "red": ("#E8906E", 0.0, 58.0), "purple": ("#160524", 1.0, 34.0)}.items():
+    """What the air looks like for whoever is close: in the void, in the palace of film, after the great Red, under the great Purple. In fine weather and in rain."""
+    for name, (colour, start, end) in {"void": ("#07050F", 3.0, 26.0), "palace": ("#0B0508", 3.0, 26.0), "red": ("#E8906E", 0.0, 58.0), "purple": ("#160524", 1.0, 34.0)}.items():
         air = {"fog_start": start, "fog_end": end, "fog_color": colour, "render_distance_type": "fixed"}
         write(RP / "fogs" / f"{name}.json", {"format_version": "1.21.90", "minecraft:fog_settings": {"description": {"identifier": f"jjk:{name}"}, "distance": {"air": air, "weather": air}}})
 

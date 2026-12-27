@@ -1,0 +1,39 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.jjk.palace": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true,
+      "uv_anim": {
+        "offset": [
+          0.0,
+          "query.life_time < 13.8 ? math.lerp(0.71094, 0.35547, math.hermite_blend(math.min(query.life_time / 1.8, 1))) : math.lerp(0.35547, 0.0, math.hermite_blend(math.min((query.life_time - 13.8) / 1.15, 1)))"
+        ],
+        "scale": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "controller.render.jjk.palace_eye": {
+      "geometry": "Geometry.eye",
+      "materials": [
+        {
+          "*": "Material.eye"
+        }
+      ],
+      "textures": [
+        "Texture.eye"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

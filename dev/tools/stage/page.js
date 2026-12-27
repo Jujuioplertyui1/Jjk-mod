@@ -239,6 +239,8 @@ window.play = async (rec, views) => {
     made = {},
     shots = [];
   let fog = null;
+  /** Where somebody starts: `watch` and `along` stay there while they run. */
+  let home = null;
   const start = (id, loc, vars, follow) => {
     const file = PACK.particles[id];
     if (!file) return console.log("no particle " + id);
@@ -311,6 +313,12 @@ window.play = async (rec, views) => {
       }
     }
     for (const e of live) e?.tick();
+    if (!home) {
+      const me = things.get(rec.player);
+      const yaw = ((me.at.yaw ?? 0) * Math.PI) / 180;
+      const f = { x: -Math.sin(yaw), z: Math.cos(yaw) };
+      home = { p: me.g.position.clone(), f, s: { x: -f.z, z: f.x } };
+    }
     for (const v of views)
       if (Math.round(v.t * RATE) === step) {
         const me = things.get(rec.player),
@@ -319,13 +327,22 @@ window.play = async (rec, views) => {
           f = { x: -Math.sin(yaw), z: Math.cos(yaw) },
           s = { x: -f.z, z: f.x }; // s = to the right hand
         me.g.visible = v.cam !== "first";
+        const fixed = (ahead, right, h, la, lr, lh) => {
+          const { p, f, s } = home;
+          camera.position.set(p.x + f.x * ahead + s.x * right, p.y + h, p.z + f.z * ahead + s.z * right);
+          camera.lookAt(p.x + f.x * la + s.x * lr, p.y + lh, p.z + f.z * la + s.z * lr);
+        };
         const put = (ahead, right, h, la, lr, lh) => {
           camera.position.set(p.x + f.x * ahead + s.x * right, p.y + h, p.z + f.z * ahead + s.z * right);
           camera.lookAt(p.x + f.x * la + s.x * lr, p.y + lh, p.z + f.z * la + s.z * lr);
         };
         camera.fov = v.cam === "near" ? 44 : 70;
         camera.updateProjectionMatrix();
-        if (v.cam === "first") put(0, 0, 1.62, 10, 0, 1.62);
+        if (v.cam === "watch") fixed(6, 8, 2.4, 6, 0, 1.2);
+        else if (v.cam === "along") fixed(-3.4, 1.6, 2.4, 9, 0, 1);
+        else if (v.cam === "high") fixed(-3.5, 7, 6.5, 4.5, 0, 0.6);
+        else if (v.cam === "eye") put(4.4, -1.7, 1.9, -9, 0, 4.2);
+        else if (v.cam === "first") put(0, 0, 1.62, 10, 0, 1.62);
         else if (v.cam === "near") put(-4.6, 2, 2.6, 8, 0.4, 1.5);
         else if (v.cam === "side") put(6, 13, 3.5, 6, 0, 1.5);
         else if (v.cam === "far") put(-10, 9, 7, 8, 0, 1);

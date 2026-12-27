@@ -8,6 +8,7 @@ The sheet is glyph_E2, not glyph_E1: a pack's glyph_E1.png replaces the vanilla 
 """
 import math
 import os
+import particles_projection as pencil
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -447,8 +448,91 @@ def icon_pebble():
     return im
 
 
+# ---- item icons: Projection Sorcery. Film, paper and blue pencil -------------------------------------------
+
+FILM = [rgb(c) for c in ("17161A", "45424E", "A79E8C", "E8DEC6", "FFFDF4")]
+PENCIL = [rgb(c) for c in ("16244A", "2F4F97", "5C86DC", "93B6F6", "DCE9FF")]
+
+
+def drawn(im, picture, k, size, at, light, shade, edge):
+    """A pencil figure, the same ones that run through the game, laid onto an icon."""
+    there, dark = pencil.small(picture, k, size)
+    one, px = canvas(im.width), None
+    px = one.load()
+    for y in range(size):
+        for x in range(size):
+            if there[y, x] and 0 <= x + at[0] < im.width and 0 <= y + at[1] < im.height:
+                px[x + at[0], y + at[1]] = shade if dark[y, x] else light
+    im.alpha_composite(outline(one, edge))
+    return im
+
+
+def film_frame(box, glass=None, pitch=4):
+    """A frame of a film: two dark edges with holes, and room for a picture."""
+    im = canvas()
+    d, (x0, y0, x1, y1) = ImageDraw.Draw(im), box
+    d.rectangle(box, fill=glass or NONE, outline=FILM[4])
+    for x in (x0, x1 - 3):
+        d.rectangle((x, y0, x + 3, y1), fill=FILM[0])
+        for y in range(y0 + 1, y1, pitch): d.rectangle((x + 1, y, x + 2, y + 1), fill=FILM[3])
+    return im
+
+
+def icon_frame_run():
+    """One run in three drawings: where they were is blue, where they are is paper."""
+    im = drawn(canvas(), pencil.stride, 2, 20, (-3, 1), PENCIL[1], PENCIL[1], PENCIL[0])
+    drawn(im, pencil.stride, 3, 22, (2, 4), PENCIL[2], PENCIL[1], PENCIL[0])
+    return drawn(im, pencil.stride, 4, 26, (6, 5), FILM[4], FILM[2], FILM[0])
+
+
+def icon_freeze_frame():
+    """Somebody in a pane, and the first crack in it."""
+    im = film_frame((4, 2, 27, 29), rgb("BFD9F2", 190))
+    drawn(im, pencil.pose, 5, 25, (4, 4), PENCIL[2], PENCIL[1], PENCIL[0])
+    d = ImageDraw.Draw(im)
+    d.line((9, 13, 15, 3), fill=rgb("F4FAFF", 230), width=2)
+    for line in ((23, 3, 19, 9, 20, 13, 14, 19), (19, 9, 15, 10), (20, 13, 23, 16), (17, 16, 18, 21)): d.line(line, fill=FILM[4])
+    return outline(im, FILM[0])
+
+
+def icon_missing_frame():
+    """A film with one picture fallen out of it."""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    for x0, x1 in ((0, 9), (22, 31)):
+        d.rectangle((x0, 5, x1, 22), fill=FILM[0])
+        d.rectangle((x0 + 1, 9, x1 - 1, 18), fill=FILM[3])
+        for x in range(x0 + 1, x1, 3):
+            for y in (6, 20): d.rectangle((x, y, x + 1, y + 1), fill=FILM[3])
+    for x0, k in ((0, 2), (22, 4)): drawn(im, pencil.stride, k, 12, (x0 - 1, 8), PENCIL[1], PENCIL[1], FILM[3])
+    d = ImageDraw.Draw(im)
+    for x in (11, 14, 17, 20): d.line((x, 5, x, 5), fill=PENCIL[3]); d.line((x, 22, x, 22), fill=PENCIL[3])
+    polygon(im, ((10, 14), (20, 11), (24, 27), (14, 30)), FILM[0])
+    polygon(im, ((12.4, 15.4), (19.2, 13.4), (21.8, 25.6), (15, 27.6)), PENCIL[4])
+    drawn(im, pencil.pose, 4, 13, (11, 14), PENCIL[2], PENCIL[1], PENCIL[4])
+    return outline(im, rgb("08080A"))
+
+
+def icon_top_speed():
+    """Through the wall of sound: a collar of cloud, and somebody already on the other side."""
+    im, white = canvas(), [rgb(c) for c in ("8FA3BF", "C9D6E8", "FFFFFF")]
+    def ring(front):
+        def f(dx, dy):
+            x, y = (dx + 3.4) / 6.2, dy / 13.4
+            r = math.hypot(x, y)
+            if not .66 < r < 1.04 or (dx + 3.4 > 0) != front: return None
+            return white[2] if r > .86 else white[1] if r > .75 else white[0]
+        return outline(shade(f), rgb("33405A"))
+    im.alpha_composite(ring(True))
+    d = ImageDraw.Draw(im)
+    for x0, x1, y in ((0, 8, 9), (1, 7, 15), (0, 9, 21), (2, 6, 26)): d.line((x0, y, x1, y), fill=PENCIL[3])
+    drawn(im, pencil.stride, 0, 27, (5, 3), FILM[4], FILM[2], FILM[0])
+    im.alpha_composite(ring(False))
+    return im
+
+
 # ---- technique crests ----------------------------------------------------------------------------------
-# One gold frame for all three, so a technique never looks like a move. The field is the technique's darkest tone.
+# One gold frame for all of them, so a technique never looks like a move. The field is the technique's darkest tone.
 
 def crest(field, *figures):
     def f(dx, dy):
@@ -495,6 +579,22 @@ def crest_boogie_woogie():
     hands = [outline(hand(16 + side * 5.4, 17.5, -90, side, 0.62, TEAL[2 if side < 0 else 3], TEAL[1], TEAL[0]), TEAL[0])
              for side in (-1, 1)]
     return crest(rgb("0B2E2D"), *hands)
+
+
+def crest_projection():
+    """A film reel with its end loose."""
+    def f(dx, dy):
+        x, y = dx + 1.6, dy + 1.6
+        r = math.hypot(x, y)
+        if r > 10.4: return None
+        if r > 9 or r < 2.4: return FILM[4] if x + y < 2 else FILM[3]
+        if min(math.hypot(x - 5.7 * math.cos(k), y - 5.7 * math.sin(k)) for k in (math.tau * (i + .25) / 5 for i in range(5))) < 2.5: return FILM[0]
+        return FILM[3] if x + y < 0 else FILM[2]
+    tail = canvas()
+    d = ImageDraw.Draw(tail)
+    polygon(tail, ((12, 24), (18, 25), (27.4, 20.4), (28.4, 24), (19, 29), (12, 28)), FILM[1])
+    for x, y in ((14, 25), (17, 26), (20, 25), (23, 23), (26, 22)): d.point((x, y), fill=FILM[4])
+    return crest(rgb("161C2E"), outline(tail, FILM[0]), outline(shade(f), FILM[0]))
 
 
 def icon_maximum():
@@ -623,6 +723,36 @@ def sign_limitless_domain():
     for x, y, c in ((5, 5, STILL[3]), (26, 4, STILL[2]), (28, 25, STILL[3]), (4, 24, STILL[2]), (21, 28, STILL[1]), (11, 2, STILL[1])):
         im.putpixel((x, y), c)
     return im
+
+
+def sign_projection_domain():
+    """Time Cell Moon Palace: an eye that has a film reel for an iris."""
+    flesh = [rgb(c) for c in ("2A0E14", "5A2028", "8A383E", "B45A58")]
+    def f(dx, dy):
+        r, lid = math.hypot(dx, dy), 8.6 * (1 - (dx / 13.6) ** 2)
+        if r > 13.6: return None
+        if abs(dy) > lid: return flesh[3] if abs(dy) < lid + 1.5 else flesh[2 if dx + dy < 0 else 1]
+        if r < 6.8:
+            if r < 2.1: return rgb("050308")
+            if min(math.hypot(dx - 4.3 * math.cos(k), dy - 4.3 * math.sin(k)) for k in (math.tau * i / 6 for i in range(6))) < 1.1: return PENCIL[0]
+            return PENCIL[3] if r < 3.2 else PENCIL[2] if r < 5.9 else PENCIL[1]
+        return rgb("E6DCC8") if dy < 3 else rgb("B9A898")
+    return outline(shade(f), flesh[0])
+
+
+def sign_naoya():
+    """Fair hair that is dark at its ends, a ring in the ear, and a look down on everybody."""
+    im = canvas()
+    skin, blond, tips, dark = [rgb(c) for c in ("F0D3BC", "CFA48E")], [rgb(c) for c in ("F3DD9A", "D3B060")], rgb("3A3226"), rgb("2A1E1A")
+    polygon(im, curve([(9, 11), (23, 11), (23.4, 19), (20, 26), (16, 28.6), (12, 26), (8.6, 19)]), skin[0])
+    polygon(im, curve([(20, 12), (23, 11), (23.4, 19), (20, 26), (16, 28.6), (19, 22)]), skin[1])
+    polygon(im, ((5.4, 13), (8, 5.6), (13, 2.4), (19, 2.4), (24, 5.6), (26.6, 13), (25.4, 20), (23, 15), (21.4, 10.6), (18, 13.4), (15.6, 9.6), (12.4, 13.6), (10.4, 10.6), (9, 15), (6.6, 20)), blond[0])
+    polygon(im, ((24, 5.6), (26.6, 13), (25.4, 20), (23, 15), (21.4, 10.6), (19.6, 6)), blond[1])
+    for tip in (((6.6, 20), (5.6, 14.6), (8.9, 14.8)), ((25.4, 20), (26.4, 14.6), (23.1, 14.8)), ((12.4, 13.6), (11.2, 11.8), (13.8, 11.6)), ((18, 13.4), (16.8, 11.4), (19.4, 11.8))): polygon(im, tip, tips)
+    d = ImageDraw.Draw(im)
+    for x0, x1, y0, y1 in ((10, 14, 16, 18), (21, 17, 16, 18)): d.line((x0, y0, x1, y1), fill=dark)
+    d.point(((12, 18), (19, 18)), fill=rgb("8A6A2A")); d.line((14, 24, 18, 23), fill=rgb("8E4A44")); d.point(((24, 21), (24, 22)), fill=GOLD)
+    return outline(im, rgb("1E1712"))
 
 
 def sign_gojo():
@@ -858,10 +988,11 @@ def without_frame(crest_of, field):
     return im
 
 
-PEOPLE = {name[5:]: draw for name, draw in list(globals().items()) if name.startswith("sign_") and name not in ("sign_maximum", "sign_limitless_domain")}
+PEOPLE = {name[5:]: draw for name, draw in list(globals().items()) if name.startswith("sign_") and name not in ("sign_maximum", "sign_limitless_domain", "sign_projection_domain")}
 SIGNS = {
     "sign_limitless": lambda: without_frame(crest_limitless, "14122C"), "sign_shrine": lambda: without_frame(crest_shrine, "2E0B13"),
     "sign_boogie_woogie": lambda: without_frame(crest_boogie_woogie, "0B2E2D"), "maximum": sign_maximum, "domain_limitless": sign_limitless_domain,
+    "sign_projection": lambda: without_frame(crest_projection, "161C2E"), "domain_projection": sign_projection_domain,
 }
 
 
@@ -1124,6 +1255,26 @@ def small_pebble():
     return outline(art(rows, {"h": rgb("A9B8B8"), "m": rgb("7A8C90"), "l": STONE[1], "g": TEAL[3]}, 1, 3), STONE[0])
 
 
+def small_frame_run():
+    im = drawn(canvas(16), pencil.stride, 3, 12, (-1, 1), PENCIL[2], PENCIL[2], PENCIL[0])
+    return drawn(im, pencil.stride, 4, 15, (1, 1), FILM[4], FILM[2], FILM[0])
+
+
+def small_freeze_frame():
+    rows = ["kkccccccckk", "kwcccccwckk", "kkccwwwwckw"[:11], "kwcccwcccwk", "kkccwcccckk", "kwcwcccccwk", "kkcccwccckk", "kwccccwccwk", "kkcccccwckk", "kwccccccwwk", "kkccccccckk", "kwcccccccwk"]
+    return outline(art(rows, {"k": FILM[1], "w": FILM[4], "c": PENCIL[3]}, 2, 2), FILM[0])
+
+
+def small_missing_frame():
+    rows = ["wkwk.....wkwk", "kkkk.....kkkk", "pppk.....kppp", "pppk.....kppp", "pppk.bbb.kppp", "pppk.bbb.kppp", "kkkk.bbb.kkkk", "wkwk.bbb.wkwk", ".....bbb....."]
+    return outline(art(rows, {"k": FILM[1], "w": FILM[4], "p": FILM[3], "b": PENCIL[2]}, 1, 3), FILM[0])
+
+
+def small_top_speed():
+    rows = ["......www....", ".....w..ww...", "....w....w...", "bbb.w....w...", "....w..p..w..", "..bbw..ppp.w.", "pppppppppppp.", "..bbw..ppp.w.", "....w..p..w..", "bbb.w....w...", "....w....w...", ".....w..ww...", "......www...."]
+    return outline(art(rows, {"w": rgb("E4ECF8"), "b": PENCIL[3], "p": GOLD}, 1, 1), rgb("20283C"))
+
+
 def glyph_cells():
     cells = {}
     for row, (fill, emblem, style) in enumerate(((bar_calm, emblem_calm, "calm"), (bar_low, emblem_low, "low"),
@@ -1139,6 +1290,8 @@ def glyph_cells():
                            small_dismantle, small_cleave, small_spiderweb, small_fuga,
                            small_clap, small_fake_clap, small_partner_swap, small_pebble)):
         cells[0x40 + i] = f()
+    for i, f in enumerate((small_frame_run, small_freeze_frame, small_missing_frame, small_top_speed)):
+        cells[0x50 + i] = f()
     return cells
 
 
@@ -1269,6 +1422,8 @@ def main():
         "jjk_ui_boogie_woogie": crest_boogie_woogie(), "jjk_clap": icon_clap(), "jjk_fake_clap": icon_fake_clap(),
         "jjk_partner_swap": icon_partner_swap(), "jjk_pebble": icon_pebble(), "jjk_ui_settings": icon_settings(),
         "jjk_ui_test": icon_test(), "jjk_maximum": icon_maximum(),
+        "jjk_ui_projection": crest_projection(), "jjk_frame_run": icon_frame_run(), "jjk_freeze_frame": icon_freeze_frame(),
+        "jjk_missing_frame": icon_missing_frame(), "jjk_top_speed": icon_top_speed(),
     }
     for name, im in icons.items():
         save(im, ITEMS, name + ".png")

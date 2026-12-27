@@ -1,0 +1,68 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "jjk:projection_dial",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/jjk_fx_projection"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_point": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "variable.life ?? 0.15"
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_initial_spin": {
+        "rotation": "variable.turn ?? 0",
+        "rotation_rate": 0
+      },
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(variable.s ?? 1)",
+          "(variable.s ?? 1)"
+        ],
+        "facing_camera_mode": "emitter_transform_xz",
+        "uv": {
+          "texture_width": 512,
+          "texture_height": 512,
+          "uv": [
+            "(variable.f ?? 0) * 64",
+            448
+          ],
+          "uv_size": [
+            64,
+            64
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "variable.r ?? 1",
+          "variable.g ?? 1",
+          "variable.b ?? 1",
+          "variable.a ?? 0.85"
+        ]
+      }
+    }
+  }
+}

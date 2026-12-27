@@ -180,7 +180,7 @@ export function castFrameRun(player, st, maximum) {
         look.strike(target.dimension, bodyCentre(target), dir);
         if (!techniqueDamage(player, target, damage)) return;
         last = target;
-        if (target.isValid) push(target, times(dir, force), lift);
+        if (target.isValid) push(target, times(dir, -force), lift); // back to where the run began: the runner stands on the other side
       });
     }
   }, (arrived) => {
