@@ -80,12 +80,22 @@ const LIMITLESS = (W, p) => {
     voidOpen: [h, on, 300], voidTick: [d, on, 13, .48, 300], voidClose: [d, on, 13, true], overload: [body, 40],
   };
 };
+/** The same for projection_fx.js. */
+const PROJECTION = (W, p) => {
+  const h = p.$h, d = W.ov.$h, l = { x: .5, y: 65, z: 5 }, floor = { x: .5, y: 64, z: 5 }, dir = { x: 0, y: 0, z: 1 }, on = { x: .5, y: 64, z: .5 }, way = (far) => Array.from({ length: far * 2 + 1 }, (_, i) => ({ x: .5, y: 64, z: .5 + i / 2 }));
+  return {
+    speedUp: [h, 2], stuck: [h], run: [h, way(15), 3], strike: [d, l, dir], star: [h, on, 3.6], touch: [h], freeze: [d, floor, dir, 2], picture: [d, floor, dir, 2, .5], pictureOver: [d, floor, dir, 2], shatter: [d, floor, dir, 2],
+    kick: [h, dir], pictureFlight: [d, l, { ...l, z: 7 }, dir, 2], crash: [d, l, 2], sceneCharge: [h, .5, 11], scene: [h, on, 11, 40], sceneBreak: [d, on, 11], stance: [h, .5, true], stanceOver: [h], slip: [d, l, { ...l, z: 8 }],
+    drawFrames: [h, dir, 22, .5, true], mach: [h, 2], topSpeed: [h, way(34), true], boom: [d, l, dir, 9, true], leader: [h, "palace.1", .5], palaceOpen: [h, on, 300], palaceTick: [d, on, 13, .92, 300], palaceClose: [d, on, 13, true], palaceCatch: [d, l], palaceStrip: [h, on, l], palaceCut: [d, l, 1],
+  };
+};
 const GREAT = ["greatBlue", "greatBlueEnd", "greatRed", "purpleBeam", "purpleMerge", "unlimited"];
 const FX_HELPERS = ["particleLevel", "dustTint", "groundUnder", "model"];
 test("fx: every effect does something, stays within 40 live particles on high, and gets no bigger on low", () => checkEffects("fx", FX, FX_HELPERS));
 test("limitless_fx: every effect does something, the great ones stay within 130 live particles, and none gets bigger on low", () => checkEffects("limitless_fx", LIMITLESS, ["sky", "clearSky"], GREAT));
+test("projection_fx: every effect does something, the great ones stay within 130 live particles, and none gets bigger on low", () => checkEffects("projection_fx", PROJECTION, [], ["scene", "sceneBreak", "topSpeed", "boom", "palaceOpen"]));
 test("fx: peak of whole moves (report, sanity limit 120)", async () => { for (const [k, technique] of Object.entries(TECHNIQUE_OF)) { const item = k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`; const { W, p, st } = await solo(); W.technique(p, technique); W.spawn("minecraft:cow", { x: 3, y: 64, z: 3 }); st().settings.particles = "high"; st().settings.ambience = false; dummy(W, k === "cleave" ? 2 : 6); const g = gauge(W); W.use(p, item); await W.run(100); say(`move ${k}: peak ${Math.round(g.peak("Yuji"))} live, ${[...g.ids].map((x) => x.join(" x")).join(", ")}`); assert.ok(g.peak("Yuji") <= 120, `${k} peaks at ${g.peak("Yuji")}`); } });
-test("fx: never throws, whatever it is given", async () => { await checkEffectsAnywhere("fx", FX); await checkEffectsAnywhere("limitless_fx", LIMITLESS); });
+test("fx: never throws, whatever it is given", async () => { await checkEffectsAnywhere("fx", FX); await checkEffectsAnywhere("limitless_fx", LIMITLESS); await checkEffectsAnywhere("projection_fx", PROJECTION); });
 test("fx: force breaks every kind of ground, also paths, slabs and glass", async () => {
   for (const floor of ["stone", "grass_path", "farmland", "stone_block_slab", "oak_stairs", "glass", "oak_leaves", "air"]) {
     const { W } = await solo(); W.ov.ground = -1000; for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) W.ov.edit(x, 63, z, `minecraft:${floor}`); W.resetLogs(); W.limitless_fx.redImpact(W.ov.$h, { x: .5, y: 64.5, z: .5 }); const chips = jjkParticles(W).filter((x) => /chips|limitless_(ripples|patch|lightning)/.test(x.id));
@@ -98,11 +108,11 @@ test("ambience: at most 12 live per player, quiet when off or on low", async () 
 });
 
 /** Every item a player can hold, by technique. */
-const ITEMS = Object.fromEntries(["limitless", "shrine", "boogie_woogie"].map((t) => [t, Object.keys(TECHNIQUE_OF).filter((k) => TECHNIQUE_OF[k] === t).map((k) => (k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`))]));
-const EFFECT_ENTITIES = /jjk:(pebble|fuga_arrow|blue_orb_max|void|acid_spit|acid_puddle)/;
+const ITEMS = Object.fromEntries(["limitless", "shrine", "boogie_woogie", "projection"].map((t) => [t, Object.keys(TECHNIQUE_OF).filter((k) => TECHNIQUE_OF[k] === t).map((k) => (k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`))]));
+const EFFECT_ENTITIES = /jjk:(pebble|fuga_arrow|blue_orb_max|void|palace|acid_spit|acid_puddle)/;
 test("soak: 20 minutes, 4 players on high, medium and low, everything at once", { timeout: 600000 }, async () => {
   const W = await boot({ noCurses: false, seed: Number(process.env.SEED ?? 7) }); W.$.record = false; const g = gauge(W); const start = [[0, 0], [8, 4], [90, 0], [96, 5]]; const at = (i) => ({ x: start[i][0] + .5, y: 64, z: start[i][1] + .5 });
-  const LEVEL = ["high", "medium", "low", "high"], r = Math.random, enter = async (i) => { const p = await W.join(`P${i}`, at(i)); W.st(p).settings.particles = LEVEL[i]; W.technique(p, Object.keys(ITEMS)[i % 3]); return p; };
+  const LEVEL = ["high", "medium", "low", "high"], r = Math.random, enter = async (i) => { const p = await W.join(`P${i}`, at(i)); W.st(p).settings.particles = LEVEL[i]; W.technique(p, Object.keys(ITEMS)[i % 4]); return p; };
   for (let i = 0; i < 4; i++) await enter(i);
   const N = 24000, ms = [], c = W.$.counts; let maxE = 0, over = 0, maxT = 0, bf = 0, casts = 0, leaves = 0, switches = 0, shots = 0, spits = 0, most = {}; await W.run(60); const base = W.mc.timerCount(); for (const k in c) c[k] = 0; const sent = {}; let globs = 0; const met = {}; W.mc.world.afterEvents.entitySpawn.subscribe(({ entity }) => { if (entity.typeId === "jjk:acid_spit") globs++; else if (W.mc.raw(entity).fam.has("curse")) met[entity.typeId] = (met[entity.typeId] ?? 0) + 1; }); W.$.sinks.push((e) => { if (e.viewer) sent[e.viewer] = (sent[e.viewer] ?? 0) + 1; });
   for (let t = 0; t < N; t++) {
@@ -116,7 +126,7 @@ test("soak: 20 minutes, 4 players on high, medium and low, everything at once", 
       if (r() < .03) { const kit = ITEMS[W.st(p).technique]; casts++; W.use(p, kit[Math.floor(r() * 4)], { sneak: r() < .25 }); }
       if (r() < .01) { shots++; const a = r() * 6.28; W.shoot("minecraft:arrow", { x: p.loc.x + Math.sin(a) * 12, y: 65, z: p.loc.z + Math.cos(a) * 12 }, { x: -Math.sin(a) * 1.6, y: .1, z: -Math.cos(a) * 1.6 }, undefined, p.dim.id.replace("minecraft:", "")); }
       if (r() < .004) { p.isSneaking = true; W.press(p, "Jump"); p.isSneaking = false; } if (r() < .0005) W.use(p, "jjk:handbook"); if (r() < .0002) W.changeDim(p, p.dim === W.ov ? "nether" : "overworld");
-      if (r() < .001) { switches++; W.st(p).lastHitTick = -1e5; W.abilities.changeTechnique(p.$h, Object.keys(ITEMS)[Math.floor(r() * 3)]); }
+      if (r() < .001) { switches++; W.st(p).lastHitTick = -1e5; W.abilities.changeTechnique(p.$h, Object.keys(ITEMS)[Math.floor(r() * 4)]); }
     }
     if (r() < .0003 && cur.length > 2) { const p = cur[Math.floor(r() * cur.length)]; leaves++; W.leave(p); } if (cur.length < 4 && r() < .01) { const i = [0, 1, 2, 3].find((n) => !W.$.players.has(`p-P${n}`)); if (i !== undefined) await enter(i); }
     await W.run(1); ms.push(W.$.spent); maxE = Math.max(maxE, W.$.entities.size); for (const p of W.$.players.values()) over = Math.max(over, curses(W).filter((f) => f.dim === p.dim && dist(f.loc, p.loc) <= 48).length); const tc = W.mc.timerCount(); maxT = Math.max(maxT, tc.once + tc.intervals + tc.jobs);

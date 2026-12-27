@@ -5,6 +5,7 @@
  *
  *   node dev/tools/preview_ui.mjs                        docs/preview/gui_*.png
  *   node dev/tools/preview_ui.mjs --sheet out.png [512x236] [page,page] [columns] [dots]   pages at one screen size in one picture
+ *   TECHNIQUE=projection before it shows the book of somebody with another technique
  *   node dev/tools/preview_ui.mjs --game <folder>        are the names we use in the game's own files? one folder in it for each version
  *
  * It knows as much of the game's UI language as our files use: inheritance, variables, sizes (px, %, %c, %cm, %x, %y, default), anchors,
@@ -342,17 +343,22 @@ export async function everyPage(who, sneak = false) {
   return [...pages.values()];
 }
 
+/** What the examples show of each technique: a move, a topic of the guide, somebody who has it too. @type {Record<string, [string, string, string]>} */
+const OWN_PAGES = { limitless: ["red", "sneak", "gojo"], shrine: ["cleave", "sneak", "sukuna"], boogie_woogie: ["partner_swap", "zone", "todo"], projection: ["freeze_frame", "speed", "naoya"] };
+
 /** One example of every kind of page, as a player with some progress sees it. */
-export async function examples() {
+export async function examples(technique = process.env.TECHNIQUE ?? "limitless") {
   const { solo, render, lang } = await import("../tests/helpers.mjs"), { W, p, st } = await solo({ grade: 2 });
   st().xp = 610; st().journal = { "jjk:flyhead": 41, "jjk:lurker": 9, "jjk:mimic": 2, "jjk:slit_woman": 1, "jjk:latchkey": 0 }; st().kills = 53; st().blackFlashes = 6; st().bestChain = 2; st().chosen = true;
+  if (technique !== "limitless") { await W.run(120); W.abilities.changeTechnique(p.$h, technique); await W.run(20); }
+  const [move, topic, somebody] = OWN_PAGES[technique], theirs = technique === "shrine" ? "Curse users" : "Sorcerers";
   const open = async (...path) => received(await follow({ W, p }, path), render);
   const says = (skin, title, body, ...answers) => ({ title: W.forms.SKIN[skin] + lang[title], body: lang[body], buttons: answers.map((key) => ({ text: lang[key] })) });
   const pages = {
-    tree: await open(), moves: await open("Moves"), move: await open("Moves", lang["jjk.move.red.name"]), technique: await open(8), stats: await open(5),
+    tree: await open(), moves: await open("Moves"), move: await open("Moves", lang[`jjk.move.${move}.name`]), technique: await open(8), stats: await open(5),
     journal: await open("Journal"), spirits: await open("Journal", "Cursed spirits"), curse: await open("Journal", "Cursed spirits", lang["entity.jjk:lurker.name"]), unmet: await open("Journal", "Cursed spirits", lang["jjk.journal.unmet"]),
-    tools: await open("Journal", "Cursed tools"), tool: await open("Journal", "Cursed tools", lang["item.jjk:tool_shears"]), people: await open("Journal", "Sorcerers"), users: await open("Journal", "Curse users"), person: await open("Journal", "Sorcerers", "Satoru Gojo"),
-    guide: await open("Guide"), topic: await open("Guide", lang["jjk.guide.sneak"]), settings: await open("Settings"), choice: await open("Settings", lang["jjk.settings.change"]),
+    tools: await open("Journal", "Cursed tools"), tool: await open("Journal", "Cursed tools", lang["item.jjk:tool_shears"]), people: await open("Journal", "Sorcerers"), users: await open("Journal", "Curse users"), person: await open("Journal", theirs, lang[`jjk.who.${somebody}.name`]),
+    guide: await open("Guide"), topic: await open("Guide", lang[`jjk.guide.${topic}`]), settings: await open("Settings"), choice: await open("Settings", lang["jjk.settings.change"]),
   };
   st().chosen = false; pages.born = await open(); st().chosen = true;
   return {

@@ -4,7 +4,7 @@ import { assert, clean, countItem, dummy, lang, render, solo, strip, TECHNIQUE_O
 import { everyPage, find, follow, plainly, received } from "../tools/preview_ui.mjs";
 
 const TABS = ["Skill tree", "Moves", "Journal", "Guide", "Settings"], BADGE = 5, BACK = 6, OWN = 7;
-const TECHNIQUES = ["limitless", "shrine", "boogie_woogie"], CHOICE = "What were you born with?";
+const TECHNIQUES = ["limitless", "shrine", "boogie_woogie", "projection"], DOMAINS = ["limitless", "projection"], CHOICE = "What were you born with?";
 const text = (b) => strip(b.text).trim(), first = (b) => text(b).split("\n")[0];
 /** The page at the end of a way through the book, as the menu gets it: { title, body, buttons }. */
 const open = async (who, path = [], sneak = false) => { const form = await follow(who, path, sneak); return form && received(form, render); };
@@ -56,7 +56,7 @@ test("handbook: plain lists put what can be tapped first and the tabs last; Back
 });
 
 test("handbook: no page, no picture and no list names another technique, its moves or who has it", async () => {
-  const wields = { limitless: ["Satoru Gojo"], shrine: ["Ryomen Sukuna"], boogie_woogie: ["Aoi Todo"] }, { W: any } = await solo(), { MOVES, DOMAINS } = any.config;
+  const wields = { limitless: ["Satoru Gojo"], shrine: ["Ryomen Sukuna"], boogie_woogie: ["Aoi Todo"], projection: ["Naoya Zen'in"] }, { W: any } = await solo(), { MOVES, DOMAINS } = any.config;
   /** Every name and picture that belongs to one technique alone. */
   const of = (technique) => ({
     names: [lang[`jjk.technique.${technique}`], ...Object.keys(MOVES).filter((k) => TECHNIQUE_OF[k] === technique).map((k) => lang[`jjk.move.${k}.name`]), ...(DOMAINS[technique] ? [lang[`jjk.domain.${technique}.name`]] : []), ...wields[technique]],
@@ -79,10 +79,10 @@ test("handbook: no page, no picture and no list names another technique, its mov
 });
 
 test("handbook: somebody new begins with the choice, and it holds", async () => {
-  const picks = [["Limitless", "limitless"], ["Shrine", "shrine"], ["Boogie Woogie", "boogie_woogie"], ["Let fate decide", "limitless", 0], ["Let fate decide", "shrine", 0.5], ["Let fate decide", "boogie_woogie", 0.999]];
+  const picks = [["Limitless", "limitless"], ["Shrine", "shrine"], ["Boogie Woogie", "boogie_woogie"], ["Projection Sorcery", "projection"], ["Let fate decide", "limitless", 0], ["Let fate decide", "shrine", 0.3], ["Let fate decide", "boogie_woogie", 0.6], ["Let fate decide", "projection", 0.999]];
   for (const sneak of [false, true]) for (const [button, technique, luck] of picks) {
     const who = await solo(), { W, p, st } = who; assert.equal(st().chosen, false); st().bookTries = -1; let page = await open(who, [], sneak); assert.equal(plainly(page.title), CHOICE);
-    const shown = page.buttons.filter((b) => text(b)).map(first).filter((n) => !["Pull, push and stop", "Cut and burn", "Clap to trade places"].includes(n)); assert.deepEqual(shown, ["Limitless", "Shrine", "Boogie Woogie", "Let fate decide"]);
+    const shown = page.buttons.filter((b) => text(b)).map(first).filter((n) => !["Pull, push and stop", "Cut and burn", "Clap to trade places", "Run, freeze and break"].includes(n)); assert.deepEqual(shown, ["Limitless", "Shrine", "Boogie Woogie", "Projection Sorcery", "Let fate decide"]);
     if (!sneak) { assert.ok(page.title.includes(W.handbook.PAGE.born)); assert.ok(page.buttons.slice(0, OWN).every((b) => b.text === W.handbook.FLAG.empty), "no tabs and no way back before the answer"); }
     assert.equal(plainly((await open(who, [], sneak)).title), CHOICE, "closing it is no answer"); assert.equal(st().chosen, false);
     const { random } = Math; if (luck !== undefined) Math.random = () => luck; try { page = await open(who, [button], sneak); } finally { Math.random = random; }
@@ -121,8 +121,8 @@ test("handbook: moves, MAX and the domain: locked until their grade, with a pric
 
 test("handbook: the guide speaks of what the player's own technique can do", async () => {
   for (const technique of TECHNIQUES) {
-    const who = await reader(technique, 0), page = await open(who, ["Guide"]), topics = page.buttons.slice(OWN).map(first).filter(Boolean), sneaks = technique !== "boogie_woogie", domain = technique === "limitless";
-    assert.equal(topics.includes("Sneak and cast"), sneaks); assert.ok(topics.includes(domain ? "MAX and domains" : "MAX")); assert.ok(topics.includes("Screen buttons")); assert.ok(topics.length >= 10 && topics.length <= 12);
+    const who = await reader(technique, 0), page = await open(who, ["Guide"]), topics = page.buttons.slice(OWN).map(first).filter(Boolean), sneaks = technique !== "boogie_woogie", domain = DOMAINS.includes(technique);
+    assert.equal(topics.includes("Sneak and cast"), sneaks); assert.equal(topics.includes("Speed"), technique === "projection"); assert.ok(topics.includes(domain ? "MAX and domains" : "MAX")); assert.ok(topics.includes("Screen buttons")); assert.ok(topics.length >= 10 && topics.length <= 12);
     const max = await open(who, ["Guide", domain ? "MAX and domains" : "MAX"]); assert.match(max.body, /tap MAX, then use a move/); assert.equal(/open your domain/.test(max.body), domain); const tap = await open(who, ["Guide", "Screen buttons"]); assert.match(tap.body, /cast at once/); assert.match(tap.body, /In Settings you choose their side/); assert.equal(/second form/.test(tap.body), sneaks); clean(who.W);
   }
 });

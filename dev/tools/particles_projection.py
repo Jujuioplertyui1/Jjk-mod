@@ -358,4 +358,4 @@ def build():
     # --- the palace: a strip in every neck, cuts, and what floats in the dark
     p("projection_strip", 1, WHOLE, [f"variable.l ?? 1", f"0.1 * {S}"], "projection_bits/strip", tinted("variable.a ?? 1"), **still, **ALONG)
     p("projection_slash", 2, "0.26", [f"{S} * (0.8 + 0.5 * {R2})", f"0.1 + 0.07 * {S}"], "projection_bits/slash", tinted(), sphere(f"0.22 * {S}", (f"{R1} - 0.5", f"{R2} - 0.5", f"{R3} - 0.5")), .05, face="lookat_xyz", spin=(f"{R1} * 360", 0))
-    p("projection_dust", 1, f"2.6 + {R1} * 2.4", f"0.02 + 0.035 * {R2}", "dot", [f"0.42 + 0.4 * {R3}", f"0.3 + 0.3 * {R3}", f"0.32 + 0.3 * {R3}", f"math.min(0.85, 3 * {T}, 3 - 3 * {T})"], sphere(9, (0, 1, 0), False, (0, 4, 0)), f"0.06 + 0.2 * {R4}", trail=(8, 34, 15), bound=True)
+    p("projection_dust", 1, f"3 + {R1} * 2.4", f"0.025 + 0.04 * {R2}", "dot", [f"0.42 + 0.4 * {R3}", f"0.3 + 0.3 * {R3}", f"0.32 + 0.3 * {R3}", f"math.min(0.85, 3 * {T}, 3 - 3 * {T})"], sphere(9, (0, 1, 0), False, (0, 4, 0)), f"0.06 + 0.2 * {R4}", trail=(5, 20, 15), bound=True)

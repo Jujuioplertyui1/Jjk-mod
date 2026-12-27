@@ -45,6 +45,7 @@ const PEOPLE = {
   sorcerers: [
     { key: "gojo", gradeIndex: 0, technique: "limitless" },
     { key: "todo", gradeIndex: 0, technique: "boogie_woogie" },
+    { key: "naoya", gradeIndex: 0, technique: "projection" },
     { key: "yuji", gradeIndex: 0 },
     { key: "maki", gradeIndex: 0 },
     { key: "nobara", gradeIndex: 1 },

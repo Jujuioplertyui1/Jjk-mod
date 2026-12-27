@@ -7,6 +7,7 @@ export const TECHNIQUE_OF = {
   blue: "limitless", red: "limitless", infinity: "limitless", purple: "limitless",
   dismantle: "shrine", cleave: "shrine", spiderweb: "shrine", fuga: "shrine",
   clap: "boogie_woogie", fake_clap: "boogie_woogie", partner_swap: "boogie_woogie", pebble: "boogie_woogie",
+  frame_run: "projection", freeze_frame: "projection", missing_frame: "projection", top_speed: "projection",
 };
 
 /** One player at 0,64,0 facing +Z on flat ground, natural spawns off, start-up noise gone. Infinity comes up by itself only with `reflex`: other tests need the wounds. */

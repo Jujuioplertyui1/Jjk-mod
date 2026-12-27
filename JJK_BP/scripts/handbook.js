@@ -11,7 +11,7 @@
 import { EquipmentSlot, GameMode, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { changeTechnique, giveKit } from "./abilities.js";
-import { BLACK_FLASH, CE, DASH, DOMAINS, GRADES, HANDBOOK_ITEM, MAXIMUM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { BLACK_FLASH, CE, DASH, DOMAINS, GRADES, HANDBOOK_ITEM, MAXIMUM, MOVES, PARTICLE_LEVELS, SPEED, TECHNIQUES } from "./config.js";
 import { show, SKIN } from "./forms.js";
 import { journalPage } from "./journal.js";
 import { BUTTON_SIDES, getState, HUD_STYLES, infinityUpkeep, maxCe, movesOf, output, saveState, setGrade, setTechnique } from "./state.js";
@@ -63,7 +63,7 @@ export const PAGE = {
   guide: "§1§2§r", // twelve in three columns
   page: "§1§3§r", // one thing in full: a picture and a text
   topic: "§1§4§r", // only a text
-  choice: "§1§5§r", // three cards
+  choice: "§1§5§r", // four cards
   born: "§1§6§r", // the same for somebody new: no tabs, and in the middle of the window
 };
 /** empty: nothing there. lit: open. next: one step away. wide: its name stands beside it. */
@@ -318,7 +318,7 @@ const movesPage = (book) =>
 // ---------------------------------------------------------------- Guide and stats
 
 /** Techniques with moves that have another form while sneaking: jjk.guide.sneak.<technique> tells which. */
-const SNEAKY = new Set(["limitless", "shrine"]);
+const SNEAKY = new Set(["limitless", "shrine", "projection"]);
 
 /**
  * The topics of the guide. What is only true for some techniques is left out for the others.
@@ -334,6 +334,7 @@ function topicsOf({ technique }) {
     { key: "black_flash", words: [text("black_flash", [String(BLACK_FLASH.ce)])] },
     { key: "zone", words: [text("zone", [seconds(BLACK_FLASH.zoneTicks)])] },
     { key: "dash", words: [text("dash", [String(DASH.ce)])] },
+    ...(technique === "projection" ? [{ key: "speed", words: [text("speed", [seconds(SPEED.lasts)])] }] : []),
     ...(sneaky ? [{ key: "sneak", words: [text("sneak"), tr(`jjk.guide.sneak.${technique}`)] }] : []),
     domainIn(technique)
       ? { key: "maximum", words: [text("maximum"), tr("jjk.guide.maximum.domain")] }

@@ -66,7 +66,7 @@ test("journal: a tool stays dark until the first exorcism of the curse that leav
 });
 
 test("journal: people are heard of grade by grade; the one with the player's own technique first, and only there", async () => {
-  const own = { limitless: ["Sorcerers", "Satoru Gojo"], shrine: ["Curse users", "Ryomen Sukuna"], boogie_woogie: ["Sorcerers", "Aoi Todo"] }, wielders = Object.values(own).map(([, name]) => name), known = new Map();
+  const own = { limitless: ["Sorcerers", "Satoru Gojo"], shrine: ["Curse users", "Ryomen Sukuna"], boogie_woogie: ["Sorcerers", "Aoi Todo"], projection: ["Sorcerers", "Naoya Zen'in"] }, wielders = Object.values(own).map(([, name]) => name), known = new Map();
   for (const technique of Object.keys(own)) for (let grade = 0; grade < 5; grade++) for (const side of ["Sorcerers", "Curse users"]) {
     const who = await reader(technique, grade), page = await open(who, [side]), list = page.buttons.map((b, i) => ({ i, b, name: text(b) })).slice(OWN).filter(({ name }) => name); assert.equal(page.title, side); const [home, wielder] = own[technique]; if (side === home) assert.equal(list[0].name, wielder); assert.ok(!list.some(({ name }) => wielders.includes(name) && name !== wielder));
     for (const { i, b, name } of list) {
@@ -75,7 +75,7 @@ test("journal: people are heard of grade by grade; the one with the player's own
     }
     clean(who.W);
   }
-  assert.deepEqual(Object.fromEntries(known), { "Satoru Gojo": 0, "Ryomen Sukuna": 0, "Aoi Todo": 0, "Yuji Itadori": 0, "Maki Zen'in": 0, "Juzo Kumiya": 0, "Nobara Kugisaki": 1, "Haruta Shigemo": 1, "Megumi Fushiguro": 2, Panda: 2, "Suguru Geto": 2, "Toge Inumaki": 3, "Kento Nanami": 3, "Toji Fushiguro": 3, Uraume: 3, "Yuta Okkotsu": 4, Kenjaku: 4 });
+  assert.deepEqual(Object.fromEntries(known), { "Satoru Gojo": 0, "Ryomen Sukuna": 0, "Aoi Todo": 0, "Naoya Zen'in": 0, "Yuji Itadori": 0, "Maki Zen'in": 0, "Juzo Kumiya": 0, "Nobara Kugisaki": 1, "Haruta Shigemo": 1, "Megumi Fushiguro": 2, Panda: 2, "Suguru Geto": 2, "Toge Inumaki": 3, "Kento Nanami": 3, "Toji Fushiguro": 3, Uraume: 3, "Yuta Okkotsu": 4, Kenjaku: 4 });
   for (const [key, words] of Object.entries(lang)) if (key.startsWith("jjk.who.")) assert.doesNotMatch(words, /\b(clan|family|appears?|fight (him|her|them)|meet)\b/i, key);
 });
 

@@ -6,7 +6,7 @@
 
 The menu file picks each picture by its name, so the names are the language between the script and the HUD (make_hud.py, hud.js):
   h00-h40 health, g00-g40 the health that was just lost, c00-c40 cursed energy, m00-m20 the MAX gauge
-  f0-f4 the bars' housing, k0-k4 the crest around the emblem, one per grade; t0-t2 the emblem of each technique; s0-s4 what is going on
+  f0-f4 the bars' housing, k0-k4 the crest around the emblem, one per grade; t0-t3 the emblem of each technique; s0-s7 what is going on
   b<technique><move><state> a move's button, bmx<state> the MAX button
 Metal is not painted but lit: a shape becomes a height map, and the light comes from the top left. All lengths are units of the panel.
 """

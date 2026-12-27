@@ -420,8 +420,8 @@ export function boom(dim, point, dir, radius, great) {
 
 // ---------------------------------------------------------------- Time Cell Moon Palace
 
-/** Ticks the bands of film need to wind the place shut, and to run off again. The model in dev/tools/make_projection.py keeps to them. */
-export const REEL = { closes: 36, opens: 24 };
+/** Ticks the bands of film need to wind the place shut, until its eye is open, and to run off again at the end. The model in dev/tools/make_projection.py keeps to them. */
+export const REEL = { closes: 36, eye: 44, opens: 24 };
 /** Where the eye hangs: blocks behind the caster and above the ground. The model keeps to that, too. */
 const EYE = { behind: 9.4, high: 4.6 };
 const STRIPS = 6; // so many necks are drawn a strip of film each; the cuts are for everybody
@@ -496,22 +496,24 @@ export function palaceCatch(dim, neck) {
 
 /** From the eye into that neck, every other tick. @param {Player} player @param {Vector3} centre @param {Vector3} neck */
 export function palaceStrip(player, centre, neck) {
-  if (stripTick !== system.currentTick) {
-    stripTick = system.currentTick;
-    stripCount = 0;
-  }
-  if (++stripCount > STRIPS) return;
-  const eye = eyes.get(player.id) ?? up(centre, EYE.high);
-  const end = up(neck, -0.15);
-  const way = between(eye, end);
-  const pieces = Math.max(2, Math.min(4, Math.ceil(dist(eye, end) / 4)));
-  const sway = 0.25 * Math.sin(system.currentTick / 9 + neck.x);
-  /** It hangs through a little, and never quite still. */
-  const point = (/** @type {number} */ k) => up(at(eye, way, k), -1.1 * Math.sin(Math.PI * k) + sway * Math.sin(2 * Math.PI * k));
-  for (let i = 0; i < pieces; i++) {
-    const [a, b] = [point(i / pieces), point((i + 1) / pieces)];
-    emit(player.dimension, "projection_strip", at(a, between(a, b), 0.5), { ...dirVars(unit(between(a, b))), l: dist(a, b) / 2 + 0.03, f: frame(), life: 0.15, s: 1, ...PAPER });
-  }
+  safe(() => {
+    if (stripTick !== system.currentTick) {
+      stripTick = system.currentTick;
+      stripCount = 0;
+    }
+    if (++stripCount > STRIPS) return;
+    const eye = eyes.get(player.id) ?? up(centre, EYE.high);
+    const end = up(neck, -0.15);
+    const way = between(eye, end);
+    const pieces = Math.max(2, Math.min(4, Math.ceil(dist(eye, end) / 4)));
+    const sway = 0.25 * Math.sin(system.currentTick / 9 + neck.x);
+    /** It hangs through a little, and never quite still. */
+    const point = (/** @type {number} */ k) => up(at(eye, way, k), -1.1 * Math.sin(Math.PI * k) + sway * Math.sin(2 * Math.PI * k));
+    for (let i = 0; i < pieces; i++) {
+      const [a, b] = [point(i / pieces), point((i + 1) / pieces)];
+      emit(player.dimension, "projection_strip", at(a, between(a, b), 0.5), { ...dirVars(unit(between(a, b))), l: dist(a, b) / 2 + 0.03, f: frame(), life: 0.15, s: 1, ...PAPER });
+    }
+  });
 }
 
 /** Whoever moved is cut. @param {Dimension} dim @param {Vector3} body @param {number} strength 0 to 1 */

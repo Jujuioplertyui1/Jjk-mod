@@ -3,8 +3,9 @@
  *  - Unlimited Void: everything there is to know, all at once. For a while they neither move nor strike.
  *  - Time Cell Moon Palace: a strip of film in every neck. Each cell has to keep to the 24 frames, so whoever moves is cut by it, whether
  *    they wanted to move or not. Standing still is safe. It finds only what has cursed energy: animals and villagers are left alone.
+ *    Nobody gets out from the first moment on, but the strips come out of the eye: nobody is cut before it is open.
  */
-import { Player as PlayerClass } from "@minecraft/server";
+import { Player as PlayerClass, system } from "@minecraft/server";
 import { push, techniqueDamage } from "./combat.js";
 import { DOMAINS } from "./config.js";
 import { overload } from "./limitless_fx.js";
@@ -51,11 +52,12 @@ function hasCursedEnergy(entity) {
 /** @param {Player} player @param {Vector3} centre @returns {Law} */
 export function palaceLaw(player, centre) {
   const { radius, cut } = DOMAINS.projection;
-  /** Everybody with a strip in their neck, and where they were at the last look. @type {Map<string, { entity: Entity, was: Vector3 }>} */
+  /** Everybody the film has closed around, and where they were at the last look. caught: there is a strip in their neck. @type {Map<string, { entity: Entity, was: Vector3, caught: boolean }>} */
   const strips = new Map();
+  const opens = system.currentTick + look.REEL.eye;
   let next = 0;
 
-  /** @param {{ entity: Entity, was: Vector3 }} strip */
+  /** @param {{ entity: Entity, was: Vector3, caught: boolean }} strip */
   const measure = (strip) => {
     const { entity } = strip;
     const { location } = entity;
@@ -66,7 +68,7 @@ export function palaceLaw(player, centre) {
     const out = { x: location.x - centre.x, z: location.z - centre.z };
     const far = Math.hypot(out.x, out.z);
     if (far > radius - 1) push(entity, { x: (-out.x / far) * cut.leash, z: (-out.z / far) * cut.leash }, 0.1);
-    if (moved < cut.still) return;
+    if (!strip.caught || moved < cut.still) return;
     look.palaceCut(entity.dimension, bodyCentre(entity), Math.min(1, moved / 3));
     techniqueDamage(player, entity, Math.min(cut.most, cut.damage + cut.perBlock * moved));
   };
@@ -74,8 +76,7 @@ export function palaceLaw(player, centre) {
   return {
     take(target) {
       if (strips.has(target.id) || !hasCursedEnergy(target)) return;
-      strips.set(target.id, { entity: target, was: target.location });
-      look.palaceCatch(target.dimension, target.getHeadLocation());
+      strips.set(target.id, { entity: target, was: target.location, caught: false });
       if (target instanceof PlayerClass) toast(target, "jjk.toast.palace", undefined, "frames");
     },
     step(now) {
@@ -87,8 +88,14 @@ export function palaceLaw(player, centre) {
           continue;
         }
         safely(() => {
+          const { entity } = strip;
+          if (now >= opens && !strip.caught) {
+            strip.caught = true;
+            strip.was = entity.location; // what they did before does not count
+            look.palaceCatch(entity.dimension, entity.getHeadLocation());
+          }
           if (due) measure(strip);
-          look.palaceStrip(player, centre, strip.entity.getHeadLocation());
+          if (strip.caught) look.palaceStrip(player, centre, entity.getHeadLocation());
         });
       }
     },

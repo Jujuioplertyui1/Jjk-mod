@@ -49,7 +49,7 @@ TALL = 5  # a page of curses has one row for every grade, and room for this many
 # The tree: the emblem, the four moves in a row, and under them MAX and the domain. The middle of each, on its page.
 EMBLEM = (34, 56)
 MOVES = [(86 + 42 * i, 19) for i in range(4)]
-MAXIMUM, DOMAIN = (128, 95), (212, 95)
+MAXIMUM, DOMAIN = (128, 90), (212, 90)
 NODE = 30
 
 # ================================================================ pictures
@@ -322,6 +322,19 @@ TOPICS = {  # 16 by 16 each: # gold, + dark gold, o light
 ........##...##.
 .......##...##..
 .......#....#...""",
+    "speed": """
+................
+................
+.+...#....oo....
+.++..##...ooo...
+..++..##...ooo..
+...++..##...ooo.
+....++..##...ooo
+...++..##...ooo.
+..++..##...ooo..
+.++..##...ooo...
+.+...#....oo....
+................""",
     "sneak": """
 ................
 ..oo........oo..
@@ -629,7 +642,7 @@ def cells(columns, rows, side, icon):
     x, y, width = side + 6, (h - 28) // 2, w - side - 7
     for i in range(columns * rows):
         spot = (w * (i % columns), h * (i // columns))
-        name = {"size": [width, "default"], "offset": [x, y], **at("top_left")}
+        name = {"size": [width, "default"], "offset": [x, y + 10], **at("top_left", "bottom_left")}  # a long one takes a second line above the first
         out += [
             place(OWN + 2 * i, (w, h), spot, [{"button": panel((side, side), plate(side, icon), **at("left_middle"), offset=[1, 0], layer=1)},
                                               {"name@jjk_book.lit_words": name}, {"name_dim@jjk_book.dim_words": name}, tap((w - 2, h - 2))]),
@@ -670,18 +683,18 @@ def spirits():
 
 
 def cards(x):
-    """Who you are: three cards, a line over them and a button under them. x: from the left edge of the window."""
-    w, h, out = 78, 96, []
-    for i in range(3):
-        spot = (i * (w + 4), 15)
+    """Who you are: a card for every technique, a line over them and a button under them. x: from the left edge of the window."""
+    w, h, out, many = 58, 96, [], 4
+    for i in range(many):
+        spot = (i * (w + 3), 15)
         out += [
             place(OWN + 2 * i, (w, h), spot, [
                 {"card": img("jjk_card_next", layer=1)}, {"card_lit@jjk_book.flagged": {"texture": "textures/ui/jjk_card_lit", "layer": 1}},
-                {"crest@jjk_book.icon": {"size": [48, 48], "offset": [0, 7], **at("top_middle")}},
-                {"name@jjk_book.words": {"text_alignment": "center", "offset": [0, 59], **at("top_middle")}}, tap()]),
-            place(OWN + 2 * i + 1, (w, h), spot, [{"note@jjk_book.small": {"text_alignment": "center", "size": [w - 8, "default"], "offset": [0, 72], **at("top_middle")}}]),
+                {"crest@jjk_book.icon": {"size": [40, 40], "offset": [0, 7], **at("top_middle")}},
+                {"name@jjk_book.words": {"text_alignment": "center", "offset": [0, 51], **at("top_middle")}}, tap()]),
+            place(OWN + 2 * i + 1, (w, h), spot, [{"note@jjk_book.small": {"text_alignment": "center", "size": [w - 6, "default"], "offset": [0, 72], **at("top_middle")}}]),
         ]
-    out.append(place(OWN + 6, (120, 28), (0, 0), [{"box": img("jjk_button", layer=1)}, {"words@jjk_book.words": {"text_alignment": "center", "size": ["100% - 6px", "default"]}}, tap()], **at("bottom_middle")))
+    out.append(place(OWN + 2 * many, (120, 28), (0, 0), [{"box": img("jjk_button", layer=1)}, {"words@jjk_book.words": {"text_alignment": "center", "size": ["100% - 6px", "default"]}}, tap()], **at("bottom_middle")))
     return [{"about": {"type": "label", "text": "#form_text", "color": DIM_T, "font_scale_factor": SMALL, "text_alignment": "center", "size": ["100%", "default"], "offset": [0, 0], **at("top_left"), "layer": 4}},
             {"cards": places(("100%", "100%"), out)}]
 

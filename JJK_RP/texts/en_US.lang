@@ -44,6 +44,7 @@ entity.jjk:acid_spit.name=Acid
 entity.jjk:acid_puddle.name=Acid
 entity.jjk:blue_orb_max.name=Maximum Output: Blue
 entity.jjk:void.name=Unlimited Void
+entity.jjk:palace.name=Time Cell Moon Palace
 entity.jjk:fuga_arrow.name=Fuga
 entity.jjk:pebble.name=Pebble
 item.spawn_egg.entity.jjk:flyhead.name=Flyhead Spawn Egg

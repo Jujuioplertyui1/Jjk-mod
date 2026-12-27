@@ -21,7 +21,7 @@ const full = (W, e, from = 0) => dealtTo(W, e, from).map((d) => d.full);
 // ---------------------------------------------------------------- choosing a technique
 
 test("technique: changing it swaps the items, unlocks by grade, and touches nothing else", async () => {
-  for (const technique of ["shrine", "boogie_woogie", "limitless"]) for (let grade = 0; grade <= 4; grade++) {
+  for (const technique of ["shrine", "boogie_woogie", "projection", "limitless"]) for (let grade = 0; grade <= 4; grade++) {
     const { W, p, st } = await solo({ grade }); await W.run(150); p.inv.setItem(20, new W.mc.ItemStack("minecraft:diamond_sword")); if (technique === "limitless") W.state.setTechnique(p.$h, "shrine");
     W.abilities.changeTechnique(p.$h, technique); await W.run(8); assert.equal(st().technique, technique); assert.ok(toastSeen(W, p, "technique"));
     const own = MOVES.filter((k) => TECHNIQUE_OF[k] === technique); assert.deepEqual(MOVES.filter((k) => countItem(p, item(k))), own.slice(0, grade + 1), `${technique} at grade ${grade}`);
@@ -43,19 +43,20 @@ test("technique: survives leaving, and the chosen one decides what a new grade u
 // ---------------------------------------------------------------- the rules of every move
 
 /** Something for each move to work on, so that a refusal means what the test says. */
-async function ready(key, grade) { const s = await caster(TECHNIQUE_OF[key], { grade }); dummy(s.W, 3); s.W.spawn("minecraft:cow", { x: 3, y: 64, z: 4 }); await s.W.run(2); return s; }
+async function ready(key, grade) { const s = await caster(TECHNIQUE_OF[key], { grade }); dummy(s.W, 3); s.W.spawn("minecraft:cow", { x: 3, y: 64, z: 4 }); await s.W.run(60); /* the greeting is over */ s.W.resetLogs(); return s; }
 for (const key of MOVES) test(`${key}: locked below its grade, refused without energy, then a cooldown that ends`, async () => {
   const probe = await solo(); const { gradeIndex, ce, cooldown } = probe.W.config.MOVES[key]; const need = ce || key === "infinity";
   if (gradeIndex > 0) { const { W, p, st } = await ready(key, gradeIndex - 1); const before = st().ce; W.use(p, item(key)); await W.run(8); assert.ok(toastSeen(W, p, "locked")); assert.ok(st().ce >= before); assert.equal(st().casting, null); assert.equal(W.$.damage.length, 0); clean(W); }
   if (need) { const { W, p, st } = await ready(key, gradeIndex); st().ce = key === "infinity" ? 0 : need - 1; W.use(p, item(key)); await W.run(1); assert.equal(st().casting, null); await W.run(7); assert.ok(toastSeen(W, p, "no_ce")); assert.ok(!(st().cooldowns[key] > W.tick), "a refused cast starts no cooldown"); assert.equal(st().infinity, false); assert.equal(W.$.damage.length, 0); clean(W); }
   if (key === "infinity") return;
   const s = await ready(key, gradeIndex); const { W, p, st } = s; assert.equal(await cast(s, key), ce); let start = W.tick;
+  if (key === "freeze_frame") { await W.run(24); start = st().cooldowns[key] - cooldown; } // the cooldown starts when the picture is over
   if (key === "pebble") { await W.run(12); assert.equal(await cast(s, key), 0); start = W.tick; } // the cooldown starts with the swap
-  await W.run(20); assert.equal(await cast(s, key, { run: 8 }), 0, "charged for nothing"); assert.ok(toastSeen(W, p, "cooldown", start), "says why"); assert.ok(p.getItemCooldown(item(key)) > 0, "the hotbar shows it");
+  await W.run(Math.min(20, cooldown / 2)); assert.equal(await cast(s, key, { run: Math.min(8, cooldown / 4) }), 0, "charged for nothing"); assert.equal(toastSeen(W, p, "cooldown", start), cooldown > 20, "says why, unless the rest is over before it could be read"); assert.ok(p.getItemCooldown(item(key)) > 0, "the hotbar shows it");
   while (W.tick < start + cooldown - 2) await W.run(1); const before = st().cooldowns[key]; await cast(s, key); assert.equal(st().cooldowns[key], before, "ready too early"); assert.equal(await cast(s, key), ce, "not ready again"); await W.run(120); clean(W);
 });
 test("friends: with PvP off nothing here hurts, pushes or slows another player; with PvP on it does", async () => {
-  for (const pvp of [false, true]) for (const [key, sneak] of [["blue"], ["red"], ["purple"], ["dismantle"], ["dismantle", true], ["cleave"], ["spiderweb"], ["fuga"]]) {
+  for (const pvp of [false, true]) for (const [key, sneak] of [["blue"], ["red"], ["purple"], ["dismantle"], ["dismantle", true], ["cleave"], ["spiderweb"], ["fuga"], ["frame_run"], ["top_speed"]]) {
     const s = await caster(TECHNIQUE_OF[key]); const { W, p, st } = s; const friend = await W.join("Nobara", { x: .5, y: 64, z: 3.5 }); friend.maxHp = friend.hp = 1000; W.mc.world.gameRules.pvp = pvp; await W.run(30); W.resetLogs();
     await cast(s, key, { sneak, run: 80 }); const label = `${key}${sneak ? " (sneaking)" : ""}, PvP ${pvp ? "on" : "off"}`; const hurt = full(W, friend).length > 0; assert.equal(hurt, pvp, label);
     if (!pvp) { assert.equal(friend.hp, 1000, label); assert.equal(W.$.impulses.filter((i) => i.id === friend.id).length, 0, label); assert.equal(friend.effects.size, 0, label); } assert.equal(p.hp, 20, `${label}: the caster hurt himself`); assert.equal(st().casting, null); clean(W);
@@ -63,10 +64,10 @@ test("friends: with PvP off nothing here hurts, pushes or slows another player; 
 });
 test("friends: no Black Flash on them with PvP off", async () => { const s = await solo(); const v = await s.W.join("Megumi", { x: .5, y: 64, z: 2.5 }); s.W.mc.world.gameRules.pvp = false; await combo(s, v); assert.equal(s.st().blackFlashes, 0); clean(s.W); });
 test("your own tamed wolf is safe from every move", async () => {
-  for (const key of ["blue", "red", "purple", "dismantle", "cleave", "spiderweb", "fuga"]) { const s = await caster(TECHNIQUE_OF[key]); const w = s.W.spawn("minecraft:wolf", { x: .5, y: 64, z: 3 }); w.owner = s.p; await cast(s, key, { run: 80 }); assert.equal(full(s.W, w).length, 0, key); clean(s.W); }
+  for (const key of ["blue", "red", "purple", "dismantle", "cleave", "spiderweb", "fuga", "frame_run", "freeze_frame", "top_speed"]) { const s = await caster(TECHNIQUE_OF[key]); const w = s.W.spawn("minecraft:wolf", { x: .5, y: 64, z: 3 }); w.owner = s.p; await cast(s, key, { run: 80 }); assert.equal(full(s.W, w).length, 0, key); clean(s.W); }
 });
 test("a cast ends with its caster: dying, leaving or changing dimension stops it, and nothing stays behind", async () => {
-  for (const [key, sneak] of [["purple"], ["fuga"], ["dismantle", true], ["spiderweb"], ["blue"], ["pebble"]]) for (const how of ["die", "leave", "changeDim"]) {
+  for (const [key, sneak] of [["purple"], ["fuga"], ["dismantle", true], ["spiderweb"], ["blue"], ["pebble"], ["frame_run"], ["freeze_frame"], ["missing_frame"], ["top_speed"]]) for (const how of ["die", "leave", "changeDim"]) {
     const s = await caster(TECHNIQUE_OF[key]); const { W, p, st } = s; await W.join("Witness", { x: 20, y: 64, z: -20 }); await W.run(30); const idle = W.mc.timerCount().intervals, far = dummy(W, 6); await cast(s, key, { sneak, run: 1 }); const mineNow = st(); const t = W.tick;
     how === "changeDim" ? W.changeDim(p, "nether") : W[how](p); await W.run(1); const label = `${key} and ${how}`; const later = W.tick; await W.run(260);
     assert.ok(!dealtTo(W, far, later + 1).length, `${label}: still cutting`); assert.equal(mineNow.casting, null, `${label}: still casting`); for (const type of ["jjk:pebble", "jjk:fuga_arrow", "jjk:blue_orb_max", "jjk:void"]) assert.equal(mine(W, type).length, 0, `${label}: ${type} is left`); assert.equal(W.mc.timerCount().intervals, idle, `${label}: a loop keeps running`); assert.ok(later >= t); clean(W);

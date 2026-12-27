@@ -137,7 +137,7 @@ for (const key of Object.keys(CONFIG.PARTICLE_LEVELS ?? {})) need(`jjk.settings.
 // ---------------------------------------------------------------- PNG
 const pngs = new Map();
 /** Largest side per kind of texture, from the contract. Particle sheets hold many frames; every creature has the same grain, so big ones need more. */
-const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/void/, 1024], [/^textures\/entity\/(latchkey|ganesha)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman)/, 128], [/^textures\/ui\/jjk_hud\//, 768], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
+const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/(void|palace)/, 1024], [/^textures\/entity\/(latchkey|ganesha)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman|held_frame_run)/, 128], [/^textures\/ui\/jjk_hud\//, 768], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
 const particleBytes = inDir(RP, "textures/particle", ".png").reduce((n, f) => n + statSync(f).size, 0); if (particleBytes > 420 * 1024) err(null, `particle textures total ${(particleBytes / 1024).toFixed(0)} KB, budget 420 KB`);
 for (const f of files.filter((x) => x.endsWith(".png"))) {
   let p; try { p = PNG.sync.read(readFileSync(f)); } catch (e) { err(f, `unreadable PNG: ${e.message}`); continue; }
@@ -260,8 +260,8 @@ for (const id of Object.keys(sd)) if (!usedSounds.has(id) && !modelSounds.has(id
 
 // ---------------------------------------------------------------- leftovers and size
 /** The HUD puts the names of its pictures together from what the script sends, e.g. 'h' and the step of the health bar. Every such name has to have its picture. */
-{ const steps = (k, n) => [...Array(n).keys()].map((i) => `${k}${String(i).padStart(n > 10 ? 2 : 1, "0")}`), moves = [0, 1, 2].flatMap((t) => [0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3, 4].map((s) => `b${t}${m}${s}`)));
-  const want = new Set(["press", ...moves, ...steps("h", 41), ...steps("g", 41), ...steps("c", 41), ...steps("m", 21), ...steps("f", 5), ...steps("k", 5), ...steps("t", 3), ...steps("s", 5), ...[0, 1, 2, 3].map((s) => `bmx${s}`)]);
+{ const steps = (k, n) => [...Array(n).keys()].map((i) => `${k}${String(i).padStart(n > 10 ? 2 : 1, "0")}`), moves = [0, 1, 2, 3].flatMap((t) => [0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3, 4].map((s) => `b${t}${m}${s}`)));
+  const want = new Set(["press", ...moves, ...steps("h", 41), ...steps("g", 41), ...steps("c", 41), ...steps("m", 21), ...steps("f", 5), ...steps("k", 5), ...steps("t", 4), ...steps("s", 8), ...[0, 1, 2, 3].map((s) => `bmx${s}`)]);
   for (const n of want) tex(`textures/ui/jjk_hud/${n}`, join(RP, "ui/jjk_hud.json")); }
 for (const [, s] of allStrings) if (/^textures\//.test(s)) usedTex.add(`${s.replace(/\.png$/, "")}.png`);
 for (const [f, s] of allStrings) { const n = /^(jjk_\w+)(\.png)?$/.exec(s)?.[1]; if (n && !itemTex[n]) { if (existsSync(join(RP, `textures/items/${n}.png`))) usedTex.add(`textures/items/${n}.png`); else err(f, `icon ${n} does not exist`); } }

@@ -18,6 +18,8 @@ const PLAYERS = [
   ["half way", { grade: 2, technique: "shrine", journal: { "jjk:flyhead": 120, "jjk:lurker": 0, "jjk:mimic": 3 } }],
   ["at the end, in creative", { grade: 4, technique: "boogie_woogie", journal: { "jjk:flyhead": 999, "jjk:lurker": 999, "jjk:mimic": 999, "jjk:slit_woman": 999, "jjk:latchkey": 999, "jjk:ganesha": 999 }, creative: true }],
   ["at the end with a domain", { grade: 4, technique: "limitless", journal: { "jjk:slit_woman": 1, "jjk:latchkey": 1, "jjk:ganesha": 1 } }],
+  ["the longest names", { grade: 4, technique: "projection", journal: { "jjk:slit_woman": 1, "jjk:latchkey": 1, "jjk:ganesha": 1 } }],
+  ["the longest names before their grade", { grade: 2, technique: "projection", journal: {} }],
   ["somebody new", { grade: 0, technique: "", journal: {} }],
 ];
 for (const [who, { grade, technique, journal, creative }] of PLAYERS) test(`screens: every page fits into the small window on every screen for ${who}`, async () => {
