@@ -66,7 +66,7 @@
           "flipbook": {
             "base_UV": [
               0,
-              128
+              160
             ],
             "size_UV": [
               64,
@@ -87,9 +87,9 @@
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
             "0.00": "#00FFFFFF",
-            "0.25": "#80FFFFFF",
-            "0.50": "#52FFFFFF",
-            "0.75": "#24FFFFFF",
+            "0.25": "#8CFFFFFF",
+            "0.50": "#5CFFFFFF",
+            "0.75": "#29FFFFFF",
             "1.00": "#00FFFFFF"
           }
         }

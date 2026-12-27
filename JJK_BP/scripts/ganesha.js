@@ -22,12 +22,15 @@ import * as fx from "./ganesha_fx.js";
  * @property {number} gates how often the Narrow Gate has opened
  * @property {number} seen when a player was near for the last time
  * @property {number} fought when it last gave or took a blow
- * @property {boolean} risen the ground has already broken for it
+ * @property {boolean} risen the air has already torn for it
  * @property {boolean} walking what the entity file does while nothing else is going on
  * @property {Vector3} spot where it stood when it last got on
  * @property {number} since and when that was
  * @property {string | undefined} archer who hurt it from far away
  * @property {number} turns how often in a row it had to turn after its prey
+ * @property {Vector3} trod where it was a tick ago
+ * @property {number} went how far it has walked since it put its last foot down
+ * @property {number} foot which one that was: 1 the right one, -1 the left one
  */
 /** @typedef {import("./brain.js").Mind<Memory>} Mind */
 /** @typedef {{ from: Vector3, way: Vector3, long: number, floor: number[] }} Path a straight way, with the height of the ground at every block of it */
@@ -35,7 +38,7 @@ import * as fx from "./ganesha_fx.js";
 const TYPE = "jjk:ganesha";
 /** Moods of the entity file the script has to know. */
 const CALM = 0, RISING = 1;
-/** Nothing throws it off here: the charge goes on, the eye does not blink, and while it kneels it is open anyway. */
+/** Nothing throws it off here: the charge goes on, its hands do not let go of the gap, and while it kneels it is open anyway. */
 const STEADY = ["procession", "gate", "kneel"];
 
 // ---------------------------------------------------------------- small things
@@ -138,7 +141,7 @@ function pointOn({ from, way, floor }, gone) {
 
 /**
  * Between two attacks: the entity file brings it closer, and it stops before it stands inside its prey. Where that walk does not get on,
- * the arms carry it straight ahead for a moment.
+ * it is moved straight ahead for a moment.
  * @param {Mind} mind @param {Player} prey @param {number} now
  */
 function goOn(mind, prey, now) {
@@ -170,6 +173,21 @@ function goOn(mind, prey, now) {
     length: slice,
   });
   mind.last = last; // walking is no attack
+}
+
+/** Every foot it puts down is heard. The clip `walk` counts its way in the same measure, two steps a round, so the two stay together. @param {Mind} mind */
+function tread(mind) {
+  const { entity, data } = mind;
+  if (!isAlive(entity)) return;
+  const at = entity.location;
+  const way = flat(at, data.trod);
+  data.trod = at;
+  if (way > 1) return; // no step: it was set there
+  data.went += way;
+  if (data.went < K.walk.step) return;
+  data.went -= K.walk.step;
+  data.foot = -data.foot;
+  if (!isDoing(mind, "procession")) fx.tread(entity.dimension, add(at, rightOf(facing(entity)), 0.55 * data.foot));
 }
 
 /** It turns like a door. @param {Mind} mind @param {Vector3} at */
@@ -215,9 +233,8 @@ function procession(mind, path) {
         turnTo(entity, add(from, way));
         fx.brace(dimension, from, way, long, width, tell);
       },
-      [`6-${tell - 4}`]: (tick) => {
-        if (tick % 7 === 0) fx.dig(dimension, from, way);
-      },
+      14: () => fx.dig(dimension, from, way),
+      20: () => fx.dig(dimension, from, way),
       [tell]: () => {
         entity.triggerEvent("jjk:charge");
         fx.setOff(dimension, from, way);
@@ -393,7 +410,7 @@ function axe(mind, at) {
   });
 }
 
-/** Drop: the arms let go, and the idol falls. @param {Mind} mind */
+/** Drop: one foot goes up, and comes down with the whole weight on it. @param {Mind} mind */
 function drop(mind) {
   const { entity } = mind;
   const { dimension } = entity;
@@ -432,7 +449,7 @@ function raise(dimension, type, at, yaw, event) {
 }
 
 /**
- * The third eye opens. Great hands stand round the arena and come down where players stand; three seals on the ring end it.
+ * It tears the air open with its bare hands. Great hands stand round the arena and come down where players stand; three seals on the ring end it.
  * @param {Mind} mind
  */
 function gate(mind) {
@@ -527,9 +544,9 @@ function gate(mind) {
         fx.heldBack(dimension, player.location);
         continue;
       }
-      const stone = fallen.find(({ at }) => flat(at, player.location) < solid.radius && Math.abs(at.y - player.location.y) < 2);
-      if (!stone) continue;
-      const out = heading(stone.at, player.location);
+      const palm = fallen.find(({ at }) => flat(at, player.location) < solid.radius && Math.abs(at.y - player.location.y) < 2);
+      if (!palm) continue;
+      const out = heading(palm.at, player.location);
       safely(() => player.applyKnockback({ x: out.x * solid.force, z: out.z * solid.force }, 0));
     }
   };
@@ -540,7 +557,7 @@ function gate(mind) {
     event: "jjk:open",
     steps: {
       0: () => fx.gateShut(dimension, middle),
-      [eye]: () => fx.gateOpen(dimension, add({ ...middle, y: middle.y + eyeAt.up }, facing(entity), eyeAt.ahead), facing(entity)),
+      [eye]: () => fx.gateOpen(dimension, add({ ...middle, y: middle.y + eyeAt.up }, facing(entity), eyeAt.ahead)),
       [`2-${open}`]: (tick) => {
         if (tick % 2 === 0 && ring.length < hands) raiseHand();
       },
@@ -571,7 +588,7 @@ function gate(mind) {
 /** All seals are broken: this is the moment to strike. @param {Mind} mind */
 function kneel(mind) {
   const { entity } = mind;
-  perform(mind, { name: "kneel", event: "jjk:kneel", steps: { 0: () => fx.kneel(entity.dimension, entity.location) }, length: K.gate.kneel });
+  perform(mind, { name: "kneel", event: "jjk:kneel", steps: { 0: () => fx.kneel(entity.dimension, entity.location, facing(entity)) }, length: K.gate.kneel });
 }
 
 // ---------------------------------------------------------------- what it does next
@@ -621,7 +638,7 @@ function attack(mind, prey, ahead) {
   return name !== undefined;
 }
 
-/** Nobody is left to stand in its way: it goes a little aside and lets itself down into the ground. @param {Mind} mind */
+/** Nobody is left to stand in its way: it goes a little aside, and back through a tear in the air. @param {Mind} mind */
 function leave(mind) {
   const { entity } = mind;
   const { dimension } = entity;
@@ -637,7 +654,7 @@ function leave(mind) {
       },
       [walk]: () => {
         entity.triggerEvent("jjk:sink");
-        fx.sink(dimension, entity.location);
+        fx.sink(dimension, entity.location, facing(entity));
       },
     },
     length: walk + sink,
@@ -648,7 +665,7 @@ function leave(mind) {
   });
 }
 
-/** It comes to a player: the ground trembles and a bell sounds far away, twice, and then it climbs out. @param {Player} player */
+/** It comes to a player: the ground trembles and a bell sounds far away, twice, and then it steps out of the air. @param {Player} player */
 function come(player) {
   const { least, most, half, height, tries, tolls, rise, within } = K.coming;
   const { dimension } = player;
@@ -671,10 +688,11 @@ export function registerGanesha() {
       const now = system.currentTick;
       const share = healthShare(entity);
       /** @type {Memory} */
-      const memory = { gates: K.gate.at.filter((at) => share <= at).length, seen: now, fought: now, risen: false, walking: false, spot: entity.location, since: now, archer: undefined, turns: 0 };
+      const memory = { gates: K.gate.at.filter((at) => share <= at).length, seen: now, fought: now, risen: false, walking: false, spot: entity.location, since: now, archer: undefined, turns: 0, trod: entity.location, went: 0, foot: -1 };
       return memory;
     },
     always(mind, now) {
+      tread(mind);
       if (mind.doing || now >= mind.restUntil || mind.entity.getProperty("jjk:mood") !== CALM) return;
       const [near] = preyOf(mind);
       if (near) goOn(mind, near, now);
@@ -684,7 +702,7 @@ export function registerGanesha() {
       const mood = entity.getProperty("jjk:mood");
       if (mood === RISING && !data.risen) {
         data.risen = true;
-        fx.rise(entity.dimension, entity.location);
+        fx.rise(entity.dimension, entity.location, facing(entity));
       }
       if (mood !== CALM) return; // the entity file brings it back by itself
       const prey = preyOf(mind);

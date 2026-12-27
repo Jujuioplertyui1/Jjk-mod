@@ -168,9 +168,9 @@ test("it announces itself, comes only by night to level ground, and goes when no
 test("effects: on the floor, inside the budget, still there on Low; and a whole fight stays light", async () => {
   const at = { x: .5, y: 65, z: 6 }, way = { x: 0, y: 0, z: 1 };
   const calls = (W, p) => { const d = p.dim.$h; return {
-    omen: [d, at, 0], rise: [d, at], sink: [d, at], brace: [d, at, way, 14, 3, 30], dig: [d, at, way], setOff: [d, at, way], rush: [d, at, way], thrown: [d, at], wedged: [d, at, way], sweepTell: [d, at, way, 4, 14], sweep: [d, at, way, 4], tollTell: [d, at, 9, 20], toll: [d, at, 9, 18], tollDust: [d, at, 5],
-    nooseTell: [d, at, way, 12, .9, 12], rope: [d, at, { x: .5, y: 66, z: 16 }], caught: [d, at], axeTell: [d, at, way, 5, 1.5, 20], axe: [d, at, way, 5], dropTell: [d, at, 4, 24], drop: [d, at, 4], gateShut: [d, at], gateOpen: [d, at, way], handRises: [d, at], sealRises: [d, at], sealShows: [d, at], sealBreaks: [d, at],
-    slamTell: [d, at, 2, 20], slam: [d, at, 2], heldBack: [d, at], gateCloses: [d, at, 12], kneel: [d, at], fallApart: [d, at, way], gateBreathes: [d, at] }; };
+    omen: [d, at, 0], rise: [d, at, way], sink: [d, at, way], tread: [d, at], brace: [d, at, way, 14, 3, 30], dig: [d, at, way], setOff: [d, at, way], rush: [d, at, way], thrown: [d, at], wedged: [d, at, way], sweepTell: [d, at, way, 4, 14], sweep: [d, at, way, 4], tollTell: [d, at, 9, 20], toll: [d, at, 9, 18], tollDust: [d, at, 5],
+    nooseTell: [d, at, way, 12, .9, 12], rope: [d, at, { x: .5, y: 66, z: 16 }], caught: [d, at], axeTell: [d, at, way, 5, 1.5, 20], axe: [d, at, way, 5], dropTell: [d, at, 4, 24], drop: [d, at, 4], gateShut: [d, at], gateOpen: [d, at], handRises: [d, at], sealRises: [d, at], sealShows: [d, at], sealBreaks: [d, at],
+    slamTell: [d, at, 2, 20], slam: [d, at, 2], heldBack: [d, at], gateCloses: [d, at, 12], kneel: [d, at, way], fallApart: [d, at, way], gateBreathes: [d, at] }; };
   await checkEffects("ganesha_fx", calls); await checkEffectsAnywhere("ganesha_fx", calls);
   const { W, p, e } = await met({ far: 5, only: ATTACKS, seed: 5 }), g = gauge(W); for (let i = 0; i < 2400; i++) { if (i === 900) e.hp = 140; p.hp = 20; if (i % 200 === 0) p.loc = { x: e.loc.x, y: 64, z: e.loc.z - 3 - (i % 600) / 100 }; await W.run(1); } const peak = g.peak("Yuji"); process.stdout.write(`# ganesha: at most ${Math.round(peak)} live particles in a fight\n`); assert.ok(peak < 110, `${peak} live`); clean(W);
 });

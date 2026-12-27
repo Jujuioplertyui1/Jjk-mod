@@ -169,7 +169,7 @@ test("her chunk unloads: a fight stays a fight, a question starts again", async 
 const EFFECTS = (W) => {
   const h = W.ov.$h, at = { x: .5, y: 65, z: 5 }, way = { x: 0, y: 0, z: -1 };
   const flying = (args) => ({ *[Symbol.iterator]() { let m; try { m = W.spawn(SHEARS, { x: .5, y: 65, z: 5 }).$h; } catch { /* nobody is there to load the chunk */ } yield* args(m); }, map(f) { return [...this].map(f); } }); // a fresh pair for every call: they do not live long
-  return { arrive: [h, at], heel: [h, at], asks: [h, at, way], unmask: [h, at, way], puzzled: [h, at], takes: [h, at, way], crack: [h, at], scream: [h, at, way], open: [h, at], snip: [h, at, way], wound: [h, at, way], apart: [h, at], behind: [h, at, way, S.snip.reach, S.step.width, S.step.tell], aims: [h, at, way, 12, S.throw.width, S.throw.tell], shears: [h, at, way],
+  return { arrive: [h, at], heel: [h, at], asks: [h, at, way], domain: [h, at, { x: .5, y: 65, z: 1 }, 0], unmask: [h, at, way], puzzled: [h, at], takes: [h, at, way], crack: [h, at], scream: [h, at, way], open: [h, at], snip: [h, at, way], wound: [h, at, way], apart: [h, at], behind: [h, at, way, S.snip.reach, S.step.width, S.step.tell], aims: [h, at, way, 12, S.throw.width, S.throw.tell], shears: [h, at, way],
     carry: flying((m) => [m, { x: .5, y: 65, z: 4.2 }, 0]), sticks: flying((m) => [h, m, at]), returns: flying((m) => [h, m, at]), caught: [h, at, way], lost: flying((m) => [m]), draws: [h, at, way, S.cuts.length, S.cuts.width, S.cuts.tell, 1], cut: [h, at, way, S.cuts.length], drops: [h, at], fades: [h, at], falls: [h, at, { x: .5, y: 64, z: 1 }] };
 };
 test("slit_woman_fx: budgets", () => checkEffects("slit_woman_fx", EFFECTS));

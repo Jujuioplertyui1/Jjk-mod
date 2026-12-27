@@ -4,10 +4,23 @@
     "description": {
       "identifier": "jjk:ganesha_ruin",
       "materials": { "default": "entity_emissive_alpha" },
-      "textures": { "default": "textures/entity/ganesha" },
+      "textures": {
+        "default": "textures/entity/ganesha",
+        "dim": "textures/entity/ganesha_dim",
+        "gone1": "textures/entity/ganesha_gone1",
+        "gone2": "textures/entity/ganesha_gone2",
+        "gone3": "textures/entity/ganesha_gone3",
+        "gone4": "textures/entity/ganesha_gone4",
+        "gone5": "textures/entity/ganesha_gone5"
+      },
       "geometry": { "default": "geometry.jjk.ganesha" },
       "animations": { "ruin": "animation.jjk.ganesha.ruin" },
-      "scripts": { "initialize": ["variable.shown = 1.0;"], "pre_animation": [], "scale": "variable.shown", "animate": ["ruin"] },
+      "scripts": {
+        "initialize": ["variable.shown = 1.0;", "variable.skin = 0.0;"],
+        "pre_animation": ["variable.skin = query.life_time < 2.35 ? 0.0 : (query.life_time < 3.35 ? 1.0 : math.min(6.0, 2.0 + math.floor((query.life_time - 3.35) / 0.34)));"],
+        "scale": "variable.shown",
+        "animate": ["ruin"]
+      },
       "render_controllers": ["controller.render.jjk.ganesha_ruin"]
     }
   }

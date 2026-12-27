@@ -1,11 +1,11 @@
-/** Effects of the Mimic: dry wood, spit, teeth. The one bright thing is the false emerald. Every attack is heard before it lands. */
+/** Effects of the Mimic: splinters of oak, spit, teeth. The one bright thing is an amber glint. Every attack is heard before it lands. */
 import { at, breakGround, emit, extra, floorUnder, later, safe, shake, sound, up, warnLane, warnRing } from "./fx_kit.js";
 
 /** @typedef {import("@minecraft/server").Vector3} Vector3 */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 
-/** Height of the open mouth when it stands on its hands, and of the shut lid, in blocks. */
-const MOUTH = 1.15;
+/** Height of the open mouth, where the tongue comes out, and of the slit under the shut lid, in blocks. */
+const MOUTH = 0.8;
 const LID = 0.6;
 
 /** Dust in the colour of the floor. @param {Dimension} dim @param {Vector3} loc @param {number} s @param {number} [share] */
@@ -29,6 +29,11 @@ export function creak(dim, loc) {
     sound(dim, "mimic_creak", loc, 1.2);
     for (const wait of [3, 8]) later(wait, () => extra(dim, "mimic_breath", up(loc, LID), { s: 1 }));
   });
+}
+
+/** It was looking out, and the lid is down again just before somebody has turned round. @param {Dimension} dim @param {Vector3} loc */
+export function tock(dim, loc) {
+  safe(() => sound(dim, "mimic_tock", loc, 0.8));
 }
 
 /** Jaws shut. @param {Dimension} dim @param {Vector3} loc where they meet @param {number} [s] */
@@ -61,7 +66,7 @@ export function shriek(dim, loc) {
   });
 }
 
-/** It comes down on its back. @param {Dimension} dim @param {Vector3} loc */
+/** It comes down on its lid. @param {Dimension} dim @param {Vector3} loc */
 export function thump(dim, loc) {
   safe(() => {
     sound(dim, "mimic_slam", loc, 1, 0.9);
@@ -70,15 +75,15 @@ export function thump(dim, loc) {
   });
 }
 
-/** Fingers that find no hold. @param {Dimension} dim @param {Vector3} loc */
+/** It rocks on its lid like a beetle on its back, and the tongue slaps the floor. @param {Dimension} dim @param {Vector3} loc */
 export function flail(dim, loc) {
   safe(() => {
-    sound(dim, "mimic_scrape", loc, 0.7, 1.35);
-    extra(dim, "mimic_spit", up(loc, 0.9), { s: 0.8, share: 0.6 });
+    sound(dim, "mimic_flail", loc, 0.9);
+    extra(dim, "mimic_spit", up(loc, 0.4), { s: 0.8, share: 0.6 });
   });
 }
 
-/** The villager comes off it in rags. @param {Dimension} dim @param {Vector3} loc */
+/** The villager bursts at the seams. @param {Dimension} dim @param {Vector3} loc */
 export function unmask(dim, loc) {
   safe(() => {
     sound(dim, "mimic_rip", loc, 1);
@@ -100,7 +105,7 @@ export function aim(dim, loc, way, length, width, ticks) {
 export function lash(dim, loc, way, far, hit) {
   safe(() => {
     sound(dim, "mimic_lash", at(loc, way, far * 0.4), 1.3);
-    const tip = at(up(loc, 1), way, far);
+    const tip = at(up(loc, MOUTH), way, far);
     emit(dim, "mimic_glint", tip, { s: hit ? 1.3 : 0.8, front: 0.4 });
     if (hit) emit(dim, "mimic_spit", tip, { s: 1 });
     for (const share of [0.35, 0.65]) extra(dim, "mimic_spit", at(up(loc, MOUTH), way, far * share), { s: 0.5, share: 0.5 });
@@ -175,7 +180,7 @@ export function gulp(dim, item, loc) {
 export function cough(dim, loc, way) {
   safe(() => {
     sound(dim, "mimic_choke", loc, 1);
-    const mouth = at(up(loc, MOUTH + 0.2), way, 0.4);
+    const mouth = at(up(loc, MOUTH), way, 0.6);
     emit(dim, "mimic_spit", mouth, { s: 1 });
     extra(dim, "mimic_glint", mouth, { s: 0.6, front: 0.3 });
   });
@@ -189,11 +194,12 @@ export function spit(dim, loc) {
   });
 }
 
-/** Daylight: it folds up and is gone. @param {Dimension} dim @param {Vector3} loc */
+/** Daylight: the ground takes it, with one more look round from under the lid. @param {Dimension} dim @param {Vector3} loc */
 export function fade(dim, loc) {
   safe(() => {
     sound(dim, "mimic_breath", loc, 0.7, 0.8);
     dust(dim, loc, 0.8, 0.6);
-    extra(dim, "curse_wisp", up(loc, 0.5));
+    later(15, () => sound(dim, "mimic_tock", loc, 0.8, 0.85));
+    later(17, () => dust(dim, loc, 0.7, 0.5));
   });
 }

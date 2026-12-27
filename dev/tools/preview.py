@@ -11,8 +11,13 @@ Clips are named without the prefix `animation.jjk.<model>.`; several joined with
 player sees from that many blocks away), or yaw/pitch/blocks such as 30/15/4. --night = cave light: only the glow stands out. --set gives Molang
 values (v.x, q.x). --only / --hide take bone names with everything below them. --texture, --model and --anims take paths for anything unusual.
 --sheet prints the texture itself, enlarged. Without --out the picture goes to dev/out/<model>.png (not in git).
+
+An entity of several models, or one that borrows textures of the game (the Mimic: chest and villager), is put together the way its client entity
+and its render controllers say, with the visibility that --set gives it: --set "q.property('jjk:guise')=1" shows the villager. The game's own
+files are not in this repository: dev/tools/standin holds our drawings of them, --game <folder> takes real ones (a folder like the game's resource pack).
 """
 import argparse
+import fnmatch
 import json
 import math
 import re
@@ -27,6 +32,14 @@ from creature_kit import flipx, turn, unit  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RP = ROOT / "JJK_RP"
+STANDIN = ROOT / "dev" / "tools" / "standin"
+GAME_FILES = [STANDIN]  # where textures of the game itself are looked for; --game puts a folder in front
+GAME_CLIPS = {  # what the game's villagers do, in our own words, for whoever borrows their clips
+    "animation.villager.general": {"loop": True, "bones": {"arms": {"position": [0, -1, -1], "rotation": [-43, 0, 0]}}},
+    "animation.villager.move": {"loop": True, "anim_time_update": "query.modified_distance_moved", "bones": {
+        "leg0": {"rotation": ["math.cos(query.anim_time * 38.0) * 40.0", 0, 0]}, "leg1": {"rotation": ["math.cos(query.anim_time * 38.0) * -40.0", 0, 0]}}},
+    "animation.common.look_at_target": {"loop": True, "bones": {"head": {"rotation": ["query.target_x_rotation", "query.target_y_rotation", 0]}}},
+}
 
 # ================================================================ a small Molang
 
@@ -134,13 +147,114 @@ class Molang:
 GAME = "(the game)"  # what the game does to the whole body, on top of our bones
 
 
+def art(path):
+    """The picture behind a texture name of a client entity: ours from the pack, one of the game from --game or drawn by us."""
+    for folder in (RP, *GAME_FILES):
+        for end in (".png", ".tga"):
+            if (folder / f"{path}{end}").exists():
+                return np.array(Image.open(folder / f"{path}{end}").convert("RGBA"))
+    raise SystemExit(f"{path} is neither in our pack nor in {', '.join(map(str, GAME_FILES))}")
+
+
+def described(name):
+    """The client entity of a model when it takes more than one model and our own textures to draw it, else None."""
+    file = RP / "entity" / f"{name}.entity.json"
+    if not file.exists():
+        return None
+    d = json.loads(file.read_text())["minecraft:client_entity"]["description"]
+    ours = all((RP / f"{t}{end}").exists() for t in d["textures"].values() for end in (".png",))
+    return None if len(d["geometry"]) == 1 and ours else d
+
+
+def started(d, values):
+    """Molang with the variables an entity has after its own scripts ran once. What the caller gives wins."""
+    molang = Molang(values)
+    given = dict(molang.values)
+    for text in d.get("scripts", {}).get("initialize", []) + d.get("scripts", {}).get("pre_animation", []):
+        for line in filter(None, (part.strip() for part in text.split(";"))):
+            name, _, value = line.partition("=")
+            molang.values[molang.full(name.strip())] = molang(value.strip())
+            molang.values.update(given)
+    molang.missing.clear()
+    return molang
+
+
+def pick(text, kind, table, arrays, molang):
+    """What `Texture.a`, `q.x ? Texture.a : Texture.b` or `Array.some[q.y]` stands for."""
+    found = re.fullmatch(r"\s*array\.(\w+)\[(.+)\]\s*", text, re.I)
+    if found:
+        line = next(v for k, v in arrays.items() if k.lower() == f"array.{found[1]}".lower())
+        return pick(line[int(molang(found[2])) % len(line)], kind, table, arrays, molang)
+    names = [n.lower() for n in table]
+    return list(table.values())[int(molang(re.sub(rf"\b{kind}\.(\w+)", lambda m: str(names.index(m[1].lower())), text, flags=re.I)))]
+
+
+def assembled(d, values):
+    """An entity of several models and textures as one: (bones, texture, its size, molang), drawn the way its render controllers say."""
+    molang = started(d, values)
+    controllers = {k: v for f in sorted((RP / "render_controllers").glob("*.json")) for k, v in json.loads(f.read_text())["render_controllers"].items()}
+    models = {g["description"]["identifier"]: g for f in sorted((RP / "models").rglob("*.json")) for g in json.loads(f.read_text()).get("minecraft:geometry", [])}
+    sheets, seen = {}, {}  # per model: one picture of all its layers, and the bones that show
+    for entry in d["render_controllers"]:
+        name, when = (entry, 1) if isinstance(entry, str) else next(iter(entry.items()))
+        c, arrays = controllers[name], {}
+        for group in controllers[name].get("arrays", {}).values():
+            arrays.update(group)
+        if not molang(when):
+            continue
+        model = pick(c["geometry"], "geometry", d["geometry"], arrays, molang)
+        shown = {b["name"]: True for b in models[model]["bones"]}
+        for rule in c.get("part_visibility", []):
+            for pattern, value in rule.items():
+                on = value if isinstance(value, bool) else bool(molang(value))
+                shown.update({b: on for b in shown if fnmatch.fnmatch(b.lower(), pattern.lower())})
+        shown = {b for b, on in shown.items() if on}
+        if not shown:
+            continue
+        layers = [art(pick(t, "texture", d["textures"], arrays, molang)) for t in c["textures"]]
+        px = layers[0]
+        if any("masked" in pick(next(iter(m.values())), "material", d["materials"], arrays, molang) for m in c["materials"]):
+            # as the game does with villagers: a cut-out pixel of the second texture that has a colour shows the first one
+            px = np.where((layers[1][..., :3].any(2) & (layers[1][..., 3] < 255))[..., None], layers[0], layers[1])
+        if model in sheets:
+            assert shown == seen[model], f"{name}: two layers of one model that show different bones"
+            on = px[..., 3] > 127
+            sheets[model] = np.where(on[..., None], px, sheets[model])
+        else:
+            sheets[model], seen[model] = px, shown
+    wide = max(px.shape[1] for px in sheets.values())
+    texture, bones, below = np.zeros((sum(px.shape[0] for px in sheets.values()), wide, 4), np.uint8), {}, 0
+    for model, px in sheets.items():
+        texture[below:below + px.shape[0], :px.shape[1]] = px
+        size = models[model]["description"]
+        kx, ky = px.shape[1] / size["texture_width"], px.shape[0] / size["texture_height"]
+        for b in models[model]["bones"]:
+            mine = bones.setdefault(b["name"], {k: v for k, v in b.items() if k != "cubes"} | {"cubes": []})
+            for key, other in (("pivot", [0, 0, 0]), ("rotation", [0, 0, 0]), ("parent", None)):
+                assert mine.get(key, other) == b.get(key, other), f"the models of {d['identifier']} disagree about the {key} of {b['name']}"
+            for cube in b.get("cubes", []) if b["name"] in seen[model] else []:
+                uv = {face: {"uv": [u * kx, v * ky + below], "uv_size": [w * kx, h * ky]} for face, (u, v, w, h) in faces(cube, *cube["size"]).items()}
+                mine["cubes"].append({**{k: v for k, v in cube.items() if k != "mirror"}, "uv": uv})
+        below += px.shape[0]
+    return bones, texture, (texture.shape[1], texture.shape[0]), molang
+
+
 class Model:
-    def __init__(self, path, texture, which=None):
-        geos = json.loads(Path(path).read_text())["minecraft:geometry"]
-        geo = next(g for g in geos if which in (None, g["description"]["identifier"]))
-        self.bones = {b["name"]: b for b in geo["bones"]}
-        self.size = geo["description"]["texture_width"], geo["description"]["texture_height"]
-        self.texture = np.array(Image.open(texture).convert("RGBA"))
+    def __init__(self, path, texture, which=None, values=None):
+        """`values`: Molang names, for an entity that shows different parts at different times."""
+        path, texture = Path(path), Path(texture)
+        name = path.name.removesuffix(".geo.json")
+        d = described(name) if (which, path, texture) == (None, RP / "models" / "entity" / f"{name}.geo.json", RP / "textures" / "entity" / f"{name}.png") else None
+        self.scripts = {}  # variables its own scripts set
+        if d:
+            self.bones, self.texture, self.size, molang = assembled(d, values or {})
+            self.scripts = molang.values
+        else:
+            geos = json.loads(path.read_text())["minecraft:geometry"]
+            geo = next(g for g in geos if which in (None, g["description"]["identifier"]))
+            self.bones = {b["name"]: b for b in geo["bones"]}
+            self.size = geo["description"]["texture_width"], geo["description"]["texture_height"]
+            self.texture = np.array(Image.open(texture).convert("RGBA"))
         self.order = []
         for name in self.bones:
             line = []
@@ -428,8 +542,11 @@ def main():
     ap.add_argument("--anims")
     ap.add_argument("--columns", type=int, default=0)
     ap.add_argument("--sheet", action="store_true")
+    ap.add_argument("--game", metavar="folder", help="real files of the game, for a check with your own eyes only")
     ap.add_argument("--out")
     a = ap.parse_args()
+    if a.game:
+        GAME_FILES.insert(0, Path(a.game))
     out = Path(a.out) if a.out else ROOT / "dev" / "out" / f"{a.name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     texture = Path(a.texture) if a.texture else RP / "textures" / "entity" / f"{a.name}.png"
@@ -444,13 +561,18 @@ def main():
         flat.convert("RGB").save(out)
         print(out)
         return
-    model = Model(a.model or RP / "models" / "entity" / f"{a.name}.geo.json", texture, a.geometry)
+    values = dict(s.rsplit("=", 1) for s in a.set)
+    model = Model(a.model or RP / "models" / "entity" / f"{a.name}.geo.json", texture, a.geometry, values)
     anims = Path(a.anims) if a.anims else RP / "animations" / f"{a.name}.animation.json"
     clips = {}
     if anims.exists():
         for name, clip in json.loads(anims.read_text())["animations"].items():
             clips[name] = clips[name.removeprefix(f"animation.jjk.{a.name}.")] = clip
-    molang = Molang(dict(s.split("=") for s in a.set))
+    if d := described(a.name):  # clips it borrows from another model or from the game, under the names it gives them
+        known = GAME_CLIPS | {k: v for folder in (GAME_FILES[0], RP) for f in sorted((folder / "animations").glob("*.json")) for k, v in json.loads(re.sub(r"(?m)//.*$", "", f.read_text()))["animations"].items()}
+        clips = {short: known[full] for short, full in d["animations"].items() if full in known} | clips
+    molang = Molang(values)
+    molang.values = model.scripts | molang.values
     shown = model.below(set(a.only.split(","))) if a.only else set(model.order)
     shown -= model.below(set(a.hide.split(","))) if a.hide else set()
     views = a.view.split(",") if a.view else (["three"] if a.poses else ["front", "right", "back", "three"])

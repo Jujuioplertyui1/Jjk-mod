@@ -17,6 +17,7 @@ import { add, bodyCentre, canSee, clearDistance, dot, length, safely, sub, times
 /**
  * @typedef {object} Memory
  * @property {number} creepAt the next hop, if nobody looks
+ * @property {number} seenAt the last time somebody looked at it, or it moved
  * @property {number} lightAt when it looks at the sky again
  * @property {Map<string, number>} backs who has their back to it, and since when
  * @property {number} sawPrey the last tick it saw somebody worth chasing
@@ -37,6 +38,11 @@ const WAYS = [{ x: 0, y: 0, z: 1 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: -1 }
 /** Where a copy may end up, seen from the real one. */
 const ROUND = [[2, 0], [2, 2], [0, 2], [-2, 2], [-2, 0], [-2, -2], [0, -2], [2, -2]];
 const UP = { x: 0, y: 0.5, z: 0 };
+/** Its open body, in blocks above the ground: where the jaws meet, where the tongue flies, where the eyes sit in the lid. A villager bites from higher up. */
+const HEIGHT = { jaws: 0.65, tongue: 0.8, eyes: 1, man: 0.95 };
+/** What a villager can wear, as the client entity lists it: trades (0 is none) and lands, these in the order of the game's own mark_variant. */
+const TRADES = 5;
+const LANDS = 7;
 
 /** @param {Entity} mimic */
 const moodOf = (mimic) => Number(mimic.getProperty("jjk:mood") ?? 0);
@@ -56,6 +62,12 @@ const roll = ([least, most]) => Math.floor(between(least, most + 1));
 /** Exactly on the grid, square to the walls, as a chest stands. @param {Entity} mimic @param {Vector3} at @param {number} [yaw] */
 function sit(mimic, at, yaw = Math.round(mimic.getRotation().y / 90) * 90) {
   mimic.teleport(at, { rotation: { x: 0, y: yaw }, keepVelocity: false });
+}
+
+/** In the middle of its block, and a chest also square to the walls. A villager may turn as he likes. @param {Entity} mimic */
+function isInPlace(mimic) {
+  const turns = mimic.getRotation().y / 90;
+  return flat(cell(mimic.location), mimic.location) < 0.02 && (isMan(mimic) || Math.abs(turns - Math.round(turns)) < 0.01);
 }
 
 /** A body that stands square from its first tick on, whatever its own start made of it. @param {Dimension} dimension @param {string} type @param {Vector3} at @param {number} yaw */
@@ -97,7 +109,7 @@ function nextCell({ dimension, location }, goal) {
 
 /** One block nearer. The moment somebody looks it is a chest again, on the nearer of the two blocks. @param {Mimic} mind @param {Vector3} to */
 function creep(mind, to) {
-  const { entity } = mind;
+  const { entity, data } = mind;
   const { dimension, location: from } = entity;
   const { ticks } = MIMIC.creep;
   act(mind, {
@@ -114,6 +126,7 @@ function creep(mind, to) {
     stop() {
       if (!isAlive(entity)) return;
       sit(entity, flat(entity.location, from) < flat(entity.location, to) ? from : to);
+      data.seenAt = system.currentTick;
       entity.triggerEvent("jjk:settle");
     },
   });
@@ -122,6 +135,20 @@ function creep(mind, to) {
 /** Under open sky by day. In a cave it waits. @param {Entity} mimic */
 function isInDaylight({ dimension, location }) {
   return dimension.id === "minecraft:overworld" && dimension.getSkyLightLevel(add(location, UP)) > MIMIC.day.sky;
+}
+
+/**
+ * A chest that is sure nobody looks lifts its lid by two fingers and looks out. Whoever turns round just sees it shut, or only hears it.
+ * @param {Mimic} mind @param {boolean} isCompany somebody is near @param {number} now
+ */
+function peer({ entity, data }, isCompany, now) {
+  if (isMan(entity)) return;
+  const isSafe = isCompany && !isLookedAt(entity);
+  if (!isSafe) data.seenAt = now;
+  const dares = isSafe && now - data.seenAt >= MIMIC.peek.after;
+  if (dares === (entity.getProperty("jjk:peek") === 1)) return;
+  entity.setProperty("jjk:peek", dares ? 1 : 0);
+  if (!dares) fx.tock(entity.dimension, entity.location);
 }
 
 /** @param {Mimic} mind @param {number} now */
@@ -146,6 +173,7 @@ function lurk(mind, now) {
       return;
     }
   }
+  peer(mind, near.length > 0, now);
   if (now < data.creepAt || near.length === 0) return;
   if (isLookedAt(entity)) {
     data.creepAt = now + MIMIC.creep.shy;
@@ -153,7 +181,7 @@ function lurk(mind, now) {
   }
   data.creepAt = now + between(MIMIC.creep.every[0], MIMIC.creep.every[1]);
   const home = cell(entity.location);
-  if (flat(home, entity.location) > 0.02) sit(entity, home); // something moved it
+  if (!isInPlace(entity)) sit(entity, home); // something moved it
   else if (flat(near[0].location, home) > MIMIC.creep.near) {
     const to = nextCell(entity, near[0].location);
     if (to) creep(mind, to);
@@ -162,7 +190,7 @@ function lurk(mind, now) {
 
 // ---------------------------------------------------------------- caught, or catching
 
-/** Up on its hands, and after somebody. @param {Mimic} mind */
+/** Wide open, and after somebody. @param {Mimic} mind */
 function wake(mind) {
   if (!isAlive(mind.entity)) return;
   const now = system.currentTick;
@@ -179,7 +207,7 @@ function unmask(mimic) {
 /** Whoever stands before the open jaws when they shut. @param {Entity} mimic @param {{ damage: number, reach: number, arc: number, push: number, lift: number }} bite */
 function chomp(mimic, { damage, reach, arc, push, lift }) {
   const { dimension, location } = mimic;
-  fx.jaws(dimension, add(location, { ...times(facing(mimic), 1.1), y: 0.9 }));
+  fx.jaws(dimension, add(location, { ...times(facing(mimic), 1.1), y: isMan(mimic) ? HEIGHT.man : HEIGHT.jaws }));
   for (const victim of victimsNear(dimension, location, reach)) {
     if (isBefore(mimic, victim.location, arc)) strike(mimic, victim, damage, { push, lift });
   }
@@ -245,7 +273,7 @@ function grip(mind, player) {
   });
 }
 
-/** The act is over: it shrieks, lands on its back and flails. Every blow counts half again meanwhile. @param {Mimic} mind */
+/** The act is over: it shrieks, lands on its lid and rocks there like a beetle. Every blow counts half again meanwhile. @param {Mimic} mind */
 function found(mind) {
   const { entity } = mind;
   const { dimension } = entity;
@@ -338,7 +366,7 @@ function lash(mind, prey) {
   const { dimension, location } = entity;
   const T = MIMIC.tongue;
   const way = heading(location, prey.location);
-  const far = clearDistance(dimension, add(location, { x: 0, y: 1, z: 0 }), way, T.far);
+  const far = clearDistance(dimension, add(location, { x: 0, y: HEIGHT.tongue, z: 0 }), way, T.far);
   const mouth = add(location, times(way, T.jaws.ahead));
   const hold = () => entity.setRotation({ x: 0, y: yawOf(way) }); // the lane was promised, so it keeps to it
   data.tongueAt = system.currentTick + T.length + between(T.every[0], T.every[1]);
@@ -363,7 +391,7 @@ function lash(mind, prey) {
       },
       [T.jaws.hit]: () => {
         const { radius, damage, push, lift } = T.jaws;
-        fx.jaws(dimension, add(mouth, { x: 0, y: 0.8, z: 0 }), 1.2);
+        fx.jaws(dimension, add(mouth, { x: 0, y: HEIGHT.jaws, z: 0 }), 1.2);
         for (const victim of victimsNear(dimension, mouth, radius)) strike(entity, victim, damage, { push, lift });
       },
     },
@@ -386,7 +414,7 @@ function fight(mind, now) {
     lick(mind, treat);
     return;
   }
-  const eyes = add(entity.location, { x: 0, y: 1.2, z: 0 });
+  const eyes = add(entity.location, { x: 0, y: HEIGHT.eyes, z: 0 });
   const prey = preyNear(entity, MIMIC.sight).find((player) => canSee(entity.dimension, eyes, bodyCentre(player)));
   if (prey) {
     data.sawPrey = now;
@@ -413,6 +441,7 @@ function sneakOff(mind, now) {
   if (gone < walk || !isRoomy(dimension, home, 0, 2) || (gone < patience && isLookedAt(entity))) return;
   entity.triggerEvent("jjk:hide");
   sit(entity, home);
+  data.seenAt = now;
   fx.slam(dimension, home);
   data.creepAt = now + between(MIMIC.creep.every[0], MIMIC.creep.every[1]);
 }
@@ -460,7 +489,7 @@ function onBow(from, to, u) {
 }
 
 /**
- * It slams shut, two copies slide out of it, and the three swap places. The real one breathes, and its eye peeks.
+ * It slams shut, two copies slide out of it, and the three swap places. The real one breathes, and the lid lifts with it.
  * Whoever hits it now has it on its back; whoever hits a copy is bitten; if nobody dares, it comes out behind them.
  * @param {Mimic} mind @returns {boolean} there was room for it
  */
@@ -576,17 +605,24 @@ function findFront(dimension, at, asMan) {
   return from[Math.floor(Math.random() * from.length)];
 }
 
+/** He wears what people wear here, and has some trade or none. @param {Entity} mimic @param {Entity} neighbour */
+function dress(mimic, neighbour) {
+  mimic.setProperty("jjk:land", Math.min(LANDS - 1, neighbour.getComponent("minecraft:mark_variant")?.value ?? 0));
+  mimic.setProperty("jjk:trade", roll([0, TRADES - 1]));
+  mimic.triggerEvent("jjk:dress");
+}
+
 /** It arrives where nobody looks: as a chest, or where people live as one of them. @param {Player} player */
 export function plant(player) {
   const { dimension } = player;
   const { near, chance } = MIMIC.village;
   const at = findStage(player, { height: 2, unseen: true });
   if (!at) return false;
-  const asMan = Math.random() < chance && dimension.getEntities({ families: ["villager"], location: at, maxDistance: near, closest: 1 }).length > 0;
-  const front = findFront(dimension, at, asMan);
+  const neighbour = Math.random() < chance ? dimension.getEntities({ families: ["villager"], location: at, maxDistance: near, closest: 1 })[0] : undefined;
+  const front = findFront(dimension, at, neighbour !== undefined);
   if (!front) return false;
   const mimic = place(dimension, TYPE, at, yawOf(front));
-  if (asMan) mimic.triggerEvent("jjk:dress");
+  if (neighbour) dress(mimic, neighbour);
   return true;
 }
 
@@ -597,7 +633,7 @@ export function registerMimic() {
       const now = system.currentTick;
       if (isDisguised(entity)) sit(entity, cell(entity.location));
       return {
-        creepAt: now + between(MIMIC.creep.first[0], MIMIC.creep.first[1]), lightAt: now + MIMIC.day.every, backs: new Map(),
+        creepAt: now + between(MIMIC.creep.first[0], MIMIC.creep.first[1]), seenAt: now, lightAt: now + MIMIC.day.every, backs: new Map(),
         sawPrey: now, leftAt: now, tongueAt: now, fullUntil: 0, held: undefined, copies: [],
       };
     },

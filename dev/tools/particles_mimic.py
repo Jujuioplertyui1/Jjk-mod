@@ -1,5 +1,5 @@
 """
-Particles of the Mimic: dry wood, old cloth, spit and teeth, all in the dull colours of the chest. The one bright thing is the false emerald.
+Particles of the Mimic: splinters of oak, scraps of a villager's robe, pink spit, ivory teeth. The one bright thing is an amber glint, like its eyes.
 Sent by JJK_BP/scripts/mimic_fx.js.
 """
 import math
@@ -77,12 +77,13 @@ def drool(t, u, v, seed):
     return heat
 
 
-PALETTES = {"mimic_bone": [(.1, "#2B2719", .9), (.32, "#8E8663", 1), (.5, "#D6CCA4", 1), (.78, "#F6F0D6", 1)],
-            "mimic_wood": [(.1, "#1D1A13", 1), (.3, "#3F3829", 1), (.6, "#6B5F48", 1), (.9, "#A09370", 1)],
-            "mimic_cloth": [(.1, "#1F1915", 1), (.2, "#4B3D32", 1), (.42, "#6A5847", 1), (.68, "#8A7560", 1)],
-            "mimic_spit": [(.08, "#4A5238", .5), (.3, "#98A277", .75), (.62, "#CDD6AE", .9), (.98, "#F6F9E4", 1)]}
+PALETTES = {"mimic_bone": [(.1, "#3A2616", .9), (.32, "#A08255", 1), (.5, "#E2CF9F", 1), (.78, "#FFFAEA", 1)],
+            "mimic_wood": [(.1, "#2B1D0E", 1), (.3, "#5E4320", 1), (.6, "#97702F", 1), (.9, "#C49A54", 1)],
+            "mimic_cloth": [(.1, "#241813", 1), (.2, "#4A3226", 1), (.42, "#6B4B3A", 1), (.68, "#8E6B56", 1)],
+            "mimic_spit": [(.08, "#7A3A44", .5), (.3, "#D98088", .75), (.62, "#F3BEC0", .9), (.98, "#FFF3F1", 1)],
+            "mimic_amber": [(.1, "#7A3D0C", .7), (.24, "#C8761A", 1), (.44, "#F0A030", 1), (.66, "#FFD07A", 1), (.84, "#FFF6E0", 1)]}
 SHEETS = {"mimic": [("chomp", chomp, "mimic_bone", 611, 64), ("cry", cry, "mimic_bone", 617, 64), ("sliver_a", sliver, "mimic_wood", 631, 32), ("sliver_b", sliver, "mimic_wood", 641, 32),
-                    ("rag", rag, "mimic_cloth", 643, 32), ("drool", drool, "mimic_spit", 647, 32), ("glint", glint, "acid", 0, 32)]}
+                    ("rag", rag, "mimic_cloth", 643, 32), ("drool", drool, "mimic_spit", 647, 32), ("glint", glint, "mimic_amber", 0, 32)]}
 
 
 def build():
@@ -95,7 +96,7 @@ def build():
     p("mimic_rag", 10, f"1.0 + {R1} * 0.7", f"{S} * (0.11 + {R2} * 0.1)", "mimic/rag", alpha(1, 1, 1, .9, 0), box([.2, .55, .2], "outwards"), f"1.5 + {R4} * 2.5", fps=9, loop=True, lit=True,
       motion={"linear_acceleration": [0, -4.5, 0], "linear_drag_coefficient": 2.4})
     p("mimic_glint", 1, .45, f"0.36 * {S}", "mimic/glint")
-    p("mimic_breath", 3, f"0.9 + {R1} * 0.4", f"(0.1 + 0.16 * variable.k) * {S}", "soft/puff", grad((0, "#AEB59A", 0), (.25, "#AEB59A", .45), (1, "#8F957F", 0)), box([.4, .02, .4]), .12, curves=GROW,
+    p("mimic_breath", 3, f"0.9 + {R1} * 0.4", f"(0.1 + 0.16 * variable.k) * {S}", "soft/puff", grad((0, "#E3C9C2", 0), (.25, "#E3C9C2", .45), (1, "#B79A94", 0)), box([.4, .02, .4]), .12, curves=GROW,
       spin=ANY, lit=True, motion={"linear_acceleration": [0, .3, 0]})
     p("mimic_puff", 8, f"0.55 + {R4} * 0.5", f"{S} * (0.24 + {R2} * 0.2)", "soft/puff", DUST + ["variable.a"], disc(f"0.5 * {S}", surface=True), f"{S} * (1.4 + {R1} * 1.8)", lit=True,
       curves={"a": curve([.85, .7, .4, 0])}, motion={"linear_acceleration": [0, .5, 0], "linear_drag_coefficient": 3.2})

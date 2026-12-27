@@ -1,4 +1,4 @@
-"""Sounds of the Slit-Mouthed Woman: narrow heels, wet hair, cloth, and old shears. How it works is written in sound_kit.py and make_sounds.py."""
+"""Sounds of the Slit-Mouthed Woman: narrow heels, long hair, cloth that tears, and tailor's shears. How it works is written in sound_kit.py and make_sounds.py."""
 from sound_kit import *  # noqa: F403
 
 STREET = ((200, -10), (900, 0), (3200, -9))  # an empty road at night
@@ -62,13 +62,14 @@ def slit_woman_hum(i, v):
 
 
 def slit_woman_unmask(i, v):
-    """A thread gives, cloth slides over skin, and something wet opens."""
+    """A thread gives, one strip of bandage tears and then the next, and something wet opens."""
     d = 1.3
-    threads = joints(d, (.42, 5, .06, .025, -2))
-    pull = rush(line(d, (0, .8), (.55, .9), (.85, 1.7), (d, 1)), (900, -10), (2600, 0), (7000, -8)) * lev(d, (0, -44), (.45, -18), (.62, -6), (.82, 0), (.95, -20), (d, -60))
+    threads = joints(d, (.4, 4, .05, .02, -2))
+    rip = lambda long, fast: tearing(long, line(long, (0, 260), (long * .8, 900 * fast), (long, 300)), (0, 26), (long, 60 * fast)) * lev(long, (0, -16), (long * .3, -4), (long * .8, 0), (long, -34))
+    pull = rush(line(d, (0, .8), (.55, .9), (.85, 1.7), (d, 1)), (900, -10), (2600, 0), (7000, -8)) * lev(d, (0, -46), (.4, -24), (.5, -10), (.66, -24), (.78, -8), (.95, -24), (d, -60))
     lips = bubbles(.45, 34, ((0, 420), (.45, 700)), ((0, 1200), (.45, 2400)), (1.6, 2.8)) * lev(.45, (0, -12), (.12, 0), (.45, -34))
     sigh = murmur(.5, hz(.5, (0, 238), (.5, 176)), lev(.5, (0, -34), (.12, 0), (.5, -50)), (0, 700, 1300, 2500), (1, 520, 1000, 2300), breath=2)
-    return space(stack((0, -2, pull), (0, -6, threads), (.86, -3, lips), (.82, -6, sigh)), ((24, -18),), .3, -18, STREET, pad=.15)
+    return space(stack((0, -12, pull), (0, -9, threads), (.45, -2, rip(.19, 1)), (.77, 0, rip(.13, 1.4)), (.87, -4, lips), (.86, -7, sigh)), ((24, -18),), .3, -18, STREET, pad=.15)
 
 
 def slit_woman_sweet(i, v):

@@ -40,7 +40,7 @@
       "minecraft:particle_appearance_billboard": {
         "size": [
           "0.07 + variable.particle_random_2 * 0.09",
-          "0.02"
+          "0.018"
         ],
         "facing_camera_mode": "lookat_direction",
         "uv": {
@@ -64,9 +64,9 @@
         "color": {
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
-            "0.00": "#FFFBF8E8",
-            "0.60": "#E6DCD4B0",
-            "1.00": "#00A39A78"
+            "0.00": "#FFF6F9FB",
+            "0.60": "#E6B9C2CC",
+            "1.00": "#0074808C"
           }
         }
       }

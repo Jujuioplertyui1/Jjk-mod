@@ -1,30 +1,87 @@
 {
   "format_version": "1.8.0",
   "render_controllers": {
-    "controller.render.jjk.mimic": {
-      "geometry": "Geometry.default",
+    "controller.render.jjk.mimic_chest": {
+      "rebuild_animation_matrices": true,
+      "geometry": "Geometry.chest",
       "materials": [
-        { "*": "Material.default" }
+        { "*": "Material.wood" }
       ],
       "textures": [
-        "Texture.default"
+        "Texture.chest"
       ],
       "part_visibility": [
-        { "*": true },
-        { "man*": "query.property('jjk:guise') == 1.0" }
+        { "*": "variable.box" },
+        { "hollow*": false }
+      ]
+    },
+    "controller.render.jjk.mimic": {
+      "rebuild_animation_matrices": true,
+      "geometry": "Geometry.flesh",
+      "materials": [
+        { "*": "Material.flesh" }
+      ],
+      "textures": [
+        "Texture.flesh"
+      ],
+      "part_visibility": [
+        { "*": "variable.box" },
+        { "man_*": "variable.fold < 1.0" }
+      ]
+    },
+    "controller.render.jjk.mimic_man": {
+      "rebuild_animation_matrices": true,
+      "geometry": "Geometry.man",
+      "materials": [
+        { "*": "Material.villager" }
+      ],
+      "textures": [
+        "Texture.villager"
+      ],
+      "part_visibility": [
+        { "*": "variable.fold < 1.0" }
+      ]
+    },
+    "controller.render.jjk.mimic_man_clothes": {
+      "rebuild_animation_matrices": true,
+      "arrays": {
+        "textures": {
+          "Array.lands": ["Texture.plains", "Texture.desert", "Texture.jungle", "Texture.savanna", "Texture.snow", "Texture.swamp", "Texture.taiga"],
+          "Array.trades": ["Texture.unskilled", "Texture.leatherworker", "Texture.toolsmith", "Texture.weaponsmith", "Texture.stonemason"]
+        }
+      },
+      "geometry": "Geometry.man",
+      "materials": [
+        { "*": "variable.trade == 0.0 ? Material.villager : Material.clothes" }
+      ],
+      "textures": [
+        "Array.lands[variable.land]",
+        "Array.trades[variable.trade]"
+      ],
+      "part_visibility": [
+        { "*": "variable.fold < 1.0" }
+      ]
+    },
+    "controller.render.jjk.mimic_man_badge": {
+      "rebuild_animation_matrices": true,
+      "geometry": "Geometry.man",
+      "materials": [
+        { "*": "Material.villager" }
+      ],
+      "textures": [
+        "Texture.badge"
+      ],
+      "part_visibility": [
+        { "*": "variable.fold < 1.0 && variable.trade != 0.0" }
       ]
     },
     "controller.render.jjk.mimic_shell": {
-      "geometry": "Geometry.default",
+      "geometry": "Geometry.chest",
       "materials": [
-        { "*": "Material.default" }
+        { "*": "Material.wood" }
       ],
       "textures": [
-        "Texture.default"
-      ],
-      "part_visibility": [
-        { "*": true },
-        { "man*": false }
+        "Texture.chest"
       ]
     }
   }

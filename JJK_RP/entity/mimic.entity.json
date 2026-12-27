@@ -4,23 +4,50 @@
     "description": {
       "identifier": "jjk:mimic",
       "materials": {
-        "default": "entity_emissive_alpha"
+        "wood": "entity_alphatest",
+        "flesh": "entity_emissive_alpha",
+        "villager": "villager_v2",
+        "clothes": "villager_v2_masked"
       },
       "textures": {
-        "default": "textures/entity/mimic"
+        "chest": "textures/entity/chest/normal",
+        "flesh": "textures/entity/mimic",
+        "villager": "textures/entity/villager2/villager",
+        "plains": "textures/entity/villager2/biomes/biome_plains",
+        "desert": "textures/entity/villager2/biomes/biome_desert",
+        "jungle": "textures/entity/villager2/biomes/biome_jungle",
+        "savanna": "textures/entity/villager2/biomes/biome_savanna",
+        "snow": "textures/entity/villager2/biomes/biome_snow",
+        "swamp": "textures/entity/villager2/biomes/biome_swamp",
+        "taiga": "textures/entity/villager2/biomes/biome_taiga",
+        "badge": "textures/entity/villager2/levels/level_stone",
+        "unskilled": "textures/entity/villager2/professions/unskilled",
+        "leatherworker": "textures/entity/villager2/professions/leatherworker",
+        "toolsmith": "textures/entity/villager2/professions/toolsmith",
+        "weaponsmith": "textures/entity/villager2/professions/weaponsmith",
+        "stonemason": "textures/entity/villager2/professions/stonemason"
       },
       "geometry": {
-        "default": "geometry.jjk.mimic"
+        "chest": "geometry.jjk.mimic_chest",
+        "flesh": "geometry.jjk.mimic",
+        "man": "geometry.jjk.mimic_man"
       },
       "animations": {
+        "general": "animation.villager.general",
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.villager.move",
         "sit": "animation.jjk.mimic.sit",
+        "peek": "animation.jjk.mimic.peek",
         "man_idle": "animation.jjk.mimic.man_idle",
+        "man_fold": "animation.jjk.mimic.man_fold",
         "shuffle": "animation.jjk.mimic.shuffle",
         "reveal": "animation.jjk.mimic.reveal",
         "man_reveal": "animation.jjk.mimic.man_reveal",
         "snap": "animation.jjk.mimic.snap",
         "idle": "animation.jjk.mimic.idle",
+        "play": "animation.jjk.mimic.play",
         "walk": "animation.jjk.mimic.walk",
+        "haul": "animation.jjk.mimic.haul",
         "bite": "animation.jjk.mimic.bite",
         "tongue": "animation.jjk.mimic.tongue",
         "shut": "animation.jjk.mimic.shut",
@@ -39,31 +66,61 @@
           "variable.seed = math.random(0.0, 60.0);",
           "variable.mood = 0.0;",
           "variable.man = 0.0;",
+          "variable.trade = 0.0;",
+          "variable.land = 0.0;",
           "variable.t = 0.0;",
           "variable.walk = 0.0;",
           "variable.gait = 0.0;",
           "variable.watch = 0.0;",
           "variable.reach = 3.0;",
-          "variable.hit = 0.0;"
+          "variable.hit = 0.0;",
+          "variable.rise = 0.0;",
+          "variable.fold = 1.0;",
+          "variable.box = 1.0;",
+          "variable.peek = 0.0;",
+          "variable.smile = 0.0;",
+          "variable.game = 0.0;"
         ],
         "pre_animation": [
           "variable.mood = query.property('jjk:mood');",
           "variable.man = query.property('jjk:guise');",
+          "variable.trade = query.property('jjk:trade');",
+          "variable.land = query.property('jjk:land');",
           "variable.t = query.life_time + variable.seed;",
-          "variable.walk = variable.walk + query.ground_speed * query.delta_time / 1.5;",
+          "variable.walk = variable.walk + query.ground_speed * query.delta_time / (variable.mood == 6.0 ? 1.25 : 3.3333);",
           "variable.gait = variable.gait + (math.clamp(query.ground_speed * 0.9, 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 9.0);",
           "variable.watch = variable.watch + ((variable.mood == 3.0 || variable.mood == 6.0 ? 1.0 : 0.0) - variable.watch) * math.min(1.0, query.delta_time * 10.0);",
-          "variable.reach = query.property('jjk:reach') * 0.516 + 0.097;",
-          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
+          "variable.reach = query.property('jjk:reach') * 0.4444 - 0.0722;",
+          "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);",
+          "variable.rise = variable.mood == 2.0 ? variable.rise + query.delta_time : 0.0;",
+          "variable.fold = variable.man == 1.0 ? (variable.rise > 1.15 ? 1.0 : 0.0) : math.min(1.0, variable.fold + query.delta_time / 0.3);",
+          "variable.box = variable.man == 0.0 || variable.rise > 0.55;",
+          "variable.peek = variable.peek + math.clamp((variable.mood == 0.0 && variable.man == 0.0 ? query.property('jjk:peek') : 0.0) - variable.peek, query.delta_time * -12.0, query.delta_time * 2.0);",
+          "variable.smile = math.clamp((4.5 - query.distance_from_camera) / 2.1, 0.0, 1.0);",
+          "variable.game = math.mod(math.floor(variable.t / 6.0), 3.0) == 2.0;"
         ],
-        "animate": ["body", { "look": "variable.watch * query.is_alive" }, { "hurt": "variable.hit > 0.0 && variable.mood > 1.0 && query.is_alive" }]
+        "animate": [
+          "body",
+          { "general": "variable.fold < 1.0" },
+          { "look_at_target": "variable.man == 1.0 && variable.mood < 2.0" },
+          { "move": "variable.man == 1.0 && variable.mood < 2.0 ? query.modified_move_speed : 0.0" },
+          { "man_idle": "variable.fold < 1.0" },
+          { "man_fold": "variable.man == 0.0 && variable.fold < 1.0" },
+          { "peek": "variable.peek > 0.0" },
+          { "look": "variable.watch * query.is_alive" },
+          { "hurt": "variable.hit > 0.0 && variable.mood > 1.0 && query.is_alive" }
+        ]
       },
       "render_controllers": [
-        "controller.render.jjk.mimic"
+        "controller.render.jjk.mimic_chest",
+        "controller.render.jjk.mimic",
+        "controller.render.jjk.mimic_man",
+        "controller.render.jjk.mimic_man_clothes",
+        "controller.render.jjk.mimic_man_badge"
       ],
       "spawn_egg": {
-        "base_color": "#594F3B",
-        "overlay_color": "#C8F04A"
+        "base_color": "#A5742E",
+        "overlay_color": "#D98088"
       }
     }
   }

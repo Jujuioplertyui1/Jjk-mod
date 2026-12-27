@@ -202,8 +202,19 @@ def mimic_death(i, v):
 
 
 def mimic_step(i, v):
-    """A palm, and then the nails."""
-    return stack((0, 0, thud(.08, (150, 138)[i], 80, .05, 1.6)), (0, -6, snap(1.5, (300, 0), (1200, -4), (3500, -14))), (.018, -8, joints(.07, (0, 3, .012, .016, 0))))
+    """A heavy box comes down on its edge. The lid claps, and the teeth are late."""
+    return stack((0, 0, thud(.13, (178, 164)[i], 74, .09, 1.4)), (0, -4, knock((150, 138)[i], .13, 3)), ((.03, .036)[i], -13, joints(.1, (0, 4, .016, .02, 0))))
+
+
+def mimic_tock(i, v):
+    """A lid that comes down in a hurry and wants nobody to hear it."""
+    return stack((0, 0, knock(205, .1, 2)), (.018, -12, knock(232, .07)))
+
+
+def mimic_flail(i, v):
+    """It rocks on its lid, and a wet tongue slaps the floor."""
+    slap = stack((0, 0, blub(190, 1.6, 1.4)), (0, -3, snap(2, (400, 0), (1600, -3), (4200, -10))), (.012, -10, bubbles(.12, 34, ((0, 260), (.12, 210)), ((0, 760), (.12, 460)))))
+    return stack((0, 0, slap), (.03, -5, knock(158, .12)))
 
 
 # event = (takes, loudness of its loudest 100 ms in dB, blocks it carries[, blocks within which it is at full strength])
@@ -211,9 +222,9 @@ SOUNDS = dict(
     mimic_scrape=(2, -17.5, 20), mimic_creak=(1, -14.5, 24, 3), mimic_jaws=(2, -12.5, 24), mimic_worry=(1, -17, 16), mimic_shriek=(1, -11.5, 32, 3), mimic_slam=(1, -12.5, 28),
     mimic_rip=(1, -14, 20), mimic_load=(1, -14.5, 24, 3), mimic_lash=(1, -12.5, 24), mimic_slide=(1, -14.5, 24), mimic_breath=(1, -20, 14), mimic_crumble=(1, -14, 24),
     mimic_gulp=(1, -15, 16), mimic_choke=(2, -15, 20), mimic_spit=(1, -16, 16), mimic_ambient=(3, -18, 16), mimic_wind=(1, -16, 16), mimic_hurt=(2, -13.5, 24),
-    mimic_death=(1, -13, 24), mimic_step=(2, -24, 12))
+    mimic_death=(1, -13, 24), mimic_step=(2, -19, 16), mimic_tock=(1, -20, 14), mimic_flail=(1, -17, 16))
 # nothing above 10 kHz in these: they are stored at half the rate
-DULL = {"mimic_scrape", "mimic_creak", "mimic_worry", "mimic_load", "mimic_slide", "mimic_breath", "mimic_ambient", "mimic_choke", "mimic_wind", "mimic_step", "mimic_death"}
+DULL = {"mimic_scrape", "mimic_creak", "mimic_worry", "mimic_load", "mimic_slide", "mimic_breath", "mimic_ambient", "mimic_choke", "mimic_wind", "mimic_step", "mimic_death", "mimic_tock", "mimic_flail"}
 # What the game plays by itself: event = (sound, volume, lowest and highest pitch)
 VOICES = {"mimic_shell": {"hurt": None, "death": None}, "mimic": {"ambient": ("mimic_ambient", .7, .9, 1.1), "attack.strong": ("mimic_wind", .9, .95, 1.1), "attack": ("mimic_jaws", .9, .9, 1.1),
-                    "hurt": ("mimic_hurt", .85, .92, 1.12), "death": ("mimic_death", 1, .95, 1.05), "step": ("mimic_step", .5, .85, 1.15)}}
+                    "hurt": ("mimic_hurt", .85, .92, 1.12), "death": ("mimic_death", 1, .95, 1.05), "step": ("mimic_step", .7, .9, 1.1)}}

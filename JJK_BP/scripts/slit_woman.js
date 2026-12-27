@@ -34,7 +34,7 @@ import { toast } from "./ui.js";
  * @property {boolean} again she has already stood in their way a second time
  * @property {number} doubts answers that were neither yes nor no
  * @property {boolean} rage
- * @property {boolean} bare the mask is off
+ * @property {boolean} bare the bandage is off
  * @property {symbol | undefined} question the one that is being asked
  * @property {boolean} shown it is on their screen right now
  * @property {number} hold she does not ask before this tick
@@ -222,7 +222,7 @@ function pose(mind, player) {
 /**
  * The question. Nobody can hurt the other while it stands: her entity file sees to it, and the guard at the end of this file.
  * She or the player can be gone after every wait, and then `question` is not hers any more.
- * @param {Mind} mind @param {Player} player @param {boolean} [bare] the second one, without the mask
+ * @param {Mind} mind @param {Player} player @param {boolean} [bare] the second one, without the bandage
  */
 async function ask(mind, player, bare = false) {
   const { entity, data } = mind;
@@ -238,7 +238,7 @@ async function ask(mind, player, bare = false) {
 
   const shown = system.currentTick;
   let answer = await answerOf(mind, player, bare);
-  // with the mask off she will not be put off: she waits until the other screen is closed, but not for ever
+  // with a bare mouth she will not be put off: she waits until the other screen is closed, but not for ever
   for (let left = S.silence; bare && answer === "busy" && left > 0 && stands(); left -= 10) {
     await system.waitTicks(10);
     if (stands()) answer = await answerOf(mind, player, bare);
@@ -332,7 +332,7 @@ function thank(player) {
   toast(player, "jjk.toast.grade_up", [GRADES[getState(player).gradeIndex].id], "epic");
 }
 
-/** Dawn, or nobody left to ask. If the mask is off, she puts it back on first. @param {Mind} mind */
+/** Dawn, or nobody left to ask. If her mouth is bare, she wraps it up first. @param {Mind} mind */
 function goodbye(mind) {
   const { entity, data } = mind;
   hush(mind);
@@ -671,7 +671,10 @@ export function registerSlitWoman() {
         if (!player.hasTag("jjk:asked")) player.addTag("jjk:asked"); // her chunk was gone for a while
       }
       if (data.stage === "ask") {
-        if (player && flat(player.location, entity.location) <= S.letGo) return turnTo(entity, player.location, 14);
+        if (player && flat(player.location, entity.location) <= S.letGo) {
+          fx.domain(entity.dimension, entity.location, player.location, now - data.since);
+          return turnTo(entity, player.location, 14);
+        }
         hush(mind);
         return stepBack(mind);
       }

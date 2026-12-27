@@ -78,9 +78,9 @@
         "color": {
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
-            "0.00": "#FFF6FFD0",
-            "0.30": "#E6C8F04A",
-            "1.00": "#006F8F1E"
+            "0.00": "#FFFFF2CF",
+            "0.30": "#E6FFB04A",
+            "1.00": "#008A3E12"
           }
         }
       }

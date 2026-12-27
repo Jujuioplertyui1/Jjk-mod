@@ -10,7 +10,7 @@
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "math.max(1, math.round(11 * (variable.amt ?? 1)))"
+        "num_particles": "math.max(1, math.round(10 * (variable.amt ?? 1)))"
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -32,13 +32,13 @@
       "minecraft:particle_motion_dynamic": {},
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.3 + variable.particle_random_2 * 0.2",
-          "0.08"
+          "0.2 + variable.particle_random_2 * 0.14",
+          "0.2 + variable.particle_random_2 * 0.14"
         ],
         "facing_camera_mode": "lookat_direction",
         "uv": {
           "texture_width": 512,
-          "texture_height": 128,
+          "texture_height": 256,
           "uv": [
             0,
             0

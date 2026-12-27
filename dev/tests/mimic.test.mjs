@@ -8,7 +8,8 @@ import { assert, checkEffects, checkEffectsAnywhere, clean, dealtTo, lang, solo 
 import { ROOT } from "./mock/packdata.mjs";
 import { MIMIC as M } from "../../JJK_BP/scripts/config.js";
 
-const file = JSON.parse(readFileSync(`${ROOT}/JJK_BP/entities/mimic.json`, "utf8"))["minecraft:entity"];
+const json = (path) => JSON.parse(readFileSync(`${ROOT}/${path}`, "utf8"));
+const file = json("JJK_BP/entities/mimic.json")["minecraft:entity"];
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const mood = (e) => e.props.get("jjk:mood");
 const mind = (W, e) => W.brain.mindOf(e.$h);
@@ -29,6 +30,22 @@ const wake = async (W, e) => { e.event("jjk:wake"); mind(W, e).data.tongueAt = 0
 test("a chest stands where a chest would stand, and nobody is told that it is one", async () => {
   const { W, e, st } = await stage(3.2, 5.9); onGrid(e); assert.equal(mood(e), 0); W.look(W.$.players.values().next().value, -30); await W.run(100);
   assert.deepEqual([e.loc.x, e.loc.z], [3.5, 5.5]); assert.ok(!Object.hasOwn(st().journal, "jjk:mimic"), "the journal gave it away"); clean(W);
+});
+
+test("put down anywhere and turned anyhow, it stands square in the middle of a block", async () => {
+  for (const [x, z, yaw] of [[3.2, 5.9, 37], [-2.01, 4.99, -140], [.99, 7.01, 200], [-6.5, -3.5, 90]]) {
+    const { W, p } = await stage(20.5, 20.5), h = W.ov.$h.spawnEntity("jjk:mimic", { x, y: 64, z }, { initialRotation: yaw }), e = W.$.entities.get(h.id); await W.run(6); onGrid(e);
+    assert.deepEqual([Math.floor(e.loc.x), Math.floor(e.loc.z)], [Math.floor(x), Math.floor(z)], "another block"); assert.ok(Math.abs((e.rot.y - yaw + 540) % 360 - 180) <= 45, `turned from ${yaw} to ${e.rot.y}`);
+    W.look(p, 180); p.loc = { x: x + 10, y: 64, z }; e.rot.y = 21; mind(W, e).data.creepAt = 0; await until(W, () => e.rot.y % 90 === 0, 20); clean(W); // something turned it
+  }
+});
+
+test("while nobody looks it looks out, and it is shut again before you have turned round", async () => {
+  const { W, p, e } = await stage(.5, 5.5), peeks = () => e.props.get("jjk:peek") === 1; mind(W, e).data.creepAt = 1e9; W.look(p, 0); await W.run(M.peek.after * 3); assert.ok(!peeks(), "it stared back"); assert.equal(heard(W, "tock").length, 0);
+  W.look(p, 180); const wait = await until(W, peeks, M.peek.after + 10); assert.ok(wait >= M.peek.after - 5, `after ${wait}`); await W.run(60); assert.ok(peeks()); onGrid(e); assert.equal(mood(e), 0); assert.equal(heard(W, "tock").length, 0);
+  W.look(p, 0); assert.ok(await until(W, () => !peeks(), 10) <= 6, "too slow"); assert.equal(heard(W, "tock").length, 1); clean(W);
+  W.look(p, 180); await until(W, peeks, 60); mind(W, e).data.creepAt = 0; p.loc = { x: .5, y: 64, z: -6.5 }; await until(W, () => doing(W, e, "creep"), 20); assert.ok(!peeks(), "it peeks as it hops"); await until(W, () => mood(e) === 0, 20); assert.ok(!peeks()); await W.run(10); assert.ok(!peeks(), "not at once again"); clean(W);
+  const B = await stage(.5, 5.5); B.e.event("jjk:dress"); B.W.look(B.p, 180); await B.W.run(M.peek.after * 3); assert.equal(B.e.props.get("jjk:peek"), 0, "a man has no lid"); clean(B.W);
 });
 
 test("red light, green light: nearer while nobody looks, still as wood when somebody does", async () => {
@@ -138,14 +155,15 @@ test("the shell game: nobody chooses, so it comes out behind them, and it creaks
 });
 
 test("it arrives where nobody looks: a chest with its back to the wall, or a neighbour in the open", async () => {
-  const kinds = new Set(); let walls = 0, chests = 0;
+  const kinds = new Set(), trades = new Set(); let walls = 0, chests = 0;
   for (let s = 1; s <= 24; s++) {
     const { W, p, st } = await solo({ seed: s, grade: 3 }); W.$.timeOfDay = 18000; W.ov.light = W.ov.sky = 4; W.look(p, 0); if (s % 2) for (let z = -33; z <= 33; z += 3) for (let x = -33; x <= 33; x++) for (const y of [64, 65]) W.ov.blocks.set(`${x},${y},${z}`, "minecraft:stone");
-    else W.spawn("minecraft:villager_v2", { x: 3.5, y: 64, z: -12.5 });
+    else W.spawn("minecraft:villager_v2", { x: 3.5, y: 64, z: -12.5 }).compCache.set("minecraft:mark_variant", { value: 4 });
     const came = W.mimic.plant(p.$h); if (!came) continue; await W.run(2); const e = [...W.$.entities.values()].find((x) => x.typeId === "jjk:mimic"); onGrid(e); assert.ok(flat(e.loc, p.loc) >= 14 && !W.brain.isSeen(p.$h, { ...e.loc, y: 65 }), "in plain sight"); assert.ok(st());
+    if (e.props.get("jjk:guise")) { assert.equal(e.props.get("jjk:land"), 4, "dressed for another land"); trades.add(e.props.get("jjk:trade")); }
     kinds.add(e.props.get("jjk:guise")); if (s % 2) { chests++; const a = e.rot.y * Math.PI / 180; if (W.ov.solidAt({ x: e.loc.x + Math.sin(a), y: 64, z: e.loc.z - Math.cos(a) })) walls++; assert.equal(e.props.get("jjk:guise"), 0, "no neighbours"); } clean(W);
   }
-  assert.deepEqual([...kinds].sort(), [0, 1]); assert.ok(chests > 4, `only ${chests} came`); assert.equal(walls, chests, "with its back to nothing");
+  assert.deepEqual([...kinds].sort(), [0, 1]); assert.ok(trades.size >= 3, `always the same trade: ${[...trades]}`); assert.ok(chests > 4, `only ${chests} came`); assert.equal(walls, chests, "with its back to nothing");
 });
 
 test("no room for three: no game, and the fight goes on", async () => {
@@ -181,9 +199,19 @@ test("numbers: the entity file and the script agree", () => {
   assert.ok(M.tongue.length - M.tongue.jaws.hit >= 20, "no opening after the tongue"); assert.equal(lang["entity.jjk:mimic_shell.name"], lang["entity.jjk:mimic.name"], "a copy has to have the same name");
 });
 
+test("the disguises: the game's own boxes, the game's own textures, and as many clothes as the entity file knows", () => {
+  const box = (model, bones) => { const cubes = json(`JJK_RP/models/entity/${model}.geo.json`)["minecraft:geometry"][0].bones.filter((b) => bones.test(b.name)).flatMap((b) => b.cubes ?? []); return [0, 1, 2].map((a) => [Math.min(...cubes.map((c) => c.origin[a])), Math.max(...cubes.map((c) => c.origin[a] + c.size[a]))]); };
+  assert.deepEqual([box("mimic_chest", /^b_/), box("mimic_chest", /^l_/), box("mimic_chest", /^latch$/)], [[[-7, 7], [0, 10], [-7, 7]], [[-7, 7], [9, 14], [-7, 7]], [[-1, 1], [7, 11], [-8, -7]]]);
+  assert.deepEqual([box("mimic_man", /^(head|skull)$/), box("mimic_man", /^arms$/), box("mimic_man", /^leg/)], [[[-4, 4], [23, 34], [-6, 4]], [[-8, 8], [16, 24], [-2, 2]], [[-4, 4], [0, 12], [-2, 2]]]);
+  const [mimic, shell] = ["mimic", "mimic_shell"].map((k) => json(`JJK_RP/entity/${k}.entity.json`)["minecraft:client_entity"].description); for (const d of [mimic, shell]) assert.deepEqual([d.textures.chest, d.geometry.chest], ["textures/entity/chest/normal", "geometry.jjk.mimic_chest"]);
+  const { trades, lands } = Object.fromEntries(Object.entries(json("JJK_RP/render_controllers/mimic.render_controllers.json").render_controllers["controller.render.jjk.mimic_man_clothes"].arrays.textures).map(([k, v]) => [k.slice(6), v.map((t) => mimic.textures[t.slice(8)])]));
+  for (const [name, list] of Object.entries({ trade: trades, land: lands })) { assert.equal(list.length, file.description.properties[`jjk:${name}`].range[1] + 1, name); assert.ok(list.every((t) => t?.startsWith("textures/entity/villager2/")), `${list}`); }
+  const hit = (c) => c["minecraft:custom_hit_test"].hitboxes; assert.deepEqual(hit(file.component_groups["jjk:as_chest"]), hit(json("JJK_BP/entities/mimic_shell.json")["minecraft:entity"].components), "a copy is hit in another place");
+});
+
 const effects = (W) => {
   const h = W.ov.$h, l = { x: .5, y: 65, z: 5 }, way = { x: 0, y: 0, z: 1 };
-  return { scrape: [h, l], creak: [h, l], jaws: [h, l, 1.2], worry: [h, l], shriek: [h, l], thump: [h, l], flail: [h, l], unmask: [h, l], aim: [h, l, way, 9, 1.1, 14], lash: [h, l, way, 8, true], trap: [h, l, 1.5, 12], slam: [h, l], shuffle: [h, l], trail: [h, l], breathe: [h, l],
+  return { scrape: [h, l], creak: [h, l], tock: [h, l], jaws: [h, l, 1.2], worry: [h, l], shriek: [h, l], thump: [h, l], flail: [h, l], unmask: [h, l], aim: [h, l, way, 9, 1.1, 14], lash: [h, l, way, 8, true], trap: [h, l, 1.5, 12], slam: [h, l], shuffle: [h, l], trail: [h, l], breathe: [h, l],
     crumble: [h, l], slip: [h, l, { x: 3, y: 65, z: 5 }], gulp: [h, l, l], cough: [h, l, way], spit: [h, l], fade: [h, l] };
 };
 test("mimic_fx: budgets", () => checkEffects("mimic_fx", effects));

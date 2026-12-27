@@ -9,6 +9,7 @@
       "animations": {
         "alive": "animation.jjk.slit_woman.alive",
         "idle": "animation.jjk.slit_woman.idle",
+        "trim": "animation.jjk.slit_woman.trim",
         "walk": "animation.jjk.slit_woman.walk",
         "ask": "animation.jjk.slit_woman.ask",
         "unmask": "animation.jjk.slit_woman.unmask",
@@ -36,22 +37,46 @@
         "look": "animation.jjk.slit_woman.look",
         "body": "controller.animation.jjk.slit_woman.body"
       },
+      "particle_effects": { "hairs": "jjk:slit_woman_strand" },
       "scripts": {
         "initialize": [
           "variable.mood = 0.0;",
+          "variable.since = 0.0;",
+          "variable.alone = math.random(7.0, 12.0);",
           "variable.walk = 0.0;",
           "variable.gait = 0.0;",
           "variable.watch = 0.0;",
+          "variable.aim_x = 0.0;",
+          "variable.aim_y = 0.0;",
+          "variable.nod = 0.0;",
+          "variable.turn = 0.0;",
+          "variable.nod_speed = 0.0;",
+          "variable.turn_speed = 0.0;",
+          "variable.glance = 0.0;",
+          "variable.torn = 0.0;",
           "variable.bare = 0.0;",
           "variable.rage = 0.0;",
           "variable.hit = 0.0;"
         ],
         "pre_animation": [
+          "variable.since = query.property('jjk:mood') == variable.mood ? variable.since + query.delta_time : 0.0;",
           "variable.mood = query.property('jjk:mood');",
-          "variable.walk = variable.walk + query.ground_speed * query.delta_time / (variable.mood == 10.0 ? 2.25 : 1.375);",
+          "variable.walk = variable.walk + query.ground_speed * query.delta_time / (variable.mood == 10.0 ? 2.25 : 1.125);",
           "variable.gait = variable.gait + (math.clamp(query.ground_speed * (variable.mood == 10.0 ? 0.4 : 1.1), 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 9.0);",
-          "variable.watch = variable.watch + ((variable.mood <= 2.0 || variable.mood == 4.0 || variable.mood == 10.0 || variable.mood == 15.0 ? 1.0 : 0.0) - variable.watch) * math.min(1.0, query.delta_time * 8.0);",
-          "variable.bare = variable.mood == 4.0 || (variable.mood > 9.0 && variable.mood < 20.0) ? 1.0 : (variable.mood == 3.0 || variable.mood == 8.0 || variable.mood == 9.0 ? variable.bare : 0.0);",
+          "variable.alone = variable.mood == 0.0 && variable.gait < 0.1 && variable.alone < 17.6 ? variable.alone + query.delta_time : 0.0;",
+          "variable.watch = variable.watch + ((variable.mood <= 2.0 || variable.mood == 4.0 || variable.mood == 10.0 || variable.mood == 15.0 ? (variable.alone > 12.0 ? 0.25 : 1.0) : 0.0) - variable.watch) * math.min(1.0, query.delta_time * 8.0);",
+          "temp.step = math.min(0.04, query.delta_time);",
+          "temp.x = math.clamp(query.target_x_rotation, -40.0, 40.0);",
+          "temp.y = math.clamp(query.target_y_rotation, -70.0, 70.0);",
+          "variable.aim_x = math.abs(temp.x - variable.aim_x) > 6.0 ? temp.x : variable.aim_x;",
+          "variable.aim_y = math.abs(temp.y - variable.aim_y) > 11.0 ? temp.y : variable.aim_y;",
+          "variable.nod_speed = variable.nod_speed + ((variable.aim_x - variable.nod) * 420.0 - variable.nod_speed * 22.0) * temp.step;",
+          "variable.turn_speed = variable.turn_speed + ((variable.aim_y - variable.turn) * 420.0 - variable.turn_speed * 22.0) * temp.step;",
+          "variable.nod = variable.nod + variable.nod_speed * temp.step;",
+          "variable.turn = variable.turn + variable.turn_speed * temp.step;",
+          "variable.glance = math.clamp((variable.turn - temp.y) * 0.05, -0.6, 0.6);",
+          "variable.torn = variable.mood == 4.0 || (variable.mood > 9.0 && variable.mood < 20.0) || (variable.mood == 9.0 && variable.since > 0.5) ? 1.0 : (variable.mood == 3.0 || variable.mood == 8.0 || variable.mood == 9.0 ? variable.torn : 0.0);",
+          "variable.bare = variable.bare + math.clamp(variable.torn - variable.bare, -7.0 * query.delta_time, 7.0 * query.delta_time);",
           "variable.rage = query.property('jjk:rage') && variable.mood > 9.0 && variable.mood < 20.0;",
           "variable.hit = math.clamp(query.hurt_time * 0.1, 0.0, 1.0);"
         ],
@@ -65,7 +90,7 @@
         ]
       },
       "render_controllers": [ "controller.render.jjk.slit_woman" ],
-      "spawn_egg": { "base_color": "#43323f", "overlay_color": "#e0dccf" }
+      "spawn_egg": { "base_color": "#17171f", "overlay_color": "#d8c8a4" }
     }
   }
 }

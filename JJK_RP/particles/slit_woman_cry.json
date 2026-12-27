@@ -54,7 +54,7 @@
         "facing_camera_mode": "direction_z",
         "uv": {
           "texture_width": 512,
-          "texture_height": 128,
+          "texture_height": 256,
           "uv": [
             0,
             0
@@ -66,7 +66,7 @@
           "flipbook": {
             "base_UV": [
               0,
-              48
+              96
             ],
             "size_UV": [
               64,

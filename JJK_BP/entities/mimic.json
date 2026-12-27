@@ -8,6 +8,9 @@
       "properties": {
         "jjk:mood": { "type": "int", "range": [0, 11], "default": 0, "client_sync": true },
         "jjk:guise": { "type": "int", "range": [0, 1], "default": 0, "client_sync": true },
+        "jjk:trade": { "type": "int", "range": [0, 4], "default": 0, "client_sync": true },
+        "jjk:land": { "type": "int", "range": [0, 6], "default": 0, "client_sync": true },
+        "jjk:peek": { "type": "int", "range": [0, 1], "default": 0, "client_sync": true },
         "jjk:reach": { "type": "float", "range": [0.0, 12.0], "default": 6.0, "client_sync": true },
         "jjk:tricks": { "type": "int", "range": [0, 2], "default": 0 },
         "jjk:purse": { "type": "int", "range": [0, 16], "default": 0 }
@@ -43,7 +46,9 @@
               "cooldown": 1
             }
           ]
-        }
+        },
+        "minecraft:behavior.look_at_player": { "priority": 8, "look_distance": 8, "probability": 0.02 },
+        "minecraft:behavior.random_look_around": { "priority": 9 }
       },
       "jjk:shuffling": {
         "minecraft:timer": { "time": 0.7, "looping": false, "time_down_event": { "event": "jjk:settle", "target": "self" } }
@@ -123,10 +128,10 @@
       },
       "minecraft:collision_box": {
         "width": 0.95,
-        "height": 1.7
+        "height": 1.4
       },
       "minecraft:custom_hit_test": {
-        "hitboxes": [{ "width": 1.4, "height": 2, "pivot": [0, 1, 0] }]
+        "hitboxes": [{ "width": 1.25, "height": 1.6, "pivot": [0, 0.8, 0] }]
       },
       "minecraft:follow_range": {
         "value": 24,
@@ -204,11 +209,11 @@
       "jjk:tapped": {},
       "jjk:shuffle": {
         "add": { "component_groups": ["jjk:shuffling"] },
-        "set_property": { "jjk:mood": 1 }
+        "set_property": { "jjk:mood": 1, "jjk:peek": 0 }
       },
       "jjk:settle": {
         "remove": { "component_groups": ["jjk:shuffling"] },
-        "set_property": { "jjk:mood": 0 }
+        "set_property": { "jjk:mood": 0, "jjk:peek": 0 }
       },
       "jjk:spring": {
         "remove": {
@@ -228,7 +233,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:springing"] },
-        "set_property": { "jjk:mood": 2 }
+        "set_property": { "jjk:mood": 2, "jjk:peek": 0 }
       },
       "jjk:wake": {
         "remove": {
@@ -248,7 +253,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:hunting"] },
-        "set_property": { "jjk:mood": 3, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 3, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:tongue": {
         "remove": {
@@ -268,7 +273,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:tonguing"] },
-        "set_property": { "jjk:mood": 4, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 4, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:flinch": {
         "first_valid": [
@@ -295,7 +300,7 @@
               ]
             },
             "add": { "component_groups": ["jjk:staggered"] },
-            "set_property": { "jjk:mood": 5, "jjk:guise": 0 }
+            "set_property": { "jjk:mood": 5, "jjk:peek": 0, "jjk:guise": 0 }
           }
         ]
       },
@@ -317,7 +322,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:leaving"] },
-        "set_property": { "jjk:mood": 6, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 6, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:found": {
         "remove": {
@@ -337,7 +342,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:caught"] },
-        "set_property": { "jjk:mood": 8, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 8, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:shut": {
         "remove": {
@@ -357,7 +362,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:tricking"] },
-        "set_property": { "jjk:mood": 9, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 9, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:choke": {
         "remove": {
@@ -377,7 +382,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:choking"] },
-        "set_property": { "jjk:mood": 10, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 10, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:snap": {
         "remove": {
@@ -397,7 +402,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:snapping"] },
-        "set_property": { "jjk:mood": 11, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 11, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:hide": {
         "remove": {
@@ -416,7 +421,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:hiding", "jjk:as_chest"] },
-        "set_property": { "jjk:mood": 0, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 0, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:fade": {
         "remove": {
@@ -437,7 +442,7 @@
           ]
         },
         "add": { "component_groups": ["jjk:fading"] },
-        "set_property": { "jjk:mood": 7, "jjk:guise": 0 }
+        "set_property": { "jjk:mood": 7, "jjk:peek": 0, "jjk:guise": 0 }
       },
       "jjk:vanish": {
         "add": { "component_groups": ["jjk:gone"] }

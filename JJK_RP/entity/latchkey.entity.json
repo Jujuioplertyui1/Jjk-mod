@@ -59,7 +59,7 @@
           "variable.mood = query.property('jjk:mood');",
           "variable.far = query.property('jjk:far');",
           "variable.t = query.life_time + variable.seed;",
-          "variable.walk = variable.walk + query.ground_speed * query.delta_time / 1.5;",
+          "variable.walk = variable.walk + query.ground_speed * query.delta_time / 2.0;",
           "variable.gait = variable.gait + (math.clamp(query.ground_speed * 1.3, 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 8.0);",
           "variable.turn = variable.turn + (query.target_y_rotation - variable.turn) * math.min(1.0, query.delta_time * 5.0);",
           "variable.swing = math.clamp(query.target_y_rotation - variable.turn, -40.0, 40.0);",
@@ -76,7 +76,7 @@
         ]
       },
       "render_controllers": ["controller.render.jjk.latchkey"],
-      "spawn_egg": { "base_color": "#4B5240", "overlay_color": "#C8F04A" }
+      "spawn_egg": { "base_color": "#34466B", "overlay_color": "#FFB04A" }
     }
   }
 }

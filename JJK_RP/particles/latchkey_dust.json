@@ -17,9 +17,9 @@
       },
       "minecraft:emitter_shape_box": {
         "half_dimensions": [
-          "0.85 * (variable.s ?? 1)",
-          "0.35 * (variable.s ?? 1)",
-          "0.75 * (variable.s ?? 1)"
+          "0.95 * (variable.s ?? 1)",
+          "0.3 * (variable.s ?? 1)",
+          "0.85 * (variable.s ?? 1)"
         ],
         "direction": [
           0,
@@ -88,10 +88,10 @@
         "color": {
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
-            "0.00": "#008C866E",
-            "0.12": "#998C866E",
-            "0.60": "#667A755F",
-            "1.00": "#006A6653"
+            "0.00": "#00EDE3D0",
+            "0.12": "#99EDE3D0",
+            "0.60": "#66CFC2AA",
+            "1.00": "#00A89B86"
           }
         }
       },

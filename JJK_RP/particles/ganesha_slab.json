@@ -16,7 +16,7 @@
         "active_time": 0.05
       },
       "minecraft:emitter_shape_sphere": {
-        "radius": 0.5,
+        "radius": 0.4,
         "surface_only": true,
         "direction": [
           "variable.dx ?? 0 + 0 + (variable.particle_random_1 - 0.5) * 1.5",
@@ -47,8 +47,8 @@
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.07 + variable.particle_random_3 * 0.12",
-          "0.05 + variable.particle_random_1 * 0.08"
+          "0.09 + variable.particle_random_3 * 0.15",
+          "0.06 + variable.particle_random_1 * 0.1"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
@@ -68,13 +68,13 @@
         "color": {
           "interpolant": "(variable.particle_age / variable.particle_lifetime)",
           "gradient": {
-            "0.00": "#FF6B7359",
-            "0.75": "#FF4B5240",
-            "1.00": "#0033382B"
+            "0.00": "#FFFFF7D2",
+            "0.20": "#FFD9A23B",
+            "0.75": "#FFA9751F",
+            "1.00": "#003B2210"
           }
         }
-      },
-      "minecraft:particle_appearance_lighting": {}
+      }
     }
   }
 }

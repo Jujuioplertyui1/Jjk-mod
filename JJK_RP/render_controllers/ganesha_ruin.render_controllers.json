@@ -2,9 +2,11 @@
   "format_version": "1.8.0",
   "render_controllers": {
     "controller.render.jjk.ganesha_ruin": {
+      "arrays": { "textures": { "Array.skins": ["Texture.default", "Texture.dim", "Texture.gone1", "Texture.gone2", "Texture.gone3", "Texture.gone4", "Texture.gone5"] } },
       "geometry": "Geometry.default",
       "materials": [{ "*": "Material.default" }],
-      "textures": ["Texture.default"]
+      "textures": ["Array.skins[variable.skin]"],
+      "part_visibility": [{ "rift": false }, { "rift_in": false }]
     }
   }
 }

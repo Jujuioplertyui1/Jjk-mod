@@ -5,7 +5,7 @@
       "initial_state": "still",
       "states": {
         "still": {
-          "animations": [{ "sit": "variable.man == 0.0" }, { "man_idle": "variable.man == 1.0" }],
+          "animations": ["sit"],
           "transitions": [
             { "dying": "!query.is_alive" },
             { "fading": "variable.mood == 7.0" },
@@ -79,7 +79,12 @@
           "blend_transition": 0.12
         },
         "awake": {
-          "animations": [{ "idle": "1.0 - variable.gait" }, { "walk": "variable.gait" }],
+          "animations": [
+            { "idle": "variable.game ? 0.0 : 1.0 - variable.gait" },
+            { "play": "variable.game ? 1.0 - variable.gait : 0.0" },
+            { "walk": "variable.mood == 6.0 ? 0.0 : variable.gait" },
+            { "haul": "variable.mood == 6.0 ? variable.gait : 0.0" }
+          ],
           "transitions": [
             { "dying": "!query.is_alive" },
             { "fading": "variable.mood == 7.0" },

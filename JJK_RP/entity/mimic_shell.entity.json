@@ -4,13 +4,13 @@
     "description": {
       "identifier": "jjk:mimic_shell",
       "materials": {
-        "default": "entity_emissive_alpha"
+        "wood": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/mimic"
+        "chest": "textures/entity/chest/normal"
       },
       "geometry": {
-        "default": "geometry.jjk.mimic"
+        "chest": "geometry.jjk.mimic_chest"
       },
       "animations": {
         "sit": "animation.jjk.mimic.sit",

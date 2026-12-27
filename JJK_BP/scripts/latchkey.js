@@ -1,12 +1,13 @@
 /**
  * The Latchkey. Every child who was ever left home alone, listening to the house: this is the house, and it has come to fetch you.
  *
- * It stands somewhere in the dark with its lights out, knocks three times and waits. Whoever comes near wakes it. Then a hand falls out of the
- * air, an arm runs along the ground, and whoever it catches sits inside until they have kicked the door open. When it is hurt it calls curfew,
- * goes round behind somebody, knocks, and lunges with the door open: that door is its weak spot. In between it tidies up.
+ * It stands somewhere in the dark with its lights out, a pretty little house, knocks three times and waits. Whoever comes near wakes it. Its
+ * corner posts are arms: a fist of beams falls out of the air. The carpet of its hall is a tongue: it shoots along the ground, and whoever it
+ * catches sits inside until they have kicked the door open. When it is hurt it calls curfew, goes round behind somebody, knocks, and lunges
+ * with the door open: that door is its weak spot. In between it tidies up.
  *
  * Walking is in the entity file. jjk:mood picks the clip there, and every mood but house and awake has a timer that leads back, should this
- * script ever stop. jjk:far is how far out a hand comes down, and any change of jjk:beat makes the whole house jolt once.
+ * script ever stop. jjk:far is how far out a fist comes down, and any change of jjk:beat makes the whole house jolt once.
  */
 import { ButtonState, InputButton, Player, system, world } from "@minecraft/server";
 import {
@@ -24,7 +25,7 @@ import { toast } from "./ui.js";
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 /** @typedef {import("@minecraft/server").Vector3} Vector3 */
 /**
- * Somebody the hand has caught.
+ * Somebody the runner has caught.
  * @typedef {object} Guest
  * @property {Player} player
  * @property {Vector3} from where they stood: a place that is good to stand on
@@ -124,9 +125,9 @@ function wake(mind) {
   });
 }
 
-// ---------------------------------------------------------------- hands
+// ---------------------------------------------------------------- fists
 
-/** A hand comes down where somebody stands; when it is badly hurt, the other one follows. @param {Mind} mind @param {Player} prey @param {boolean} twice */
+/** A fist comes down where somebody stands; when it is badly hurt, the other one follows. @param {Mind} mind @param {Player} prey @param {boolean} twice */
 function slam(mind, prey, twice) {
   const { entity, data } = mind;
   const { dimension } = entity;
@@ -156,7 +157,7 @@ function slam(mind, prey, twice) {
   });
 }
 
-/** Somebody stands in the way of the arm, and not above it. @param {Player} player @param {Vector3} from @param {Vector3} way @param {number} far */
+/** Somebody stands in the way of the runner, and not above it. @param {Player} player @param {Vector3} from @param {Vector3} way @param {number} far */
 function isInLane(player, from, way, far) {
   const { x, y, z } = player.location;
   const along = (x - from.x) * way.x + (z - from.z) * way.z;
@@ -167,7 +168,7 @@ function isInLane(player, from, way, far) {
   return floor !== undefined && y - floor.at.y <= REACH.jump && Math.abs(floor.at.y - from.y) <= REACH.step;
 }
 
-/** An arm that is far too long runs out along the ground. @param {Mind} mind @param {Player} prey @param {number} now */
+/** The carpet of a hall that is far too long shoots out along the ground. @param {Mind} mind @param {Player} prey @param {number} now */
 function reach(mind, prey, now) {
   const { entity, data } = mind;
   const { dimension, location } = entity;
@@ -216,7 +217,7 @@ function isSeated(entity, player) {
   }
 }
 
-/** The hand carries them to the door, and it shuts behind them. @param {Mind} mind @param {Player} player */
+/** The runner carries them to the door, and it shuts behind them. @param {Mind} mind @param {Player} player */
 function swallow(mind, player) {
   const { entity } = mind;
   /** @type {Guest} */
@@ -266,7 +267,7 @@ function hold(mind, guest, tick) {
   if (data.guest === guest && inside >= INSIDE.every * INSIDE.bites) letOut(mind);
 }
 
-/** From where the hand got them to the door. @param {Mind} mind @param {Guest} guest @param {number} tick @param {number} gap */
+/** From where the runner got them to the door. @param {Mind} mind @param {Guest} guest @param {number} tick @param {number} gap */
 function carry(mind, guest, tick, gap) {
   const { entity, data } = mind;
   const { player } = guest;
@@ -521,7 +522,7 @@ function hasRoom({ dimension, location }) {
   return crowd(near) + COUGH.flyheads * CURSES["jjk:flyhead"].weight <= SPAWN.capNearPlayer;
 }
 
-/** The chimney needs sweeping: what comes out of it has eyes. @param {Mind} mind @param {number} now */
+/** The flue needs sweeping: what comes out of it has eyes. @param {Mind} mind @param {number} now */
 function cough(mind, now) {
   const { entity, data } = mind;
   const { dimension } = entity;
@@ -560,7 +561,7 @@ function tidy(mind, now) {
   });
 }
 
-/** The walking of the game does this. Where it gets nowhere, the house pulls itself along on its hands. @param {Mind} mind @param {number} now */
+/** The walking of the game does this. Where it gets nowhere, the house pulls itself along on its fists. @param {Mind} mind @param {number} now */
 function follow({ entity, data }, now) {
   const { track } = data;
   const { location } = entity;
