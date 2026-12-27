@@ -3,7 +3,7 @@
  *  - Unlimited Void: everything there is to know, all at once. For a while they neither move nor strike.
  *  - Time Cell Moon Palace: a strip of film in every neck. Each cell has to keep to the 24 frames, so whoever moves is cut by it, whether
  *    they wanted to move or not. Standing still is safe. It finds only what has cursed energy: animals and villagers are left alone.
- *    Nobody gets out from the first moment on, but the strips come out of the eye: nobody is cut before it is open.
+ *    Nobody gets out from the first moment on, but the strips come out of the eye: nobody is cut before it opens or after it has closed.
  */
 import { Player as PlayerClass, system } from "@minecraft/server";
 import { push, techniqueDamage } from "./combat.js";
@@ -51,10 +51,11 @@ function hasCursedEnergy(entity) {
 
 /** @param {Player} player @param {Vector3} centre @returns {Law} */
 export function palaceLaw(player, centre) {
-  const { radius, cut } = DOMAINS.projection;
+  const { radius, ticks, cut } = DOMAINS.projection;
   /** Everybody the film has closed around, and where they were at the last look. caught: there is a strip in their neck. @type {Map<string, { entity: Entity, was: Vector3, caught: boolean }>} */
   const strips = new Map();
   const opens = system.currentTick + look.REEL.eye;
+  const shuts = system.currentTick + ticks - look.REEL.opens;
   let next = 0;
 
   /** @param {{ entity: Entity, was: Vector3, caught: boolean }} strip */
@@ -80,6 +81,7 @@ export function palaceLaw(player, centre) {
       if (target instanceof PlayerClass) toast(target, "jjk.toast.palace", undefined, "frames");
     },
     step(now) {
+      if (now >= shuts) return;
       const due = now >= next;
       if (due) next = now + cut.every;
       for (const [id, strip] of strips) {

@@ -285,6 +285,9 @@ export function sceneBreak(dim, centre, radius) {
 
 // ---------------------------------------------------------------- the missing frame
 
+/** Where the drawings of a great wait stand, in turns from where the player looks: at the edges of the picture and behind, for they need to see who comes. */
+const AROUND = [0.165, -0.34, 0.5, -0.165, 0.34];
+
 /** Drawings of what they could do next flicker around them. Every other tick. @param {Player} player @param {number} ratio @param {boolean} great */
 export function stance(player, ratio, great) {
   safe(() => {
@@ -295,8 +298,9 @@ export function stance(player, ratio, great) {
     if (step % 2 === 0) {
       const count = great ? 3 : 1;
       for (let i = 0; i < count; i++) {
-        const out = great ? round((step * 0.31 + i / 3) * Math.PI * 2) : at({ x: 0, y: 0, z: 0 }, side, step % 4 === 0 ? 1 : -1);
-        draw(dim, at(player.location, out, great ? 1.25 : 0.62), ahead, [POSE.waits, POSE.leans, POSE.slides, POSE.leaps][(step / 2 + i) % 4], { tone: BLUE, a: 0.9, life: 0.22, pose: true });
+        const turn = great ? AROUND[(step / 2 + i * 2) % AROUND.length] : step % 4 === 0 ? 0.25 : -0.25;
+        const out = at(at({ x: 0, y: 0, z: 0 }, ahead, Math.cos(turn * Math.PI * 2)), side, Math.sin(turn * Math.PI * 2));
+        draw(dim, at(player.location, out, great ? 1.35 : 0.62), ahead, [POSE.waits, POSE.leans, POSE.slides, POSE.leaps][(step / 2 + i) % 4], { tone: BLUE, a: 0.9, life: 0.22, pose: true });
       }
     }
     emit(dim, "projection_reel", up(player.location, 0.07), { s: great ? 1.9 : 1.3, f: 3, life: 0.16, a: 0.75 - 0.35 * ratio, speed: 0, ...PAPER });
@@ -507,8 +511,8 @@ export function palaceStrip(player, centre, neck) {
     const way = between(eye, end);
     const pieces = Math.max(2, Math.min(4, Math.ceil(dist(eye, end) / 4)));
     const sway = 0.25 * Math.sin(system.currentTick / 9 + neck.x);
-    /** It hangs through a little, and never quite still. */
-    const point = (/** @type {number} */ k) => up(at(eye, way, k), -1.1 * Math.sin(Math.PI * k) + sway * Math.sin(2 * Math.PI * k));
+    /** It rears up over the head of the caster, who can see and aim beneath it, and is never quite still. */
+    const point = (/** @type {number} */ k) => up(at(eye, way, k), 1.6 * Math.sin(Math.PI * k) + sway * Math.sin(2 * Math.PI * k));
     for (let i = 0; i < pieces; i++) {
       const [a, b] = [point(i / pieces), point((i + 1) / pieces)];
       emit(player.dimension, "projection_strip", at(a, between(a, b), 0.5), { ...dirVars(unit(between(a, b))), l: dist(a, b) / 2 + 0.03, f: frame(), life: 0.15, s: 1, ...PAPER });

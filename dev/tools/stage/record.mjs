@@ -11,7 +11,7 @@ W.look(p, scene.yaw ?? 0, scene.pitch ?? 0);
 for (const [z, x, type] of scene.mobs ?? []) {
   const e = dummy(W, z, x, type);
 }
-// somebody who only watches, where the cameras `watch`, `along` and `high` are: pictures that turn to whoever looks are sent to them their own way
+// somebody who only watches, where the cameras `watch`, `close`, `wide` and `high` are: pictures that turn to whoever looks are sent to them their own way
 const watcher = scene.watcher && (await W.join("Nobara", scene.watcher));
 if (watcher) watcher.gm = "Spectator";
 await W.run(2);

@@ -336,9 +336,11 @@ window.play = async (rec, views) => {
           camera.position.set(p.x + f.x * ahead + s.x * right, p.y + h, p.z + f.z * ahead + s.z * right);
           camera.lookAt(p.x + f.x * la + s.x * lr, p.y + lh, p.z + f.z * la + s.z * lr);
         };
-        camera.fov = v.cam === "near" ? 44 : 70;
+        camera.fov = v.cam === "near" ? 44 : { close: 46, wide: 52 }[v.cam] ?? 70;
         camera.updateProjectionMatrix();
         if (v.cam === "watch") fixed(6, 8, 2.4, 6, 0, 1.2);
+        else if (v.cam === "close") fixed(3.4, 6, 2, 2.3, 0, 1.05);
+        else if (v.cam === "wide") fixed(7.5, 10, 2.8, 6.8, 0, 1.2);
         else if (v.cam === "along") fixed(-3.4, 1.6, 2.4, 9, 0, 1);
         else if (v.cam === "high") fixed(-3.5, 7, 6.5, 4.5, 0, 0.6);
         else if (v.cam === "eye") put(4.4, -1.7, 1.9, -9, 0, 4.2);

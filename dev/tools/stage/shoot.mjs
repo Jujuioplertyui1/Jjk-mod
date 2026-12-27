@@ -4,7 +4,7 @@
  *   npm ci --prefix dev/tools/stage          once
  *   node dev/tools/stage/shoot.mjs <scene> <folder> third:0.4,0.8 first:0.5 out:2-3/0.1
  *
- * Scenes: scenes.mjs. Cameras: third, near, first, side, far, front, eye (back over the caster), out (from outside, without the fog); watch, along and high stay where the move began. Times in seconds, 2-3/0.1 is a row of them.
+ * Scenes: scenes.mjs. Cameras: third, near, first, side, far, front, eye (back over the caster), out (from outside, without the fog); watch, close, wide, along and high stay where the move began. Times in seconds, 2-3/0.1 is a row of them.
  * Writes <folder>/<scene>_0.png and so on, in the order they were asked for. make_effects.py makes the sheets of docs/preview out of them.
  */
 import { execFileSync } from "node:child_process";
@@ -130,7 +130,7 @@ async function shoot(wanted, own) {
   return shots.length;
 }
 const all = views.map((view, k) => ({ ...view, k }));
-const aside = all.filter(({ cam }) => watched && ["watch", "high"].includes(cam));
+const aside = all.filter(({ cam }) => watched && ["watch", "high", "close", "wide"].includes(cam));
 const counts = await Promise.all([aside, all.filter((view) => !aside.includes(view))].map((group, i) => (group.length ? shoot(group, i === 1) : 0)));
 await browser.close();
 console.log(`${scene}: ${counts[0] + counts[1]} pictures`);
