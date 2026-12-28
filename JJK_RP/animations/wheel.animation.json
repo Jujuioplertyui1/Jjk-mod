@@ -1,0 +1,18 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.jjk.wheel.live": {
+   "loop": true,
+   "animation_length": 2,
+   "bones": {
+    "root": {
+     "position": [0, "math.sin(query.life_time * 120.0) * 0.6", 0],
+     "scale": ["math.min(1.0, query.life_time * 4.0)", 1, "math.min(1.0, query.life_time * 4.0)"]
+    },
+    "wheel": {
+     "rotation": [0, "variable.turn", 0]
+    }
+   }
+  }
+ }
+}

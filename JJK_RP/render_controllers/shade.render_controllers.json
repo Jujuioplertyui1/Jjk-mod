@@ -1,0 +1,50 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.jjk.shade_serpent": {
+   "geometry": "Geometry.serpent",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": ["Texture.serpent"],
+   "overlay_color": {
+    "r": 0.02,
+    "g": 0.03,
+    "b": 0.09,
+    "a": 0.9
+   }
+  },
+  "controller.render.jjk.shade_tiger": {
+   "geometry": "Geometry.tiger",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": ["Texture.tiger"],
+   "overlay_color": {
+    "r": 0.02,
+    "g": 0.03,
+    "b": 0.09,
+    "a": 0.9
+   }
+  },
+  "controller.render.jjk.shade_toad": {
+   "geometry": "Geometry.toad",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": ["Texture.toad"],
+   "overlay_color": {
+    "r": 0.02,
+    "g": 0.03,
+    "b": 0.09,
+    "a": 0.9
+   }
+  }
+ }
+}

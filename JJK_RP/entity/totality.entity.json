@@ -1,0 +1,42 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "jjk:totality",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/totality"
+   },
+   "geometry": {
+    "default": "geometry.jjk.totality"
+   },
+   "animations": {
+    "idle": "animation.jjk.totality.idle",
+    "walk": "animation.jjk.totality.walk",
+    "strike": "animation.jjk.totality.strike",
+    "rise": "animation.jjk.totality.rise",
+    "die": "animation.jjk.totality.die",
+    "sink": "animation.jjk.totality.sink",
+    "look": "animation.jjk.totality.look",
+    "nip": "animation.jjk.totality.nip",
+    "body": "controller.animation.jjk.shadow.body"
+   },
+   "scripts": {
+    "initialize": ["variable.walk = math.random(0.0, 1.0);", "variable.gait = 0.0;", "variable.yaw = 0.0;", "variable.pitch = 0.0;"],
+    "pre_animation": ["variable.walk = variable.walk + query.ground_speed * query.delta_time / 2.4;", "variable.gait = variable.gait + (math.clamp(query.ground_speed * 0.9, 0.0, 1.0) - variable.gait) * math.min(1.0, query.delta_time * 9.0);", "variable.yaw = variable.yaw + (math.clamp(query.target_y_rotation, -50.0, 50.0) - variable.yaw) * math.min(1.0, query.delta_time * 8.0);", "variable.pitch = variable.pitch + (math.clamp(query.target_x_rotation, -30.0, 30.0) - variable.pitch) * math.min(1.0, query.delta_time * 8.0);"],
+    "animate": [
+     "body",
+     {
+      "look": "query.property('jjk:mood') == 0 && query.is_alive"
+     },
+     {
+      "nip": "variable.attack_time > 0.0 && query.is_alive"
+     }
+    ]
+   },
+   "render_controllers": ["controller.render.jjk.shadow"]
+  }
+ }
+}

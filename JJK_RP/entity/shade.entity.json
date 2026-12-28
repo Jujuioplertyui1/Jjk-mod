@@ -1,0 +1,50 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "jjk:shade",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "serpent": "textures/entity/serpent",
+    "tiger": "textures/entity/tiger",
+    "toad": "textures/entity/toad"
+   },
+   "geometry": {
+    "serpent": "geometry.jjk.serpent",
+    "tiger": "geometry.jjk.tiger",
+    "toad": "geometry.jjk.toad"
+   },
+   "animations": {
+    "serpent": "animation.jjk.serpent.strike",
+    "tiger": "animation.jjk.tiger.strike",
+    "toad": "animation.jjk.toad.strike"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "serpent": "query.property('jjk:shape') == 0"
+     },
+     {
+      "tiger": "query.property('jjk:shape') == 1"
+     },
+     {
+      "toad": "query.property('jjk:shape') == 2"
+     }
+    ]
+   },
+   "render_controllers": [
+    {
+     "controller.render.jjk.shade_serpent": "query.property('jjk:shape') == 0"
+    },
+    {
+     "controller.render.jjk.shade_tiger": "query.property('jjk:shape') == 1"
+    },
+    {
+     "controller.render.jjk.shade_toad": "query.property('jjk:shape') == 2"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,331 @@
+{
+ "format_version": "1.21.50",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "jjk:ox",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "properties": {
+    "jjk:mood": {
+     "type": "int",
+     "range": [0, 3],
+     "default": 1,
+     "client_sync": true
+    },
+    "jjk:wild": {
+     "type": "bool",
+     "default": false,
+     "client_sync": true
+    }
+   }
+  },
+  "component_groups": {
+   "jjk:rising": {
+    "minecraft:movement": {
+     "value": 0
+    },
+    "minecraft:behavior.timer_flag_1": {
+     "priority": 0,
+     "control_flags": ["move", "look", "jump"],
+     "duration_range": [3, 3],
+     "cooldown_range": [0, 0]
+    },
+    "minecraft:timer": {
+     "time": 0.55,
+     "looping": false,
+     "time_down_event": {
+      "event": "jjk:ready",
+      "target": "self"
+     }
+    }
+   },
+   "jjk:busy": {
+    "minecraft:movement": {
+     "value": 0
+    },
+    "minecraft:behavior.timer_flag_1": {
+     "priority": 0,
+     "control_flags": ["move", "look", "jump"],
+     "duration_range": [3, 3],
+     "cooldown_range": [0, 0]
+    }
+   },
+   "jjk:sinking": {
+    "minecraft:movement": {
+     "value": 0
+    },
+    "minecraft:behavior.timer_flag_1": {
+     "priority": 0,
+     "control_flags": ["move", "look", "jump"],
+     "duration_range": [3, 3],
+     "cooldown_range": [0, 0]
+    },
+    "minecraft:timer": {
+     "time": 0.5,
+     "looping": false,
+     "time_down_event": {
+      "event": "jjk:gone",
+      "target": "self"
+     }
+    }
+   },
+   "jjk:over": {
+    "minecraft:instant_despawn": {}
+   },
+   "jjk:owned": {
+    "minecraft:is_tamed": {},
+    "minecraft:behavior.follow_owner": {
+     "priority": 5,
+     "speed_multiplier": 1.4,
+     "start_distance": 6,
+     "stop_distance": 3
+    },
+    "minecraft:behavior.owner_hurt_by_target": {
+     "priority": 1,
+     "entity_types": [
+      {
+       "filters": {
+        "test": "is_family",
+        "subject": "other",
+        "operator": "!=",
+        "value": "shikigami"
+       }
+      }
+     ]
+    },
+    "minecraft:behavior.owner_hurt_target": {
+     "priority": 2,
+     "entity_types": [
+      {
+       "filters": {
+        "test": "is_family",
+        "subject": "other",
+        "operator": "!=",
+        "value": "shikigami"
+       }
+      }
+     ]
+    },
+    "minecraft:behavior.melee_box_attack": {
+     "priority": 3,
+     "speed_multiplier": 1.3,
+     "track_target": true,
+     "cooldown_time": 1.2
+    },
+    "minecraft:behavior.nearest_attackable_target": {
+     "priority": 1,
+     "must_see": false,
+     "scan_interval": 5,
+     "entity_types": [
+      {
+       "filters": {
+        "all_of": [
+         {
+          "test": "has_tag",
+          "subject": "other",
+          "value": "jjk_hunted"
+         },
+         {
+          "test": "is_family",
+          "subject": "other",
+          "operator": "!=",
+          "value": "shikigami"
+         },
+         {
+          "test": "is_owner",
+          "subject": "other",
+          "operator": "!=",
+          "value": true
+         }
+        ]
+       },
+       "max_dist": 32
+      }
+     ]
+    }
+   },
+   "jjk:feral": {
+    "minecraft:behavior.melee_box_attack": {
+     "priority": 3,
+     "speed_multiplier": 1.3,
+     "track_target": true,
+     "cooldown_time": 1.2
+    },
+    "minecraft:behavior.nearest_attackable_target": {
+     "priority": 1,
+     "must_see": false,
+     "scan_interval": 10,
+     "entity_types": [
+      {
+       "filters": {
+        "test": "is_family",
+        "subject": "other",
+        "value": "player"
+       },
+       "max_dist": 32
+      }
+     ]
+    },
+    "minecraft:behavior.hurt_by_target": {
+     "priority": 2
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": ["shikigami", "mob"]
+   },
+   "minecraft:health": {
+    "value": 50,
+    "max": 50
+   },
+   "minecraft:attack": {
+    "damage": 5
+   },
+   "minecraft:collision_box": {
+    "width": 1.4,
+    "height": 1.5
+   },
+   "minecraft:movement": {
+    "value": 0.28
+   },
+   "minecraft:follow_range": {
+    "value": 32,
+    "max": 32
+   },
+   "minecraft:jump.static": {},
+   "minecraft:navigation.walk": {
+    "can_path_over_water": true,
+    "avoid_damage_blocks": true,
+    "can_pass_doors": true
+   },
+   "minecraft:movement.basic": {},
+   "minecraft:variable_max_auto_step": {
+    "base_value": 1.0625,
+    "controlled_value": 1.0625,
+    "jump_prevented_value": 0.5625
+   },
+   "minecraft:behavior.random_stroll": {
+    "priority": 8,
+    "speed_multiplier": 0.7
+   },
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": true,
+    "is_pushable_by_piston": true
+   },
+   "minecraft:breathable": {
+    "total_supply": 15,
+    "suffocate_time": 0,
+    "breathes_water": true
+   },
+   "minecraft:nameable": {},
+   "minecraft:knockback_resistance": {
+    "value": 0.3
+   },
+   "minecraft:tameable": {
+    "probability": 0
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "fall",
+      "deals_damage": "no"
+     },
+     {
+      "on_damage": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_owner",
+          "subject": "other"
+         }
+        ]
+       }
+      },
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:despawn": {
+    "despawn_from_distance": {
+     "min_distance": 64,
+     "max_distance": 96
+    }
+   },
+   "minecraft:conditional_bandwidth_optimization": {},
+   "minecraft:transient": {},
+   "minecraft:timer": {
+    "time": 90,
+    "looping": false,
+    "time_down_event": {
+     "event": "jjk:sink",
+     "target": "self"
+    }
+   },
+   "minecraft:behavior.float": {
+    "priority": 0
+   },
+   "minecraft:behavior.look_at_player": {
+    "priority": 9,
+    "look_distance": 8,
+    "probability": 0.05
+   }
+  },
+  "events": {
+   "minecraft:entity_spawned": {
+    "add": {
+     "component_groups": ["jjk:rising"]
+    }
+   },
+   "jjk:ally": {
+    "add": {
+     "component_groups": ["jjk:owned"]
+    }
+   },
+   "jjk:feral": {
+    "add": {
+     "component_groups": ["jjk:feral"]
+    },
+    "set_property": {
+     "jjk:wild": true
+    }
+   },
+   "jjk:strike": {
+    "remove": {
+     "component_groups": ["jjk:rising"]
+    },
+    "add": {
+     "component_groups": ["jjk:busy"]
+    },
+    "set_property": {
+     "jjk:mood": 2
+    }
+   },
+   "jjk:ready": {
+    "remove": {
+     "component_groups": ["jjk:rising", "jjk:busy"]
+    },
+    "set_property": {
+     "jjk:mood": 0
+    }
+   },
+   "jjk:sink": {
+    "remove": {
+     "component_groups": ["jjk:rising", "jjk:busy", "jjk:owned", "jjk:feral"]
+    },
+    "add": {
+     "component_groups": ["jjk:sinking"]
+    },
+    "set_property": {
+     "jjk:mood": 3
+    }
+   },
+   "jjk:gone": {
+    "add": {
+     "component_groups": ["jjk:over"]
+    }
+   }
+  }
+ }
+}

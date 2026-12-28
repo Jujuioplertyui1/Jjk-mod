@@ -1,0 +1,24 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "jjk:garden",
+   "materials": {
+    "default": "breeze_wind"
+   },
+   "textures": {
+    "default": "textures/entity/garden"
+   },
+   "geometry": {
+    "default": "geometry.jjk.garden"
+   },
+   "animations": {
+    "live": "animation.jjk.garden.live"
+   },
+   "scripts": {
+    "animate": ["live"]
+   },
+   "render_controllers": ["controller.render.jjk.garden"]
+  }
+ }
+}

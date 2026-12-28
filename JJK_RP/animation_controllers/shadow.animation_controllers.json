@@ -1,0 +1,91 @@
+{
+ "format_version": "1.10.0",
+ "animation_controllers": {
+  "controller.animation.jjk.shadow.body": {
+   "initial_state": "rise",
+   "states": {
+    "free": {
+     "animations": [
+      {
+       "idle": "1.0 - variable.gait"
+      },
+      {
+       "walk": "variable.gait"
+      }
+     ],
+     "transitions": [
+      {
+       "dead": "!query.is_alive"
+      },
+      {
+       "rise": "query.is_alive && query.property('jjk:mood') == 1"
+      },
+      {
+       "strike": "query.is_alive && query.property('jjk:mood') == 2"
+      },
+      {
+       "sink": "query.is_alive && query.property('jjk:mood') == 3"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "rise": {
+     "animations": ["rise"],
+     "transitions": [
+      {
+       "dead": "!query.is_alive"
+      },
+      {
+       "strike": "query.is_alive && query.property('jjk:mood') == 2"
+      },
+      {
+       "sink": "query.is_alive && query.property('jjk:mood') == 3"
+      },
+      {
+       "free": "query.is_alive && query.property('jjk:mood') == 0"
+      }
+     ],
+     "blend_transition": 0.1
+    },
+    "strike": {
+     "animations": ["strike"],
+     "transitions": [
+      {
+       "dead": "!query.is_alive"
+      },
+      {
+       "rise": "query.is_alive && query.property('jjk:mood') == 1"
+      },
+      {
+       "sink": "query.is_alive && query.property('jjk:mood') == 3"
+      },
+      {
+       "free": "query.is_alive && query.property('jjk:mood') == 0"
+      }
+     ],
+     "blend_transition": 0.15
+    },
+    "sink": {
+     "animations": ["sink"],
+     "transitions": [
+      {
+       "dead": "!query.is_alive"
+      },
+      {
+       "rise": "query.is_alive && query.property('jjk:mood') == 1"
+      },
+      {
+       "strike": "query.is_alive && query.property('jjk:mood') == 2"
+      },
+      {
+       "free": "query.is_alive && query.property('jjk:mood') == 0"
+      }
+     ]
+    },
+    "dead": {
+     "animations": ["die"]
+    }
+   }
+  }
+ }
+}
