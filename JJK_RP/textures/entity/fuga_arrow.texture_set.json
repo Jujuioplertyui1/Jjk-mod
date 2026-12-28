@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "fuga_arrow",
+    "metalness_emissive_roughness_subsurface": "fuga_arrow_mers",
+    "normal": "fuga_arrow_normal"
+  }
+}

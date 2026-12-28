@@ -267,7 +267,7 @@ for (const [, s] of allStrings) if (/^textures\//.test(s)) usedTex.add(`${s.repl
 for (const [f, s] of allStrings) { const n = /^(jjk_\w+)(\.png)?$/.exec(s)?.[1]; if (n && !itemTex[n]) { if (existsSync(join(RP, `textures/items/${n}.png`))) usedTex.add(`textures/items/${n}.png`); else err(f, `icon ${n} does not exist`); } }
 for (const [f, s] of allStrings) if (/^textures\/.*jjk/.test(s) && !existsSync(join(RP, `${s.replace(/\.png$/, "")}.png`))) err(f, `icon ${s} does not exist`);
 for (const m of allCode.matchAll(/`(textures\/[^`]*)`/g)) { const re = new RegExp(`^${m[1].replace(/\$\{[^}]*\}/g, "[\\w]+")}(\\.png)?$`); let n = 0; for (const f of pngs.keys()) if (re.test(relative(RP, f)) || re.test(relative(RP, f).replace(/\.png$/, ""))) { usedTex.add(relative(RP, f)); n++; } if (!n) err(null, `no texture matches \`${m[1]}\``); }
-for (const f of pngs.keys()) if (f.startsWith(RP) && !usedTex.has(relative(RP, f))) warn(f, "is not used");
+for (const f of pngs.keys()) if (f.startsWith(RP) && !/_(mers|normal)\.png$/.test(f) && !usedTex.has(relative(RP, f))) warn(f, "is not used");
 for (const k of L.keys()) if (/^jjk\./.test(k) && !used.has(k) && !allStrings.some(([, s]) => s.length > 3 && k.endsWith(s) && s.includes("."))) warn(LF, `key ${k} looks unused`);
 /* package.py packs JSON without its indentation */ const total = files.reduce((n, f) => n + (f.endsWith(".json") ? (() => { try { return Buffer.byteLength(JSON.stringify(JSON.parse(readFileSync(f, "utf8")))); } catch { return statSync(f).size; } })() : statSync(f).size), 0); if (total > 12 * 1048576) err(null, `packs total ${(total / 1048576).toFixed(1)} MB, 12 MB is plenty for a phone`);
 if (/\bplayer\.json\b|createExplosion|setBlockType|fillBlocks|runCommand/.test(allCode)) warn(null, "scripts edit blocks or run commands");
@@ -304,11 +304,25 @@ await (async () => {
   console.log(`schemas: ${n} files checked`);
 })();
 
+// ---------------------------------------------------------------- Vibrant Visuals
+{
+  const sets = files.filter((f) => f.endsWith(".texture_set.json"));
+  for (const f of sets) {
+    const set = load(f)?.["minecraft:texture_set"] ?? {}, at = (name) => join(dirname(f), `${name}.png`), mers = set.metalness_emissive_roughness_subsurface;
+    if (!set.color || !existsSync(at(set.color))) err(f, `colour ${set.color} is missing`);
+    if (typeof mers === "string") { if (!existsSync(at(mers))) err(f, `${mers} is missing`); else if (readFileSync(at(mers))[25] !== 6) err(f, `${mers} needs four channels`); } else if (!Array.isArray(mers) || mers.length !== 4) err(f, "needs metal, glow, rough and subsurface");
+    if (set.normal && !existsSync(at(set.normal))) err(f, `${set.normal} is missing`);
+  }
+  for (const f of files.filter((x) => /textures\/(entity|particle)\/[^/]+\.png$/.test(x) && !/_(mers|normal)\.png$/.test(x))) if (!sets.includes(f.replace(/png$/, "texture_set.json"))) err(f, "has no texture set, run make_pbr.py");
+  if (!load(join(RP, "manifest.json"))?.capabilities?.includes("pbr")) err(join(RP, "manifest.json"), 'needs the capability "pbr"');
+}
+
 // ---------------------------------------------------------------- mct validate
 if (!process.argv.includes("--no-mct")) {
   /** [generator, pattern, why it is safe to ignore] */
   const IGNORE = [
     ["UNLINK", /ui_\w+\.png/, "handbook icons are referenced from ui.js, which mct does not read"],
+    ["JSONF", /texture_set\.json.*metalness_emissive_roughness_subsurface/, "the game takes one value for the whole texture as [m, e, r, s] too"],
     ["JSONF", /random_hover\.hover_height/, "vanilla bee.json writes hover_height as [min, max]"],
     ["JSONF", /acid_spit\.json.*impact_damage\.damage/, "the game takes a plain number as well as [min, max]; the 2 HP were measured on the real server"],
     ["STRICT", /(acid_spit|pebble|fuga_arrow)\.json Uses a runtime_identifier/, "the three projectiles fly with the game's own snowball and arrow code on purpose"],

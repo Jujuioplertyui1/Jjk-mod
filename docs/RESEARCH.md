@@ -77,6 +77,32 @@ Read on the same wiki, and in reviews of the third season for how it looks in mo
 What is ours: the three steps of speed, waiting for a blow as a move of its own, the kick, the way the domain winds itself shut, and the dial
 that counts 3, 2, 1. That dial is the leader at the start of old films, and its beep has the 1000 Hz of a real one.
 
+## 6. How other mods do Projection Sorcery (v0.6)
+
+Descriptions and pictures were looked at, nothing was taken out of them: no model, texture, sound or line of code.
+
+| Mod | What it does | What we made of it |
+|---|---|---|
+| [JujutsuCraft](https://jujutsucraft.fandom.com/wiki/Naoya%27s_Cursed_Technique) | Projection as a state you hold, a top speed punch, freezing in the air, the palace | The four moves stay separate buttons, because a phone has no keys to hold |
+| [Projection Sorcery, Cursed Fate add-on](https://www.curseforge.com/minecraft/mc-mods/projection-sorcery-cursed-fate-addon) | Speed as a resource | Already there as three steps of speed |
+| [Naoya-Mod](https://github.com/Fi3w0/Naoya-Mod) | 6, 12 or 24 shadow frames behind the player | Whole figures along the way, in different poses, breaking one after the other |
+| [U Naoya?](https://www.curseforge.com/minecraft/mc-mods/u-naoya), [Sorcery Age](https://sorceryage.miraheze.org/wiki/Projection_Sorcery) | Copies of the player, a frame around the victim | The frame has thickness: a real pane with edges, that cracks before it breaks |
+
+So the pencil drawings of v0.5 are gone. The figures are the player's own shape in 3D, cyan, with bright edges.
+
+## 7. How Megumi's Ten Shadows work in the story (v0.6)
+
+| Finding | Source | Used here as |
+|---|---|---|
+| The user starts with two dogs and has to defeat every other shikigami in a ritual, alone. Help makes the ritual void | [Ten Shadows](https://jujutsu-kaisen.fandom.com/wiki/Ten_Shadows_Technique) | The ritual and its rules |
+| A destroyed shikigami is gone, and its strength passes on to others | [Ten Shadows](https://jujutsu-kaisen.fandom.com/wiki/Ten_Shadows_Technique) | A fallen dog makes the other one Totality. The rest come back after a minute: losing one for good would be no fun |
+| Several can be merged, such as Toad and Nue into Well's Unknown Abyss | [Ten Shadows](https://jujutsu-kaisen.fandom.com/wiki/Ten_Shadows_Technique) | Talismans in a row |
+| Agito is Nue with the Serpent, the Deer and the Tiger | [Merged Beast Agito](https://jujutsu-kaisen.fandom.com/wiki/Merged_Beast_Agito) | The same four. It strikes with lightning and heals itself |
+| Mahoraga gets used to whatever hits it, and its wheel turns. Nobody had tamed it | [Mahoraga](https://jujutsu-kaisen.fandom.com/wiki/Eight-Handled_Sword_Divergent_Sila_Divine_General_Mahoraga) | The same for each kind of blow, up to 60 percent. The wheel can be worn, too |
+| His domain floods the ground with shadow | [Chimera Shadow Garden](https://jujutsu-kaisen.fandom.com/wiki/Chimera_Shadow_Garden) | A floor like dark water, and beasts come up out of it |
+
+What is ours: the talismans, the Tidal Bull, and nine in a row.
+
 ## For the map, later
 
 The add-on has no map or structures of its own yet. The same rules carry over: keep building palettes muted, put the one

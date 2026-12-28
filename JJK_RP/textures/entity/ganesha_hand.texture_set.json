@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "ganesha_hand",
+    "metalness_emissive_roughness_subsurface": "ganesha_hand_mers",
+    "normal": "ganesha_hand_normal"
+  }
+}

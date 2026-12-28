@@ -183,6 +183,14 @@ in `make_hud_art.py`, held models in `make_models.py`, its texts, and somebody i
 - Every move stands in the lists of `techniques.test.mjs`, every effect in `world.test.mjs`, every technique in `together.test.mjs`.
 - To look at it: `node dev/tools/stage/shoot.mjs <scene> <folder> third:0.4 first:0.5`, scenes in `dev/tools/stage/scenes.mjs`.
 
+### Ten Shadows
+`SHADOWS`, `MERGED` and `SHADOW` in `config.js`. `ten_shadows.js` has the moves, the ritual, the Shadow Box and the talismans; `shikigami.js` what a beast does once it is there. `make_shadows.py` makes models, clips and items.
+A beast without its master sinks away. What it does to others goes through `techniqueDamage` like every move. Wild ones (in a ritual) use `wild`, never above 10.
+
+### Vibrant Visuals
+`make_pbr.py` runs last, after every other generator: it reads the finished textures, and `make_limitless.py` writes the fogs without their light. The validator wants a texture set for every model and particle texture.
+There is no clear coat and no planar reflection in the game. Say so, and use a low roughness.
+
 ## Checking your work
 From the repository root. Run what concerns you; the whole suite takes minutes and is the lead's job.
 ```

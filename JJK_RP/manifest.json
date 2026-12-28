@@ -10,5 +10,6 @@
   "modules": [
     { "type": "resources", "uuid": "24a8729c-acad-41fb-a042-50973986b8dd", "version": [0, 6, 0] }
   ],
+  "capabilities": ["pbr"],
   "dependencies": [{ "uuid": "b320658b-d572-40db-8f58-55d0f34fada7", "version": [0, 6, 0] }]
 }

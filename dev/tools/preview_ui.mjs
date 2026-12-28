@@ -344,7 +344,7 @@ export async function everyPage(who, sneak = false) {
 }
 
 /** What the examples show of each technique: a move, a topic of the guide, somebody who has it too. @type {Record<string, [string, string, string]>} */
-const OWN_PAGES = { limitless: ["red", "sneak", "gojo"], shrine: ["cleave", "sneak", "sukuna"], boogie_woogie: ["partner_swap", "zone", "todo"], projection: ["freeze_frame", "speed", "naoya"] };
+const OWN_PAGES = { limitless: ["red", "sneak", "gojo"], shrine: ["cleave", "sneak", "sukuna"], boogie_woogie: ["partner_swap", "zone", "todo"], projection: ["freeze_frame", "speed", "naoya"], ten_shadows: ["shadow_merge", "shadows", "megumi"] };
 
 /** One example of every kind of page, as a player with some progress sees it. */
 export async function examples(technique = process.env.TECHNIQUE ?? "limitless") {

@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "held_handbook",
+    "metalness_emissive_roughness_subsurface": "held_handbook_mers",
+    "normal": "held_handbook_normal"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "held_top_speed",
+    "metalness_emissive_roughness_subsurface": "held_top_speed_mers",
+    "normal": "held_top_speed_normal"
+  }
+}

@@ -116,12 +116,14 @@ async function shoot(wanted, own) {
     { particles, textures, models, fogs, size: [width, height] },
   );
   await tab.addScriptTag({ path: page });
-  const shots = await tab.evaluate(([what, from, cine]) => window.play(what, from, cine), [{ ...played, parts: played.parts.filter((part) => part.own === own) }, wanted, SCENES[scene].cine ?? [[0, 7.5, 10, 2.8, 6.8, 0, 1.2, 52]]]);
+  const shots = await tab.evaluate(([what, from, cine]) => window.play(what, from, cine), [{ ...played, parts: played.parts.filter((part) => part.own === own) }, wanted, (SCENES[scene].cine ?? [[0, 7.5, 10, 2.8, 6.8, 0, 1.2, 52]]).map((key) => [...key.slice(0, 7), key[7] * zoom])]);
   // they come back in the order of time
   const order = [...wanted].sort((a, b) => a.t - b.t || a.k - b.k);
   shots.forEach((shot, n) => writeFileSync(`${folder}/${scene}_${order[n].k}.png`, Buffer.from(shot.split(",")[1], "base64")));
   return shots.length;
 }
+/** ZOOM=0.8: the same way of the camera with a longer lens. */
+const zoom = Number(process.env.ZOOM ?? 1);
 const all = views.map((view, k) => ({ ...view, k }));
 const aside = all.filter(({ cam }) => watched && ["watch", "high", "close", "wide", "cine"].includes(cam));
 const counts = await Promise.all([aside, all.filter((view) => !aside.includes(view))].map((group, i) => (group.length ? shoot(group, i === 1) : 0)));

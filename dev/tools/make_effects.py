@@ -34,10 +34,10 @@ LIMITLESS = [
     ("Infinity with sneak: it widens and pushes everybody away", WHITE, "widen", "third:0.1,0.2,0.5"),
 ]
 PROJECTION = [
-    ("24 Frames: straight through, decided before the first step", PENCIL, "run", "wide:0.2,0.3,0.4"),
+    ("24 Frames: straight through, past figures of glass", PENCIL, "run", "wide:0.2,0.3,0.4"),
     ("24 Frames at MAX: six runs without a pause", GOLD, "star", "third:0.3,1.3 high:2.8"),
-    ("Freeze Frame: one touch, and it is a picture for a second", CREAM, "freeze", "first:0.1,0.5 close:0.6"),
-    ("Hit the picture, and it breaks", CREAM, "freeze_hit", "close:0.6,0.7 first:0.62"),
+    ("Freeze Frame: one touch, and it stands behind glass for a second", CREAM, "freeze", "first:0.1,0.5 close:0.6"),
+    ("Hit the glass, and it breaks", CREAM, "freeze_hit", "close:0.6,0.7 first:0.62"),
     ("Freeze Frame again: the picture is kicked away", CREAM, "freeze_kick", "wide:0.65,0.85,1"),
     ("Freeze Frame at MAX: everybody around is a picture", GOLD, "scene", "third:0.7 first:1.6 high:1.3"),
     ("Missing Frame: the blow goes through an empty frame, and whoever struck is a picture", PENCIL, "missing", "close:0.5,0.6,0.8"),

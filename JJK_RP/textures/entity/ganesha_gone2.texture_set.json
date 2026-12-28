@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "ganesha_gone2",
+    "metalness_emissive_roughness_subsurface": "ganesha_gone2_mers",
+    "normal": "ganesha_gone2_normal"
+  }
+}

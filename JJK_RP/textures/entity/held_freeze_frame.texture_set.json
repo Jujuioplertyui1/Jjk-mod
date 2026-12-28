@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "held_freeze_frame",
+    "metalness_emissive_roughness_subsurface": "held_freeze_frame_mers",
+    "normal": "held_freeze_frame_normal"
+  }
+}

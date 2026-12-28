@@ -198,7 +198,12 @@ export function claw(dim, place, way, i) {
 /** Every other tick while it lasts. @param {Dimension} dim @param {Vector3} mouth @param {Vector3} way @param {number} range */
 export function jet(dim, mouth, way, range) {
   safe(() => {
-    emit(dim, "shadow_spray", mouth, { ...dirVars(unit({ x: way.x, y: -0.06, z: way.z })), s: 1.1, speed: range * 2.6, share: 0.7, ...WATER });
+    // one solid stream with a white heart, and what flies off it
+    const middle = up(at(mouth, way, range / 2 - 0.5), -0.2);
+    const along = dirVars(unit({ x: way.x, y: -0.05, z: way.z }));
+    emit(dim, "shadow_line", middle, { ...along, l: range + 1, s: 7 + Math.random() * 2, life: 0.16, a: 0.55, ...WATER });
+    emit(dim, "shadow_line", middle, { ...along, l: range + 1, s: 3, life: 0.14, ...BONE });
+    emit(dim, "shadow_spray", mouth, { ...along, s: 1.2, speed: range * 2.6, share: 0.6, ...WATER });
     extra(dim, "shadow_drop", floorAt(dim, at(mouth, way, range * 0.6 * Math.random() + 3)), { s: 1.1, speed: 3, share: 0.4, ...WATER });
     sound(dim, "shadow_jet", mouth, 0.8);
   });

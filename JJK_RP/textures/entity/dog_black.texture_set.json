@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "dog_black",
+    "metalness_emissive_roughness_subsurface": "dog_black_mers",
+    "normal": "dog_black_normal"
+  }
+}

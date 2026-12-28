@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "tool_spare_key",
+    "metalness_emissive_roughness_subsurface": "tool_spare_key_mers",
+    "normal": "tool_spare_key_normal"
+  }
+}

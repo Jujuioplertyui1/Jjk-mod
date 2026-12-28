@@ -14,6 +14,7 @@ for (const [z, x, type] of scene.mobs ?? []) {
 // somebody who only watches, where the cameras `watch`, `close`, `wide` and `high` are: pictures that turn to whoever looks are sent to them their own way
 const watcher = scene.watcher && (await W.join("Nobara", scene.watcher));
 if (watcher) watcher.gm = "Spectator";
+scene.setup?.({ W, p, st });
 await W.run(2);
 W.resetLogs?.();
 W.$.record = true;

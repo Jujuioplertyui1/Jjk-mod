@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "lurker",
+    "metalness_emissive_roughness_subsurface": "lurker_mers",
+    "normal": "lurker_normal"
+  }
+}

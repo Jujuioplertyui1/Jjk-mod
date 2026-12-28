@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "slit_woman_shears",
+    "metalness_emissive_roughness_subsurface": "slit_woman_shears_mers",
+    "normal": "slit_woman_shears_normal"
+  }
+}

@@ -17,6 +17,33 @@
         "fog_color": "#070B18",
         "render_distance_type": "fixed"
       }
+    },
+    "volumetric": {
+      "density": {
+        "air": {
+          "max_density": 0.1,
+          "uniform": true
+        }
+      },
+      "media_coefficients": {
+        "air": {
+          "scattering": [
+            0.1,
+            0.15,
+            0.34
+          ],
+          "absorption": [
+            0.02,
+            0.02,
+            0.02
+          ]
+        }
+      },
+      "henyey_greenstein_g": {
+        "air": {
+          "henyey_greenstein_g": 0.55
+        }
+      }
     }
   }
 }

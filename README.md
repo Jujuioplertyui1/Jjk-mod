@@ -1,22 +1,57 @@
 # Jujutsu Kaisen Add-On (Minecraft Bedrock 26.60 and newer)
 
-**v0.5 Projection Sorcery.** An unofficial fan project. Not for sale, and not affiliated with the rights holders.
+**v0.6 Ten Shadows.** An unofficial fan project. Not for sale, and not affiliated with the rights holders.
 
 You start as a Grade 4 sorcerer. Choose a technique in the Handbook, exorcise curses in the dark, earn XP, and unlock a move per grade.
 
 ![All six curses next to a player](docs/preview/curses.png)
 
-## New in v0.5
+## New in v0.6
 
-- **Projection Sorcery, Naoya's technique**: a fourth technique to be born with. Four moves, each with a form at MAX.
-- **Speed that builds up.** Every run in a row is faster and hits harder. The ring around your emblem shows how fast you are.
-- **Whoever cannot keep up is a picture.** Touch an enemy and it is flat and frozen for a second. Then break it, or kick it away.
-- **Time Cell Moon Palace**, his domain. Film winds the place shut, an eye opens in the dark, and whoever moves is cut.
-- **Naoya in the Journal**, and a page about speed in the Handbook.
+- **Ten Shadows, Megumi's technique**: ten beasts, and you have to beat each one before it follows you.
+- **Merging is done in your inventory.** Lay the talismans of the right beasts side by side in one row, tap Merge, and they become one.
+- **Mahoraga**, whose wheel gets used to every kind of blow, and the **Chimera Shadow Garden**.
+- **Projection Sorcery is glass now.** The figures along your way are solid cyan players instead of drawings, and pictures are thick panes that crack and break.
+- **Vibrant Visuals**: metal, wet skin, fur, relief, glow, colours and light in the fog. See [The look](#the-look).
 
-Everything you had is still there. v0.4 brought Gojo's technique as it is now, MAX, the status panel, the buttons and the smaller Handbook.
+![Merged Beast Agito](docs/gifs/shadows_18_merged_beast_agito.gif)
 
-![Time Cell Moon Palace winding shut and opening its eye](docs/preview/palace.gif)
+Moving pictures of every move: [docs/gifs](docs/gifs). They are drawn by our own preview tool, not filmed in the game.
+
+## Ten Shadows
+
+| Grade | Move | Sneak + use | At MAX |
+|---|---|---|---|
+| 4 | **Shadow Call**: a beast steps out of your shadow and fights for you, up to three kinds at once | The Shadow Box: choose who comes, or begin a ritual | All your beasts come out at once |
+| 3 | **Hunt**: every beast you have out strikes the enemy you point at, one after the other | You step through the shadows, behind your enemy | Everything hits harder |
+| 2 | **Merge**: talismans in one row of your inventory become one beast | The recipes. The talismans can be laid out for you there | The merged beast stays almost twice as long |
+| 1 | **The Wheel** hangs over your head. Each time you are hit, that kind of blow hurts you less | Calls Mahoraga itself. While it is not yours, it comes for you | Used to everything at once, and it heals you |
+| Special | **Chimera Shadow Garden**: the ground turns into one deep shadow. Enemies sink into it, and all your beasts come | | |
+
+**Taming.** The two dogs are yours from the start. For the others, open the Shadow Box and begin the ritual: beat the beast within two and a half minutes, stay near,
+and let no other player help you. Then it leaves its talisman in your bag. A beast that falls rests for a minute.
+
+| Beast | Ritual from | What it does for you |
+|---|---|---|
+| [Divine Dogs](docs/gifs/shadows_01_divine_dogs.gif) | yours | Leap and bite. When one falls, the other becomes [Totality](docs/gifs/shadows_11_dog_totality.gif) |
+| [Toad](docs/gifs/shadows_02_toad.gif) | Grade 4 | Drags enemies to you with its tongue |
+| [Rabbit Escape](docs/gifs/shadows_03_rabbit_escape.gif) | Grade 4 | Sixteen rabbits run over somebody |
+| [Nue](docs/gifs/shadows_04_nue.gif) | Grade 4 | Dives with lightning that numbs |
+| [Great Serpent](docs/gifs/shadows_05_great_serpent.gif) | Grade 3 | Comes up under enemies and throws them into the air |
+| [Round Deer](docs/gifs/shadows_06_round_deer.gif) | Grade 3 | Heals you and your beasts |
+| [Tiger Funeral](docs/gifs/shadows_07_tiger_funeral.gif) | Grade 2 | Three claws, one after the other |
+| [Piercing Ox](docs/gifs/shadows_08_piercing_ox.gif) | Grade 2 | Charges. The longer its way, the harder it hits |
+| [Max Elephant](docs/gifs/shadows_09_max_elephant.gif) | Grade 2 | Washes crowds away |
+| [Mahoraga](docs/gifs/shadows_10_mahoraga.gif) | Grade 1 | The strongest. Each kind of blow hurts it less every time |
+
+**Merging.** In any order, side by side in one row:
+
+| Talismans | Become |
+|---|---|
+| Toad + Nue | [Well's Unknown Abyss](docs/gifs/shadows_16_wells_unknown_abyss.gif): seven winged toads |
+| Piercing Ox + Max Elephant | [Tidal Bull](docs/gifs/shadows_17_tidal_bull.gif), our own: a charge that ends in a wave |
+| Nue + Great Serpent + Round Deer + Tiger Funeral | [Merged Beast Agito](docs/gifs/shadows_18_merged_beast_agito.gif) |
+| All nine except Mahoraga | They all come at once |
 
 ## Projection Sorcery
 
@@ -30,6 +65,7 @@ Everything you had is still there. v0.4 brought Gojo's technique as it is now, M
 
 The price: never run into a wall at speed, or you are the one who freezes.
 
+Moving: [24 Frames](docs/gifs/projection_24_frames.gif), [Freeze Frame](docs/gifs/projection_freeze_break.gif), [its MAX](docs/gifs/projection_freeze_scene.gif), [Mach 3](docs/gifs/projection_top_speed_max.gif), [the rest](docs/gifs).
 Pictures: [every move](docs/preview/projection.png), [the domain](docs/preview/palace.png), [the Handbook](docs/preview/gui_projection.png).
 What was read for it, with links: [docs/RESEARCH.md](docs/RESEARCH.md).
 
@@ -70,6 +106,14 @@ Pictures: [effects](docs/preview/vfx.png), [items in the hand](docs/preview/mode
 The panel at the top left takes the place of the hearts. The buttons cast a move at once; sneak and tap for its second form.
 Handbook → Settings → **Options** puts the buttons on the left or switches them off. "One line above the hotbar" brings the hearts back.
 
+## The look
+
+With **Vibrant Visuals** switched on (Settings → Video), the pack also brings surfaces for every model, particles that glow, deeper colours, and
+light in the fog of the domains. Not every phone offers it. Without it, everything looks as in the pictures here.
+
+Minecraft has no clear coat and no real mirrors for add-ons. Glass, water and the floor of the Shadow Garden are made almost perfectly smooth
+instead, which comes nearest to both. The world's own colours change a little too, because an add-on can only set them for the whole game.
+
 ## The Handbook
 
 ![The cursed spirits in the Journal, by grade](docs/preview/gui_spirits.png)
@@ -102,7 +146,7 @@ Spare Key locks one enemy in place. The Broken Tusk is a short charge that throw
 
 ## Install on iPhone
 
-1. Download `dist/JJK_AddOn_v0.5.0.mcaddon` and open it with Minecraft.
+1. Download `dist/JJK_AddOn_v0.6.0.mcaddon` and open it with Minecraft.
 2. Settings → Creator: turn on the content log.
 3. Make a **new test world**, then activate the behaviour pack and the resource pack. No experiments are needed.
 
@@ -110,30 +154,36 @@ A world from an older version also works: swap both packs for the new ones. Your
 
 ## Phone test
 
-About fifteen minutes. If something looks wrong, the step number and a screenshot are enough. The pictures on this page come from our own
+About twenty-five minutes. If something looks wrong, the step number and a screenshot are enough. The pictures on this page come from our own
 preview tools, not from the game, so small differences are normal.
 
 1. Join the test world. The content log stays empty, and the panel and the button for your first move are on the screen.
-2. Open the Handbook → Settings → **Change technique** → Projection Sorcery. If there are no buttons, close it and open it while sneaking.
+2. Open the Handbook → Settings → **Change technique** → Ten Shadows. If there are no buttons, close it and open it while sneaking.
 3. Go to Creative, open the Handbook → Settings → **Test grade** → Special grade. In Creative nothing costs energy, and MAX is always full.
-4. Tap 24 Frames three times in a row, also up a hill and between trees. Is the picture calm while you run? Does the ring around the emblem fill up?
-5. Touch a zombie with Freeze Frame. Is the glass pane in front of it, from every side? Hit it, and next time tap again for the kick.
-6. In Survival, tap Missing Frame just before a zombie hits you. Do you stand behind it?
-7. Run through a few zombies with Top Speed. Then tap MAX first, and try all four moves again.
-8. Sneak and tap MAX: does the film wind shut, does the eye open behind you, and does the game stay smooth? Turn round and look.
-9. Change to Limitless and do the same there: sneak and tap MAX, then MAX and each move.
-10. Take the spawn eggs of the curses from the Creative inventory. Place one at night, then switch to Survival, because the
+4. Tap Shadow Call: do the dogs come out of the ground and follow you? Do they leave you and animals alone, and fight a zombie?
+5. Sneak and tap it, choose the Toad, begin the ritual and beat it. Is its talisman in your bag? Do the same with Nue.
+6. Lay both talismans side by side, tap Merge. Then try the button in the recipes that lays them out for you.
+7. Tap Hunt at a zombie, and sneak and tap it. Call Mahoraga with sneak + Wheel, in Survival with armour. Then the domain.
+8. Switch Vibrant Visuals on, if your phone has it, and look at the glass, at a beast from close up and at the frame rate.
+9. Change to Projection Sorcery. Tap 24 Frames three times in a row, also up a hill and between trees. Is the picture calm while you run? Does the ring around the emblem fill up?
+10. Touch a zombie with Freeze Frame. Is the glass pane in front of it, from every side? Hit it, and next time tap again for the kick.
+11. In Survival, tap Missing Frame just before a zombie hits you. Do you stand behind it?
+12. Run through a few zombies with Top Speed. Then tap MAX first, and try all four moves again.
+13. Sneak and tap MAX: does the film wind shut, does the eye open behind you, and does the game stay smooth? Turn round and look.
+14. Change to Limitless and do the same there: sneak and tap MAX, then MAX and each move.
+15. Take the spawn eggs of the curses from the Creative inventory. Place one at night, then switch to Survival, because the
     Slit-Mouthed Woman ignores Creative players. Freeze a Lurker, and run through a Ganesha.
-11. Leave and rejoin. Grade, Journal and settings are still there. Then compare Low and High particles in the Options.
+16. Leave and rejoin. Grade, Journal and settings are still there. Then compare Low and High particles in the Options.
 
 ## What has been tested
 
-**v0.3 has been played on a phone. As far as we know, nobody has seen or heard v0.4 or v0.5 in the real game yet.** How the runs feel, how the
+**v0.3 has been played on a phone. As far as we know, nobody has seen or heard v0.4, v0.5 or v0.6 in the real game yet.** How the beasts walk and
+fight on their own, how the runs feel, how the
 glass and the film look on a phone, the domains, the sounds and the frame rate are what the phone test is for.
 
 What ran is a simulation of the game's script system, written for this project:
 
-- **Rules:** more than 400 tests, for every attack, answer, menu page and technique.
+- **Rules:** more than 440 tests, for every attack, answer, menu page and technique.
 - **Together:** all 21 pairs of curses against two players. Nobody gets stuck, nothing is left behind, and no pair takes a healthy player
   down within one second.
 - **Endurance:** twenty minutes with four players and everything at once, four times over. The scripts need well under 1 ms of the 50 ms in
@@ -150,6 +200,8 @@ cd dev && npm ci && npm run check    # types, references, simulated gameplay tes
 sh tools/test_all.sh                 # the same tests, side by side
 python3 tools/make_previews.py       # the curse pictures; make_lineup.py draws all six side by side
 python3 tools/make_effects.py        # the pictures of the big techniques; needs `npm ci --prefix tools/stage` once
+python3 tools/make_gifs.py            # a GIF of every move, about four minutes
+python3 tools/make_pbr.py             # surfaces for Vibrant Visuals, after every change to a texture
 node tools/preview_ui.mjs            # the menu pictures; preview_hud.mjs draws the status panel
 python3 tools/package.py             # builds dist/*.mcaddon
 ```
