@@ -1,0 +1,194 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.jjk.held_wheel_call",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "held",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "binding": "query.item_slot_to_bone_name(context.item_slot)"
+        },
+        {
+          "name": "wheel",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -15.0,
+                9.0,
+                0.5
+              ],
+              "size": [
+                30,
+                30,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    -30,
+                    30
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -15.0,
+                9.0,
+                -0.5
+              ],
+              "size": [
+                30,
+                30,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    30,
+                    30
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    -30,
+                    30
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "held"
+        },
+        {
+          "name": "hub",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                22.5,
+                -1.5
+              ],
+              "size": [
+                3,
+                3,
+                3
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    3.0,
+                    3.0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    3.0,
+                    3.0
+                  ]
+                }
+              }
+            }
+          ],
+          "parent": "held"
+        }
+      ]
+    }
+  ]
+}

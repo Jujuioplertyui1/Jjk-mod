@@ -36,12 +36,12 @@ test("panel: the health just lost stays in sight for a moment", async () => {
 
 test("panel: there is a picture for every grade, technique, state and step", async () => {
   const { W, p, st } = await ready(), missing = new Set(), look = () => { for (const i of see(W)) if (i.kind === "image" && !existsSync(`${RP}${i.texture}.png`)) missing.add(i.texture); };
-  for (const technique of ["limitless", "shrine", "boogie_woogie", "projection"]) for (let grade = 0; grade < 5; grade++) { W.technique(p, technique, grade); st().burnoutUntil = 0; for (const [k, share] of [0, 0.01, 0.13, 0.5, 0.77, 0.99, 1].entries()) { p.hp = share * 20; st().ce = share * [100, 150, 225, 325, 450][grade]; st().maximum = share * 100; st().armed = k % 2 === 1; st().cooldowns = k % 3 === 0 ? Object.fromEntries(W.state.movesOf(st()).map((key) => [key, W.tick + 2500])) : {}; if (p.hp > 0) await W.run(5); look(); } st().burnoutUntil = W.tick + 500; await W.run(5); look(); }
+  for (const technique of ["limitless", "shrine", "boogie_woogie", "projection", "ten_shadows"]) for (let grade = 0; grade < 5; grade++) { W.technique(p, technique, grade); st().burnoutUntil = 0; for (const [k, share] of [0, 0.01, 0.13, 0.5, 0.77, 0.99, 1].entries()) { p.hp = share * 20; st().ce = share * [100, 150, 225, 325, 450][grade]; st().maximum = share * 100; st().armed = k % 2 === 1; st().cooldowns = k % 3 === 0 ? Object.fromEntries(W.state.movesOf(st()).map((key) => [key, W.tick + 2500])) : {}; if (p.hp > 0) await W.run(5); look(); } st().burnoutUntil = W.tick + 500; await W.run(5); look(); }
   assert.deepEqual([...missing], []); assert.deepEqual(complaints(ui), []); clean(W);
 });
 
 test("panel: everything fits on every screen, whatever the numbers", async () => {
-  const { W, p, st } = await ready({ grade: 4 }), wrong = []; p.maxHp = 40; for (const technique of ["limitless", "shrine", "boogie_woogie", "projection"]) for (const hp of [40, 7]) { W.technique(p, technique, 4); p.hp = hp; st().maximum = hp === 7 ? 88 : 100; await W.run(5); for (const [name, dim] of Object.entries(SCREENS)) for (const m of misfits(see(W, dim), dim)) wrong.push(`${technique}, ${name}: ${m}`); }
+  const { W, p, st } = await ready({ grade: 4 }), wrong = []; p.maxHp = 40; for (const technique of ["limitless", "shrine", "boogie_woogie", "projection", "ten_shadows"]) for (const hp of [40, 7]) { W.technique(p, technique, 4); p.hp = hp; st().maximum = hp === 7 ? 88 : 100; await W.run(5); for (const [name, dim] of Object.entries(SCREENS)) for (const m of misfits(see(W, dim), dim)) wrong.push(`${technique}, ${name}: ${m}`); }
   assert.deepEqual([...new Set(wrong)].slice(0, 8), []);
 });
 

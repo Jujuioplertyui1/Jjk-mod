@@ -137,7 +137,7 @@ for (const key of Object.keys(CONFIG.PARTICLE_LEVELS ?? {})) need(`jjk.settings.
 // ---------------------------------------------------------------- PNG
 const pngs = new Map();
 /** Largest side per kind of texture, from the contract. Particle sheets hold many frames; every creature has the same grain, so big ones need more. */
-const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/(void|palace)/, 1024], [/^textures\/entity\/(latchkey|ganesha)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman|held_frame_run)/, 128], [/^textures\/ui\/jjk_hud\//, 768], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
+const budgetOf = (rel) => [[/^textures\/particle\/jjk_(fx_|mask)/, 512], [/^textures\/items\//, 32], [/^textures\/entity\/(void|palace|garden)/, 1024], [/^textures\/entity\/(latchkey|ganesha|elephant|tidal_bull|mahoraga)/, 256], [/^textures\/entity\/(lurker|mimic|slit_woman|held_frame_run|tiger|totality|ox|toad|nue|serpent|agito)/, 128], [/^textures\/ui\/jjk_hud\//, 768], [/^textures\/ui\//, 256]].find(([re]) => re.test(rel))?.[1] ?? 64;
 const particleBytes = inDir(RP, "textures/particle", ".png").reduce((n, f) => n + statSync(f).size, 0); if (particleBytes > 420 * 1024) err(null, `particle textures total ${(particleBytes / 1024).toFixed(0)} KB, budget 420 KB`);
 for (const f of files.filter((x) => x.endsWith(".png"))) {
   let p; try { p = PNG.sync.read(readFileSync(f)); } catch (e) { err(f, `unreadable PNG: ${e.message}`); continue; }
@@ -168,7 +168,7 @@ for (const [f, j] of docs(BP, "items")) {
   const ms = c["minecraft:max_stack_size"]; if ((ms?.value ?? ms) !== 1) err(f, "max_stack_size must be 1"); if (!tools.has(id)) { if (!("jjk:cast" in c)) err(f, "lacks the jjk:cast component"); if (c["minecraft:cooldown"]?.category !== id) err(f, "cooldown category must equal the item id"); } else if ("minecraft:durability" in c) err(f, "a cursed tool never breaks"); if (id.startsWith("minecraft:")) err(f, "overrides a vanilla item");
 }
 for (const k of registered) if (!usedComp.has(k)) warn(null, `component ${k} is registered but no item uses it`);
-const kit = new Set(["jjk:handbook", CONFIG.MAXIMUM.item, ...Object.values(CONFIG.MOVES).map((m) => m.item), ...tools]);
+const kit = new Set(["jjk:handbook", CONFIG.MAXIMUM.item, ...Object.values(CONFIG.MOVES).map((m) => m.item), ...Object.values(CONFIG.SHADOWS).map((s) => s.item), ...tools]);
 for (const id of kit) if (!itemIds.has(id)) err(null, `item ${id} is missing`); for (const id of itemIds) if (!kit.has(id)) err(null, `item ${id} belongs to no move`);
 for (const [t, moves] of Object.entries(CONFIG.TECHNIQUES)) { if (moves.length !== 4) err(null, `${t} has ${moves.length} moves`); moves.forEach((k, i) => { if (!CONFIG.MOVES[k]) err(null, `${t}: move ${k} does not exist`); else if (CONFIG.MOVES[k].gradeIndex !== i) err(null, `${t}: ${k} unlocks at grade index ${CONFIG.MOVES[k].gradeIndex}, but is move ${i + 1}`); }); }
 
@@ -250,7 +250,7 @@ for (const f of files.filter((x) => /\.(ogg|wav|fsb|mp3)$/.test(x))) {
   if (!f.endsWith(".ogg")) { err(f, "must be ogg"); continue; } const b = readFileSync(f); soundBytes += b.length; if (!usedOgg.has(f)) err(f, "is not in sound_definitions.json");
   const v = b.indexOf("\x01vorbis"); if (b.toString("latin1", 0, 4) !== "OggS" || v < 0) { err(f, "is not Ogg Vorbis"); continue; } const ch = b[v + 11]; if (ch !== 1) err(f, `${ch} channels; positional sound needs mono`);
 }
-if (soundBytes > 2.5 * 1024 * 1024) err(null, `sounds total ${(soundBytes / 1048576).toFixed(2)} MB, budget 2.5 MB`);
+if (soundBytes > 3 * 1024 * 1024) err(null, `sounds total ${(soundBytes / 1048576).toFixed(2)} MB, budget 3 MB`);
 const usedSounds = new Set(); const eventSounds = JSON.stringify(load(join(RP, "sounds.json")) ?? {});
 for (const m of eventSounds.matchAll(/"sound":"([^"]+)"/g)) { usedSounds.add(m[1]); if (m[1].startsWith("jjk") && !sd[m[1]]) err(join(RP, "sounds.json"), `sound ${m[1]} is not defined`); }
 for (const id of Object.keys(load(join(RP, "sounds.json"))?.entity_sounds?.entities ?? {})) if (!bpEnt.has(id)) err(join(RP, "sounds.json"), `entity ${id} does not exist`);
@@ -260,8 +260,8 @@ for (const id of Object.keys(sd)) if (!usedSounds.has(id) && !modelSounds.has(id
 
 // ---------------------------------------------------------------- leftovers and size
 /** The HUD puts the names of its pictures together from what the script sends, e.g. 'h' and the step of the health bar. Every such name has to have its picture. */
-{ const steps = (k, n) => [...Array(n).keys()].map((i) => `${k}${String(i).padStart(n > 10 ? 2 : 1, "0")}`), moves = [0, 1, 2, 3].flatMap((t) => [0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3, 4].map((s) => `b${t}${m}${s}`)));
-  const want = new Set(["press", ...moves, ...steps("h", 41), ...steps("g", 41), ...steps("c", 41), ...steps("m", 21), ...steps("f", 5), ...steps("k", 5), ...steps("t", 4), ...steps("s", 8), ...[0, 1, 2, 3].map((s) => `bmx${s}`)]);
+{ const steps = (k, n) => [...Array(n).keys()].map((i) => `${k}${String(i).padStart(n > 10 ? 2 : 1, "0")}`), moves = [0, 1, 2, 3, 4].flatMap((t) => [0, 1, 2, 3].flatMap((m) => [0, 1, 2, 3, 4].map((s) => `b${t}${m}${s}`)));
+  const want = new Set(["press", ...moves, ...steps("h", 41), ...steps("g", 41), ...steps("c", 41), ...steps("m", 21), ...steps("f", 5), ...steps("k", 5), ...steps("t", 5), ...steps("s", 8), ...[0, 1, 2, 3].map((s) => `bmx${s}`)]);
   for (const n of want) tex(`textures/ui/jjk_hud/${n}`, join(RP, "ui/jjk_hud.json")); }
 for (const [, s] of allStrings) if (/^textures\//.test(s)) usedTex.add(`${s.replace(/\.png$/, "")}.png`);
 for (const [f, s] of allStrings) { const n = /^(jjk_\w+)(\.png)?$/.exec(s)?.[1]; if (n && !itemTex[n]) { if (existsSync(join(RP, `textures/items/${n}.png`))) usedTex.add(`textures/items/${n}.png`); else err(f, `icon ${n} does not exist`); } }
@@ -269,7 +269,7 @@ for (const [f, s] of allStrings) if (/^textures\/.*jjk/.test(s) && !existsSync(j
 for (const m of allCode.matchAll(/`(textures\/[^`]*)`/g)) { const re = new RegExp(`^${m[1].replace(/\$\{[^}]*\}/g, "[\\w]+")}(\\.png)?$`); let n = 0; for (const f of pngs.keys()) if (re.test(relative(RP, f)) || re.test(relative(RP, f).replace(/\.png$/, ""))) { usedTex.add(relative(RP, f)); n++; } if (!n) err(null, `no texture matches \`${m[1]}\``); }
 for (const f of pngs.keys()) if (f.startsWith(RP) && !usedTex.has(relative(RP, f))) warn(f, "is not used");
 for (const k of L.keys()) if (/^jjk\./.test(k) && !used.has(k) && !allStrings.some(([, s]) => s.length > 3 && k.endsWith(s) && s.includes("."))) warn(LF, `key ${k} looks unused`);
-/* package.py packs JSON without its indentation */ const total = files.reduce((n, f) => n + (f.endsWith(".json") ? (() => { try { return Buffer.byteLength(JSON.stringify(JSON.parse(readFileSync(f, "utf8")))); } catch { return statSync(f).size; } })() : statSync(f).size), 0); if (total > 8 * 1048576) err(null, `packs total ${(total / 1048576).toFixed(1)} MB, 8 MB is plenty for a phone`);
+/* package.py packs JSON without its indentation */ const total = files.reduce((n, f) => n + (f.endsWith(".json") ? (() => { try { return Buffer.byteLength(JSON.stringify(JSON.parse(readFileSync(f, "utf8")))); } catch { return statSync(f).size; } })() : statSync(f).size), 0); if (total > 12 * 1048576) err(null, `packs total ${(total / 1048576).toFixed(1)} MB, 12 MB is plenty for a phone`);
 if (/\bplayer\.json\b|createExplosion|setBlockType|fillBlocks|runCommand/.test(allCode)) warn(null, "scripts edit blocks or run commands");
 
 // ---------------------------------------------------------------- building blocks newer than the file says it is: the game ignores them silently

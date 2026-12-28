@@ -918,11 +918,47 @@ def held_handbook():
     ])], {"book": {"rotation": [f"math.sin({LIFE} * 37.0) * 3.0", f"math.sin({LIFE} * 24.0) * 12.0", 4], "position": [0, f"math.sin({LIFE} * 60.0) * 0.5", 0]}})
 
 
+def held_shadows():
+    """Ten Shadows: the pictures of the moves over a pool of shadow, a wheel that turns, and one card for all talismans."""
+    import make_ui_art as art
+    trim = lambda im: im.crop(im.getbbox())
+    ink = {"k": rgba("#070B18"), "d": rgba("#141B36"), "m": rgba("#27335E"), "l": rgba("#93A8E6")}
+    flat = paint(22, 22, lambda x, y: bands(math.hypot(x, y) + 1.1 * math.sin(5 * math.atan2(y, x)), [(3, "m"), (3.8, "l"), (8.4, "k"), (9.4, "l")]), ink)
+    dog = art.outline(art.dog_head(art.canvas()), art.SHADE[4])
+    for name, figure, idle in (
+        ("shadow_call", dog, {"figure": {"position": [0, f"math.sin({LIFE} * 80.0) * 0.8", 0], "rotation": [0, f"math.sin({LIFE} * 50.0) * 16.0", f"math.max(0.0, math.sin({LIFE} * 160.0) - 0.8) * -30.0"]}}),
+        ("shadow_hunt", art.icon_shadow_hunt(), {"figure": {"rotation": [0, f"math.sin({LIFE} * 60.0) * 24.0", f"math.sin({LIFE} * 130.0) * 5.0"], "scale": f"0.95 + math.sin({LIFE} * 260.0) * 0.05"}}),
+        ("shadow_merge", art.icon_shadow_merge(), {"figure": {"position": [0, f"math.sin({LIFE} * 70.0) * 0.7", 0], "rotation": [0, f"{LIFE} * 40.0", 0]}}),
+    ):
+        sheet = Sheet()
+        bones = [bone("figure", [card(sheet, trim(figure), (0, 1, 0))]), bone("pool", [card(sheet, flat, (0, -13, 0), (90, 0, 0))], pivot=[0, -13, 0])]
+        held(name, sheet, bones, {**idle, "pool": {"rotation": [0, f"{LIFE} * -30.0", 0], "scale": f"0.8 + math.sin({LIFE} * 90.0) * 0.06"}})
+    sheet = Sheet()
+    wheel = trim(art.icon_wheel())
+    beat = f"math.floor({LIFE} * 0.8)"
+    held("wheel_call", sheet, [bone("wheel", [card(sheet, wheel, (0, 0, 0.5)), card(sheet, wheel, (0, 0, -0.5))]), bone("hub", [block(sheet, (3, 3, 3), paint(3, 3, lambda x, y: "l" if x + y < 0 else "m", GOLD))])],
+         {"wheel": {"rotation": [0, 0, f"({beat} + math.min(1.0, ({LIFE} * 0.8 - {beat}) * 5.0)) * 45.0"]}, "hub": {"rotation": [0, f"{LIFE} * 40.0", 0]}})
+    # the talismans: one card, and on it the picture of each
+    keys = list(art.FACES)
+    face = {"north": {"uv": [0, 0], "uv_size": [32, 32]}, "south": {"uv": [32, 0], "uv_size": [-32, 32]}}
+    grip = bone("held", binding="query.item_slot_to_bone_name(context.item_slot)")
+    blank = Sheet(32, 32)
+    geometry("held_seal", [grip, bone("paper", [cube((24, 24, 0), (0, 0, 0), face)], "held")], blank, (4, 4, 1), lift=HAND)
+    (RP / "textures/entity/held_seal.png").unlink()  # each wears its own picture
+    animation("held_seal", {"idle": {"paper": {"position": [0, f"math.sin({LIFE} * 70.0) * 0.5", 0], "rotation": [f"math.sin({LIFE} * 90.0) * 5.0", f"math.sin({LIFE} * 45.0) * 14.0", 0]}}})
+    model = json.loads((RP / "attachables/shadow_call.entity.json").read_text().replace("held_shadow_call", "held_seal"))
+    for key in keys:
+        about = model["minecraft:attachable"]["description"]
+        about["identifier"] = f"jjk:seal_{key}"
+        about["textures"]["default"] = f"textures/items/jjk_seal_{key}"
+        write(RP / f"attachables/seal_{key}.entity.json", model)
+
+
 if __name__ == "__main__":
     behaviours()
     fuga_arrow()
     pebble()
     hold_clips()
     for model in (held_blue, held_red, held_infinity, held_hollow_purple, held_dismantle, held_cleave, held_spiderweb, held_fuga,
-                  held_clap, held_fake_clap, held_partner_swap, held_pebble, held_frame_run, held_freeze_frame, held_missing_frame, held_top_speed, held_maximum, held_handbook):
+                  held_clap, held_fake_clap, held_partner_swap, held_pebble, held_frame_run, held_freeze_frame, held_missing_frame, held_top_speed, held_shadows, held_maximum, held_handbook):
         model()

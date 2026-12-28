@@ -1,0 +1,25 @@
+{
+ "format_version": "1.26.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "jjk:shadow_hunt",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": "jjk_shadow_hunt",
+   "minecraft:display_name": {
+    "value": "item.jjk:shadow_hunt"
+   },
+   "minecraft:hover_text_color": "material_lapis",
+   "minecraft:max_stack_size": 1,
+   "minecraft:cooldown": {
+    "category": "jjk:shadow_hunt",
+    "duration": 0.1
+   },
+   "minecraft:interact_button": "action.interact.jjk:hunt",
+   "jjk:cast": {}
+  }
+ }
+}

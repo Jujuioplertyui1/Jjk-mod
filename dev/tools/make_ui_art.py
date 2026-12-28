@@ -6,8 +6,11 @@
 Colours come from the colour script in dev/CONTRACT.md. The glyph cell map is mirrored in JJK_BP/scripts/ui.js.
 The sheet is glyph_E2, not glyph_E1: a pack's glyph_E1.png replaces the vanilla sheet, blanking E100-E10D.
 """
+import functools
 import math
 import os
+from pathlib import Path
+import numpy as np
 import particles_projection as pencil
 from PIL import Image, ImageDraw, ImageFont
 
@@ -597,6 +600,208 @@ def crest_projection():
     return crest(rgb("161C2E"), outline(tail, FILM[0]), outline(shade(f), FILM[0]))
 
 
+# ---- Ten Shadows ---------------------------------------------------------------------------------------
+
+SHADE = [rgb(c) for c in ("070B18", "141B36", "27335E", "4C61A0", "93A8E6", "DCE6FF")]
+PAPER = [rgb(c) for c in ("0A0E1C", "2B2A33", "CFC3A2", "EFE6CB", "FFFBEA")]
+"""Which part of which model looks out of a talisman, and from where: (model, bones, yaw, pitch)."""
+FACES = {"dogs": ("dog_white", "head", 32, 12), "toad": ("toad", "", 24, 14), "rabbits": ("rabbits", "", 30, 24), "nue": ("nue", "head", 26, 6), "serpent": ("serpent", "head", 38, 10),
+         "deer": ("deer", "head", 34, 6), "tiger": ("tiger", "head", 28, 8), "ox": ("ox", "head", 30, 10), "elephant": ("elephant", "head", 32, 8), "mahoraga": ("mahoraga", "head", 26, 4)}
+
+
+@functools.cache
+def face(name, bone, yaw, pitch, size):
+    """A model as it is, drawn straight on (no perspective) and small. Four samples per pixel, and the colour that most of them have."""
+    from preview import Model, turn
+    model = Model(Path(RP) / f"models/entity/{name}.geo.json", Path(RP) / f"textures/entity/{name}.png")
+    shown = set(model.order)
+    if bone and bone in model.order: shown = model.below({bone})
+    shown = {b for b in shown if not (name == "mahoraga" and b.startswith(("tail", "wheel")))}  # the braid and the wheel would leave no room for the face
+    spin = turn((pitch, 0, 0)) @ turn((0, yaw, 0))
+    quads = [(np.asarray(q) @ spin.T, uv) for q, uv in model.quads({}, shown)]
+    pts = np.concatenate([q for q, _ in quads])
+    if name == "rabbits":  # one of them is enough
+        quads = quads[:len(quads) // 16 * 2]; pts = np.concatenate([q for q, _ in quads])
+    lo, hi = pts.min(0), pts.max(0)
+    n = size * 4
+    k = n / max(hi[0] - lo[0], hi[1] - lo[1]) * .98
+    mid = (lo + hi) / 2
+    out, depth = np.zeros((n, n, 4)), np.full((n, n), 1e9)
+    tex = np.asarray(model.texture, dtype=float)
+    ys, xs = np.mgrid[0:n, 0:n] + .5
+    for q, uv in quads:
+        x, y, z = -(q[:, 0] - mid[0]) * k + n / 2, n / 2 - (q[:, 1] - mid[1]) * k, q[:, 2]
+        u0, v0, uw, vh = uv
+        ax, ay, bx, by = x[1] - x[0], y[1] - y[0], x[3] - x[0], y[3] - y[0]
+        det = ax * by - ay * bx
+        if abs(det) < 1e-6: continue
+        s = ((xs - x[0]) * by - (ys - y[0]) * bx) / det
+        t = (ax * (ys - y[0]) - ay * (xs - x[0])) / det
+        on = (s >= 0) & (s < 1) & (t >= 0) & (t < 1)
+        far = z[0] + s * (z[1] - z[0]) + t * (z[3] - z[0])
+        u, v = u0 + s * uw, v0 + t * vh
+        c = tex[np.clip(v.astype(int), 0, tex.shape[0] - 1), np.clip(u.astype(int), 0, tex.shape[1] - 1)]
+        normal = np.cross(q[1] - q[0], q[3] - q[0]); normal = normal / (np.linalg.norm(normal) + 1e-9)
+        light = .72 + .28 * abs(normal[1]) + .12 * abs(normal[2])
+        on &= (far < depth) & (c[..., 3] > 0)
+        depth[on] = far[on]; out[on, :3] = np.minimum(255, c[on, :3] * light); out[on, 3] = 255
+    im = canvas(size)
+    for y in range(size):
+        for x in range(size):
+            cell = out[y * 4:y * 4 + 4, x * 4:x * 4 + 4].reshape(-1, 4)
+            some = cell[cell[:, 3] > 0]
+            if len(some) >= 8: im.putpixel((x, y), (*(int(v) for v in np.round(np.median(some[:, :3], 0) / 6) * 6), 255))
+    return im
+
+
+def icon_seal(key, n=32):
+    """A strip of paper with a shadow painted on it, and somebody who looks out of that shadow."""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    d.rectangle((5, 1, 26, 30), fill=PAPER[3])
+    d.line((26, 2, 26, 30), fill=PAPER[2]); d.line((5, 30, 26, 30), fill=PAPER[2]); d.line((5, 1, 5, 29), fill=PAPER[4])
+    d.ellipse((6, 4, 25, 25), fill=SHADE[1], outline=SHADE[0])
+    d.arc((8, 6, 23, 23), 200, 300, fill=SHADE[3])
+    for x, tall in ((9, 27), (12, 28), (15, 27), (18, 28), (21, 27)): d.line((x, 26, x + 1, tall), fill=SHADE[2])
+    d.rectangle((14, 0, 17, 2), fill=GOLD, outline=GOLD_LO)
+    head = outline(paste_middle(face(*FACES[key], 23), 32, (15.5, 15)), SHADE[0])
+    im.alpha_composite(head)
+    return outline(im, PAPER[0])
+
+
+def paste_middle(figure, n, middle):
+    """On an empty picture, by the middle of what is drawn."""
+    box = figure.getbbox()
+    part = figure.crop(box)
+    im = canvas(n)
+    im.paste(part, (round(middle[0] - part.width / 2 + .5), round(middle[1] - part.height / 2 + .5)))
+    return im
+
+
+def pool_of(im, y, wide, high, light=True):
+    d = ImageDraw.Draw(im)
+    d.ellipse((16 - wide, y - high, 15 + wide, y + high), fill=SHADE[0], outline=SHADE[3])
+    if light: d.arc((16 - wide + 3, y - high + 2, 15 + wide - 3, y + high - 1), 20, 150, fill=SHADE[2])
+    return im
+
+
+def dog_head(im, dx=0, dy=0, tones=(1, 2, 5)):
+    """The dog that two hands make in front of a lamp."""
+    move = lambda pts: [(x + dx, y + dy) for x, y in pts]
+    polygon(im, move([(6, 14), (8, 6), (11, 3), (12.6, 8), (17, 9), (20, 11.6), (27, 13), (28, 16), (25, 17.6), (18, 18.6), (18, 27), (6, 27)]), SHADE[tones[0]])
+    polygon(im, move([(8, 6), (11, 3), (12.6, 8), (17, 9), (20, 11.6), (14, 12), (10, 16), (6.4, 15)]), SHADE[tones[1]])
+    polygon(im, move([(18, 18.6), (25, 17.8), (24, 20.6), (18.4, 21.6)]), SHADE[tones[1]])
+    polygon(im, move([(15.6, 12.4), (19, 12.6), (18, 14.2)]), SHADE[tones[2]])
+    return im
+
+
+def icon_shadow_call():
+    """A dog rises out of a shadow."""
+    im = pool_of(canvas(), 26, 14, 4)
+    dog = dog_head(canvas(), 0, -1)
+    ImageDraw.Draw(dog).rectangle((0, 26, 31, 31), fill=NONE)
+    im.alpha_composite(outline(dog, SHADE[4]))
+    d = ImageDraw.Draw(im)
+    for x, y in ((4, 19), (24, 21), (27, 18), (2, 23)): d.line((x, y, x, y + 1), fill=SHADE[4])
+    return outline(im, SHADE[0])
+
+
+def icon_shadow_hunt():
+    """Three claws that come out of the dark, and an eye behind them."""
+    im = canvas()
+    for i, (x, long) in enumerate(((5, 22), (12, 26), (19, 24))):
+        polygon(im, [(x + 7, 2 + i), (x + 9.5, 3 + i), (x + 4, 2 + long), (x - 1, 4 + long), (x + 2, long * .6)], SHADE[1])
+        polygon(im, [(x + 8, 3 + i), (x + 9.5, 3 + i), (x + 4.4, 1 + long), (x + 1, 3 + long), (x + 4.6, long * .55)], SHADE[5 if i == 1 else 4])
+    return outline(im, SHADE[0])
+
+
+def icon_shadow_merge():
+    """Three shadows run into one, and it has antlers."""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    for x, y in ((4, 25), (16, 28), (27, 25)):
+        polygon(im, curve([(x - 3, y + 1), (x, y - 5), (x + 3, y + 1), (x, y + 3)]), SHADE[2])
+        d.line((x, y - 4, 16, 17), fill=SHADE[3])
+    polygon(im, [(9, 12), (12, 8), (20, 8), (23, 12), (21, 19), (16, 23), (11, 19)], SHADE[1])
+    polygon(im, [(9, 12), (12, 8), (16, 8), (16, 23), (11, 19)], SHADE[2])
+    for side in (-1, 1):
+        for a, b in (((3, 8), (7, 1)), ((5, 5), (10, 4)), ((6, 3), (9, 0))): d.line((15.5 + side * a[0], a[1], 15.5 + side * b[0], b[1]), fill=PAPER[3])
+        d.line((15.5 + side * 2, 14, 15.5 + side * 5, 12), fill=SHADE[5])
+    return outline(im, SHADE[0])
+
+
+def wheel_of(im, middle, radius, turned=0.):
+    """Eight handles round a ring of gold."""
+    d = ImageDraw.Draw(im)
+    x0, y0 = middle
+    for i in range(8):
+        a = turned + math.tau * i / 8
+        x, y = x0 + math.cos(a) * radius * 1.38, y0 + math.sin(a) * radius * 1.38
+        d.line((x0, y0, x, y), fill=GOLD_LO if i % 2 else GOLD, width=2 if radius > 6 else 1)
+        if radius > 6: d.rectangle((round(x) - 1, round(y) - 1, round(x) + 1, round(y) + 1), fill=GOLD_HI)
+        else: d.point((round(x), round(y)), fill=GOLD_HI)
+    for r, c in ((radius, GOLD_LO), (radius - 1, GOLD), (radius * .34, GOLD_HI)):
+        d.ellipse((x0 - r, y0 - r, x0 + r, y0 + r), outline=c, width=1)
+    return im
+
+
+def icon_wheel():
+    return outline(wheel_of(canvas(), (15.5, 15.5), 9.6, math.pi / 8), BROWN)
+
+
+def crest_ten_shadows():
+    """The dog of two hands."""
+    return crest(rgb("0E1326"), outline(dog_head(canvas(), -1, 1, (2, 3, 5)), SHADE[4]))
+
+
+def sign_ten_shadows_domain():
+    """The Chimera Shadow Garden: a moon over reeds, and eyes between them."""
+    def f(dx, dy):
+        r = math.hypot(dx, dy)
+        if r > 14: return None
+        if r > 12.6: return SHADE[3]
+        if math.hypot(dx - 4, dy + 6) < 3.4 and math.hypot(dx - 6, dy + 7) > 3: return SHADE[5]
+        if dy > 7.5: return SHADE[3] if abs(dy - 9.5 - .6 * math.sin(dx)) < .6 else SHADE[0]
+        reed = abs((dx * .42 + .3 * math.sin(dy * .3)) % 1 - .5) * 2
+        if dy > -3 - 4 * math.sin(math.floor(dx * .42) * 2.4) and reed < .55: return SHADE[2]
+        return SHADE[1] if dy > -2 else SHADE[0]
+    im = shade(f)
+    for x in (9, 12, 19, 22): im.putpixel((x, 18), SHADE[5])
+    return outline(im, SHADE[0])
+
+
+def small_shadow_call():
+    im = canvas(16)
+    d = ImageDraw.Draw(im)
+    dog = dog_head(canvas()).resize((16, 16), Image.BOX)
+    for x in range(16):
+        for y in range(14):
+            p = dog.getpixel((x, y))
+            if p[3] > 120: im.putpixel((x, y), SHADE[4] if sum(p[:3]) > 190 else SHADE[3])
+    d.line((1, 14, 14, 14), fill=SHADE[2])
+    return outline(im, SHADE[0])
+
+
+def small_shadow_hunt():
+    im = canvas(16)
+    d = ImageDraw.Draw(im)
+    for x in (3, 7, 11): d.line((x + 3, 1, x + 1, 8), fill=SHADE[5]); d.line((x + 1, 8, x - 1, 13), fill=SHADE[4])
+    return outline(im, SHADE[0])
+
+
+def small_shadow_merge():
+    im = canvas(16)
+    d = ImageDraw.Draw(im)
+    for x in (2, 7, 12): d.rectangle((x, 11, x + 1, 13), fill=SHADE[3]); d.line((x, 10, 7, 7), fill=SHADE[3])
+    d.rectangle((5, 4, 10, 8), fill=SHADE[4])
+    for x0, x1 in ((5, 2), (10, 13)): d.line((x0, 4, x1, 1), fill=PAPER[3])
+    return outline(im, SHADE[0])
+
+
+def small_wheel():
+    return outline(wheel_of(canvas(16), (7.5, 7.5), 4.4, math.pi / 8), BROWN)
+
+
 def icon_maximum():
     """All of it at once: a burst in the octagon of the HUD button. The same on both sides of every axis, so it reads as nothing but a burst."""
     def f(dx, dy):
@@ -988,11 +1193,12 @@ def without_frame(crest_of, field):
     return im
 
 
-PEOPLE = {name[5:]: draw for name, draw in list(globals().items()) if name.startswith("sign_") and name not in ("sign_maximum", "sign_limitless_domain", "sign_projection_domain")}
+PEOPLE = {name[5:]: draw for name, draw in list(globals().items()) if name.startswith("sign_") and name not in ("sign_maximum", "sign_limitless_domain", "sign_projection_domain", "sign_ten_shadows_domain")}
 SIGNS = {
     "sign_limitless": lambda: without_frame(crest_limitless, "14122C"), "sign_shrine": lambda: without_frame(crest_shrine, "2E0B13"),
     "sign_boogie_woogie": lambda: without_frame(crest_boogie_woogie, "0B2E2D"), "maximum": sign_maximum, "domain_limitless": sign_limitless_domain,
     "sign_projection": lambda: without_frame(crest_projection, "161C2E"), "domain_projection": sign_projection_domain,
+    "sign_ten_shadows": lambda: without_frame(crest_ten_shadows, "0E1326"), "domain_ten_shadows": sign_ten_shadows_domain,
 }
 
 
@@ -1290,7 +1496,7 @@ def glyph_cells():
                            small_dismantle, small_cleave, small_spiderweb, small_fuga,
                            small_clap, small_fake_clap, small_partner_swap, small_pebble)):
         cells[0x40 + i] = f()
-    for i, f in enumerate((small_frame_run, small_freeze_frame, small_missing_frame, small_top_speed)):
+    for i, f in enumerate((small_frame_run, small_freeze_frame, small_missing_frame, small_top_speed, small_shadow_call, small_shadow_hunt, small_shadow_merge, small_wheel)):
         cells[0x50 + i] = f()
     return cells
 
@@ -1424,6 +1630,8 @@ def main():
         "jjk_ui_test": icon_test(), "jjk_maximum": icon_maximum(),
         "jjk_ui_projection": crest_projection(), "jjk_frame_run": icon_frame_run(), "jjk_freeze_frame": icon_freeze_frame(),
         "jjk_missing_frame": icon_missing_frame(), "jjk_top_speed": icon_top_speed(),
+        "jjk_ui_ten_shadows": crest_ten_shadows(), "jjk_shadow_call": icon_shadow_call(), "jjk_shadow_hunt": icon_shadow_hunt(), "jjk_shadow_merge": icon_shadow_merge(), "jjk_wheel_call": icon_wheel(),
+        **{f"jjk_seal_{key}": icon_seal(key) for key in FACES},
     }
     for name, im in icons.items():
         save(im, ITEMS, name + ".png")

@@ -2,7 +2,7 @@
  * Per-player progress and runtime state. Saved as one JSON string on the player.
  */
 import { system } from "@minecraft/server";
-import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MAXIMUM, MOVES, PARTICLE_LEVELS, TECHNIQUES } from "./config.js";
+import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, MAXIMUM, MOVES, PARTICLE_LEVELS, SHADOWS, TECHNIQUES } from "./config.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"low" | "medium" | "high"} ParticleLevel */
@@ -10,6 +10,7 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
 /** @typedef {"right" | "left" | "off"} ButtonSide */
 /** @typedef {keyof typeof MOVES} MoveKey */
 /** @typedef {keyof typeof TECHNIQUES} TechniqueKey */
+/** @typedef {keyof typeof SHADOWS} ShadowKey */
 /**
  * @typedef {object} PlayerState
  * @property {string} id
@@ -25,6 +26,8 @@ import { BLACK_FLASH, CE, CURSES, DEFAULT_PARTICLES, DEFAULT_TECHNIQUE, GRADES, 
  * @property {number} maximum the MAX gauge, 0 to MAXIMUM.full
  * @property {{ particles: ParticleLevel, hud: HudStyle, buttons: ButtonSide, ambience: boolean, plain: boolean }} settings plain = menus without our own look
  * @property {number} bookTries how often the Handbook was closed before a single tap ever came from our own look. -1: a tap came, the look works here
+ * @property {{ tamed: ShadowKey[], chosen: ShadowKey }} shadows Ten Shadows: who follows this player, and who comes at the next call
+ * @property {Record<string, number>} fallen runtime only: until when a fallen shikigami rests
  * @property {boolean} infinity
  * @property {boolean} armed runtime only: the next move goes out at maximum output
  * @property {number} boostUntil runtime only: until then every blow is a maximum one
@@ -115,6 +118,13 @@ function readJournal(saved) {
   return Object.fromEntries(Object.keys(CURSES).filter((type) => count(pages[type], -1) >= 0).map((type) => [type, Math.floor(count(pages[type], 0))]));
 }
 
+/** The dogs are always there. @param {any} saved @returns {PlayerState["shadows"]} */
+function readShadows(saved) {
+  const names = /** @type {ShadowKey[]} */ (Object.keys(SHADOWS));
+  const tamed = names.filter((key) => key === "dogs" || (Array.isArray(saved?.tamed) && saved.tamed.includes(key)));
+  return { tamed, chosen: tamed.includes(saved?.chosen) ? saved.chosen : "dogs" };
+}
+
 /** @param {PlayerState} st */
 function serialize(st) {
   return JSON.stringify({
@@ -130,6 +140,7 @@ function serialize(st) {
     maximum: Math.round(st.maximum),
     journal: st.journal,
     settings: st.settings,
+    shadows: st.shadows,
     bookTries: st.bookTries,
   });
 }
@@ -168,6 +179,8 @@ export function getState(player) {
       plain: settings.plain === true,
     },
     bookTries: data.bookTries === -1 ? -1 : count(data.bookTries, 0),
+    shadows: readShadows(data.shadows),
+    fallen: {},
     infinity: false,
     armed: false,
     boostUntil: 0,

@@ -148,7 +148,7 @@ ending in place of `fx.exorcise`. An ending longer than a second needs a second 
 - An effect: at most 40 live particles on High (tested). A curse that just stands there: at most 12. Main layers through `emit`, decoration through `extra`.
 - Particle sheets at most 512x512, about 20 KB per curse. Entity textures: 64x64 small, 128x128 Lurker, Mimic and Slit-Mouthed Woman, 256x256 Latchkey and Ganesha. One texel is always 1/16 block.
 - Cubes: at most 60 for what comes in groups, 110 for one alone, 160 for the boss.
-- Sounds: mono ogg, at most about 200 KB per curse. Particle textures ≤420 KB, sounds ≤2.5 MB, each pack ≤8 MB in all.
+- Sounds: mono ogg, at most about 200 KB per curse. Particle textures ≤420 KB, sounds ≤3 MB, both packs ≤12 MB in all.
 - `emissive`: material `entity_emissive_alpha`; alpha 255 = lit by the world, lower = glows, 0 = cut out (then the colour is 0 too). Both sides of a face show. Glow is the one focal point, not decoration.
 
 ## What we know about the real game

@@ -14,6 +14,7 @@ import { infinityBlocks } from "./infinity.js";
 import { chargeMaximum } from "./maximum.js";
 import { breakPicture, crackOf } from "./pictures.js";
 import { slipsAway } from "./projection.js";
+import { shadeOf } from "./shikigami.js";
 import { addXp, getState, inZone, meet, moveBeat, output, recordKill, speedOf, spendCe } from "./state.js";
 import { toast } from "./ui.js";
 
@@ -263,7 +264,9 @@ function onDeath({ deadEntity, damageSource }) {
     return;
   }
 
-  const killer = damageSource.damagingEntity;
+  const slayer = damageSource.damagingEntity;
+  const pet = slayer && shadeOf(slayer.id); // what a shikigami does, its sorcerer has done
+  const killer = pet && !pet.wild && pet.master.isValid ? pet.master : slayer;
   if (killer instanceof Player) attempt("black flash", () => commitFlash(killer, deadEntity.id));
 
   const typeId = deadEntity.typeId;

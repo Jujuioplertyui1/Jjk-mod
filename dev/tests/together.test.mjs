@@ -5,13 +5,13 @@
  */
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { assert, clean, solo, TECHNIQUE_OF } from "./helpers.mjs";
+import { assert, clean, solo, TECHNIQUE_OF, itemOf } from "./helpers.mjs";
 import { ROOT } from "./mock/packdata.mjs";
 import { CURSES, TOOLS } from "../../JJK_BP/scripts/config.js";
 
 const TYPES = Object.keys(CURSES).filter((t) => existsSync(`${ROOT}/JJK_BP/entities/${t.slice(4)}.json`));
 const HANDS = Object.values(TOOLS).map((t) => t.item).filter((id) => id && existsSync(`${ROOT}/JJK_BP/items/${id.slice(4)}.json`));
-const ITEM = (move) => (move === "purple" ? "jjk:hollow_purple" : `jjk:${move}`), TECHNIQUES = ["limitless", "shrine", "boogie_woogie", "projection"], KITS = TECHNIQUES.map((t) => Object.keys(TECHNIQUE_OF).filter((k) => TECHNIQUE_OF[k] === t).map(ITEM));
+const ITEM = itemOf, TECHNIQUES = ["limitless", "shrine", "boogie_woogie", "projection", "ten_shadows"], KITS = TECHNIQUES.map((t) => Object.keys(TECHNIQUE_OF).filter((k) => TECHNIQUE_OF[k] === t).map(ITEM));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const ours = (W) => [...W.$.entities.values()].filter((e) => !e.gone && e.typeId.startsWith("jjk:"));
 

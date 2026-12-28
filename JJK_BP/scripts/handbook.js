@@ -318,7 +318,7 @@ const movesPage = (book) =>
 // ---------------------------------------------------------------- Guide and stats
 
 /** Techniques with moves that have another form while sneaking: jjk.guide.sneak.<technique> tells which. */
-const SNEAKY = new Set(["limitless", "shrine", "projection"]);
+const SNEAKY = new Set(["limitless", "shrine", "projection", "ten_shadows"]);
 
 /**
  * The topics of the guide. What is only true for some techniques is left out for the others.
@@ -335,6 +335,7 @@ function topicsOf({ technique }) {
     { key: "zone", words: [text("zone", [seconds(BLACK_FLASH.zoneTicks)])] },
     { key: "dash", words: [text("dash", [String(DASH.ce)])] },
     ...(technique === "projection" ? [{ key: "speed", words: [text("speed", [seconds(SPEED.lasts)])] }] : []),
+    ...(technique === "ten_shadows" ? [{ key: "shadows", words: [text("shadows"), tr("jjk.guide.shadows.merge")] }] : []),
     ...(sneaky ? [{ key: "sneak", words: [text("sneak"), tr(`jjk.guide.sneak.${technique}`)] }] : []),
     domainIn(technique)
       ? { key: "maximum", words: [text("maximum"), tr("jjk.guide.maximum.domain")] }

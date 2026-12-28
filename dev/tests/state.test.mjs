@@ -15,7 +15,7 @@ test("save: a player from v0.1 keeps grade, XP, records and settings, and starts
   W.use(p, "jjk:blue"); await W.run(40); W.leave(p); const now = JSON.parse(W.$.saved.get(p.id).dyn.get(KEY)); assert.equal(now.technique, "limitless"); assert.equal(now.xp, 420); clean(W);
 });
 test("save: a technique nobody knows falls back to Limitless", async () => {
-  for (const technique of ["ten_shadows", "__proto__", "toString", 7, null, {}]) { const saved = new Map([["p-Yuji", { dyn: new Map([[KEY, JSON.stringify({ v: 1, xp: 5, technique })]]), slots: Array(36).fill(undefined), tags: new Set(), hp: 20 }]]); const W = await boot({ noCurses: true, saved }); const p = await W.join("Yuji"); await W.run(60); assert.equal(W.st(p).technique, "limitless"); assert.equal(countItem(p, "jjk:blue"), 1); clean(W); }
+  for (const technique of ["star_rage", "__proto__", "toString", 7, null, {}]) { const saved = new Map([["p-Yuji", { dyn: new Map([[KEY, JSON.stringify({ v: 1, xp: 5, technique })]]), slots: Array(36).fill(undefined), tags: new Set(), hp: 20 }]]); const W = await boot({ noCurses: true, saved }); const p = await W.join("Yuji"); await W.run(60); assert.equal(W.st(p).technique, "limitless"); assert.equal(countItem(p, "jjk:blue"), 1); clean(W); }
 });
 test("save: broken data never breaks a join", async () => {
   const bad = ["", "{", "null", "[]", "7", "\"x\"", '{"v":1}', '{"v":1,"xp":"abc","ce":null,"gradeIndex":"z","settings":5}', '{"v":1,"xp":-50,"ce":-9,"gradeIndex":-3}', '{"v":1,"xp":1e999,"ce":1e999,"gradeIndex":99,"kills":{}}', '{"v":1,"xp":10,"gradeIndex":1.5,"maximum":1e9,"settings":{"particles":"ultra","hud":"no","buttons":7,"ambience":null}}', '{"v":99,"xp":120,"future":true}', '{"v":1,"settings":{"particles":"__proto__"}}', 12345, true];

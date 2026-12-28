@@ -1,0 +1,26 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_shadow_hunt.idle": {
+      "loop": true,
+      "bones": {
+        "figure": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time * 60.0) * 24.0",
+            "math.sin(query.life_time * 130.0) * 5.0"
+          ],
+          "scale": "0.95 + math.sin(query.life_time * 260.0) * 0.05"
+        },
+        "pool": {
+          "rotation": [
+            0,
+            "query.life_time * -30.0",
+            0
+          ],
+          "scale": "0.8 + math.sin(query.life_time * 90.0) * 0.06"
+        }
+      }
+    }
+  }
+}

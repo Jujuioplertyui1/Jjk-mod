@@ -10,6 +10,8 @@ import { pebbleOut } from "./boogie_woogie.js";
 import { MAXIMUM, MOVES, TECHNIQUES } from "./config.js";
 import { pictureBy } from "./pictures.js";
 import { isWaiting } from "./projection.js";
+import { hasWheel } from "./ten_shadows.js";
+import { shadesOf } from "./shikigami.js";
 import { hasMove, inZone, maxCe, movesOf, speedOf } from "./state.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -75,6 +77,8 @@ function isRunning(st, key) {
   if (key === "infinity") return st.infinity;
   if (key === "pebble") return pebbleOut(st.id);
   if (key === "freeze_frame") return pictureBy(st.id) !== undefined;
+  if (key === "wheel") return hasWheel(st.id);
+  if (key === "shadow_call") return shadesOf(st.id).some((shade) => shade.key === st.shadows.chosen);
   return key === "missing_frame" && isWaiting(st.id);
 }
 

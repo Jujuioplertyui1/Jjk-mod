@@ -1,0 +1,25 @@
+{
+ "format_version": "1.26.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "jjk:seal_nue",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": "jjk_seal_nue",
+   "minecraft:display_name": {
+    "value": "item.jjk:seal_nue"
+   },
+   "minecraft:hover_text_color": "material_quartz",
+   "minecraft:max_stack_size": 1,
+   "minecraft:cooldown": {
+    "category": "jjk:seal_nue",
+    "duration": 0.1
+   },
+   "minecraft:interact_button": "action.interact.jjk:call",
+   "jjk:cast": {}
+  }
+ }
+}

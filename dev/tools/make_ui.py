@@ -251,6 +251,23 @@ def journal_icon():
 
 
 TOPICS = {  # 16 by 16 each: # gold, + dark gold, o light
+    "shadows": """
+...#............
+..###...........
+..####+.........
+.#######........
+.####oo####.....
+.############...
+.###########....
+.######+++......
+.######.........
+.######.........
+.######.........
+.........+......
+.++..+++....++..
+++++++++++++++++
+.++++++++++++++.
+...++++++++++...""",
     "curses": """
 ................
 ................
@@ -683,18 +700,18 @@ def spirits():
 
 
 def cards(x):
-    """Who you are: a card for every technique, a line over them and a button under them. x: from the left edge of the window."""
-    w, h, out, many = 58, 96, [], 4
+    """Who you are: a card for every technique in two columns, a line over them, and the last place for chance. x: from the left edge of the window."""
+    w, h, out, many = 119, 38, [], 5
+    spot = lambda i: (i % 2 * (w + 4), 15 + i // 2 * (h + 4))
     for i in range(many):
-        spot = (i * (w + 3), 15)
         out += [
-            place(OWN + 2 * i, (w, h), spot, [
+            place(OWN + 2 * i, (w, h), spot(i), [
                 {"card": img("jjk_card_next", layer=1)}, {"card_lit@jjk_book.flagged": {"texture": "textures/ui/jjk_card_lit", "layer": 1}},
-                {"crest@jjk_book.icon": {"size": [40, 40], "offset": [0, 7], **at("top_middle")}},
-                {"name@jjk_book.words": {"text_alignment": "center", "offset": [0, 51], **at("top_middle")}}, tap()]),
-            place(OWN + 2 * i + 1, (w, h), spot, [{"note@jjk_book.small": {"text_alignment": "center", "size": [w - 6, "default"], "offset": [0, 72], **at("top_middle")}}]),
+                {"crest@jjk_book.icon": {"size": [26, 26], "offset": [3, 0], **at("left_middle")}},
+                {"name@jjk_book.words": {"size": [w - 33, "default"], "font_scale_factor": SMALL, "offset": [32, 5], **at("top_left")}}, tap()]),
+            place(OWN + 2 * i + 1, (w, h), spot(i), [{"note@jjk_book.small": {"size": [w - 33, "default"], "offset": [32, 17], **at("top_left")}}]),
         ]
-    out.append(place(OWN + 2 * many, (120, 28), (0, 0), [{"box": img("jjk_button", layer=1)}, {"words@jjk_book.words": {"text_alignment": "center", "size": ["100% - 6px", "default"]}}, tap()], **at("bottom_middle")))
+    out.append(place(OWN + 2 * many, (w, h), spot(many), [{"box": img("jjk_button", layer=1)}, {"words@jjk_book.words": {"text_alignment": "center", "size": ["100% - 6px", "default"]}}, tap()]))
     return [{"about": {"type": "label", "text": "#form_text", "color": DIM_T, "font_scale_factor": SMALL, "text_alignment": "center", "size": ["100%", "default"], "offset": [0, 0], **at("top_left"), "layer": 4}},
             {"cards": places(("100%", "100%"), out)}]
 

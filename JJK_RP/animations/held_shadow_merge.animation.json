@@ -1,0 +1,30 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.held_shadow_merge.idle": {
+      "loop": true,
+      "bones": {
+        "figure": {
+          "position": [
+            0,
+            "math.sin(query.life_time * 70.0) * 0.7",
+            0
+          ],
+          "rotation": [
+            0,
+            "query.life_time * 40.0",
+            0
+          ]
+        },
+        "pool": {
+          "rotation": [
+            0,
+            "query.life_time * -30.0",
+            0
+          ],
+          "scale": "0.8 + math.sin(query.life_time * 90.0) * 0.06"
+        }
+      }
+    }
+  }
+}

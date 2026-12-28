@@ -875,14 +875,15 @@ def behaviour(name):
     timer = lambda seconds, event: {"minecraft:timer": {"time": seconds, "looping": False, "time_down_event": {"event": event, "target": "self"}}}
     bite = {"minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.3, "track_target": True, "cooldown_time": 1.2}}
     groups = {
+        "jjk:awake": {"minecraft:movement": {"value": speed}, **({"minecraft:flying_speed": {"value": round(speed * .6, 3)}} if moves == "fly" else {}), **timer(SEEN, "jjk:sink")},
         "jjk:rising": {**still, **timer(.55, "jjk:ready")},
-        "jjk:busy": still,
+        "jjk:busy": {**still, **timer(4, "jjk:ready")},
         "jjk:sinking": {**still, **timer(.5, "jjk:gone")},
         "jjk:over": {"minecraft:instant_despawn": {}},
         "jjk:owned": {"minecraft:is_tamed": {}, "minecraft:behavior.follow_owner": {"priority": 5, "speed_multiplier": 1.4, "start_distance": 6, "stop_distance": 3}, "minecraft:behavior.owner_hurt_by_target": {"priority": 1, "entity_types": [{"filters": FAMILY}]},
                       "minecraft:behavior.owner_hurt_target": {"priority": 2, "entity_types": [{"filters": FAMILY}]}, **bite,
                       "minecraft:behavior.nearest_attackable_target": {"priority": 1, "must_see": False, "scan_interval": 5, "entity_types": [{"filters": {"all_of": [
-                          {"test": "has_tag", "subject": "other", "value": "jjk_hunted"}, FAMILY, {"test": "is_owner", "subject": "other", "operator": "!=", "value": True}]}, "max_dist": 32}]}},
+                          {"test": "has_tag", "subject": "other", "value": "jjk.hunted"}, FAMILY, {"test": "is_owner", "subject": "other", "operator": "!=", "value": True}]}, "max_dist": 32}]}},
         "jjk:feral": {**bite, "minecraft:behavior.nearest_attackable_target": {"priority": 1, "must_see": False, "scan_interval": 10, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 32}]},
                       "minecraft:behavior.hurt_by_target": {"priority": 2}},
     }
@@ -901,9 +902,9 @@ def behaviour(name):
             "minecraft:entity_spawned": {"add": {"component_groups": ["jjk:rising"]}},
             "jjk:ally": {"add": {"component_groups": ["jjk:owned"]}},
             "jjk:feral": {"add": {"component_groups": ["jjk:feral"]}, "set_property": {"jjk:wild": True}},
-            "jjk:strike": {"remove": {"component_groups": ["jjk:rising"]}, "add": {"component_groups": ["jjk:busy"]}, "set_property": {"jjk:mood": 2}},
-            "jjk:ready": {"remove": {"component_groups": ["jjk:rising", "jjk:busy"]}, "set_property": {"jjk:mood": 0}},
-            "jjk:sink": {"remove": {"component_groups": ["jjk:rising", "jjk:busy", "jjk:owned", "jjk:feral"]}, "add": {"component_groups": ["jjk:sinking"]}, "set_property": {"jjk:mood": 3}},
+            "jjk:strike": {"remove": {"component_groups": ["jjk:rising", "jjk:awake"]}, "add": {"component_groups": ["jjk:busy"]}, "set_property": {"jjk:mood": 2}},
+            "jjk:ready": {"remove": {"component_groups": ["jjk:rising", "jjk:busy"]}, "add": {"component_groups": ["jjk:awake"]}, "set_property": {"jjk:mood": 0}},
+            "jjk:sink": {"remove": {"component_groups": ["jjk:rising", "jjk:awake", "jjk:busy", "jjk:owned", "jjk:feral"]}, "add": {"component_groups": ["jjk:sinking"]}, "set_property": {"jjk:mood": 3}},
             "jjk:gone": {"add": {"component_groups": ["jjk:over"]}},
         }}})
 
@@ -1031,6 +1032,20 @@ def garden():
         "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], "ignore_lighting": True, "uv_anim": {"offset": [0.0, run], "scale": [1.0, 1.0]}}}})
 
 
+def items():
+    """The four moves and the ten talismans, and where their pictures are."""
+    index = RP / "textures/item_texture.json"
+    pictures = json.loads(index.read_text())
+    for name, colour, button in [("shadow_call", "material_lapis", "call"), ("shadow_hunt", "material_lapis", "hunt"), ("shadow_merge", "material_lapis", "merge"), ("wheel_call", "material_gold", "wheel"),
+                                 *((f"seal_{key}", "material_quartz", "call") for key in ("dogs", "toad", "rabbits", "nue", "serpent", "deer", "tiger", "ox", "elephant", "mahoraga"))]:
+        write(RP.parent / f"JJK_BP/items/{name}.json", {"format_version": "1.26.60", "minecraft:item": {
+            "description": {"identifier": f"jjk:{name}", "menu_category": {"category": "equipment"}},
+            "components": {"minecraft:icon": f"jjk_{name}", "minecraft:display_name": {"value": f"item.jjk:{name}"}, "minecraft:hover_text_color": colour, "minecraft:max_stack_size": 1,
+                           "minecraft:cooldown": {"category": f"jjk:{name}", "duration": .1}, "minecraft:interact_button": f"action.interact.jjk:{button}", "jjk:cast": {}}}})
+        pictures["texture_data"][f"jjk_{name}"] = {"textures": [f"textures/items/jjk_{name}"]}
+    write(index, pictures)
+
+
 MODELS = {"dogs": dogs, "totality": totality, "deer": deer, "ox": ox, "tiger": tiger, "elephant": elephant, "tidal_bull": tidal_bull, "toad": toad, "rabbits": rabbits, "nue": nue, "serpent": serpent, "abyss": abyss, "agito": agito, "mahoraga": mahoraga, "wheel": wheel}
 
 if __name__ == "__main__":
@@ -1041,3 +1056,4 @@ if __name__ == "__main__":
         client(name)
     shared()
     looks()
+    items()

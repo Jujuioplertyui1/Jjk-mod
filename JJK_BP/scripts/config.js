@@ -3,7 +3,7 @@
  * Times are in ticks unless the name says otherwise: 20 ticks = 1 second.
  * Damage is in HP: 2 HP = 1 heart.
  */
-export const VERSION = "0.5.0";
+export const VERSION = "0.6.0";
 
 /** Highest first is NOT assumed anywhere: index 0 is the starting grade. */
 export const GRADES = [
@@ -108,6 +108,73 @@ export const MOVES = {
     boom: { radius: 5, damage: 10, edge: 0.5, push: 2.4, lift: 0.5 }, // whoever stood beside its way
     maximum: { charge: 48, range: 34, damage: 56, boom: { radius: 9, damage: 30, edge: 0.5, push: 4, lift: 0.8 } },
   },
+  // Ten Shadows. The creatures themselves are in SHADOWS
+  shadow_call: {
+    item: "jjk:shadow_call", gradeIndex: 0, ce: 14, cooldown: 20,
+    most: 3, ticks: 1200, ahead: 3, // most = how many are out at once. The oldest goes when one more comes
+    maximum: { ticks: 400 }, // all of them at once
+  },
+  shadow_hunt: {
+    item: "jjk:shadow_hunt", gradeIndex: 1, ce: 16, cooldown: 70,
+    aim: 24, tagged: 160, claw: 5, // claw = when nobody is out, the shadow itself strikes
+    step: { range: 18, behind: 1.7, ce: 8, cooldown: 60 }, // sneak variant: through the shadows
+  },
+  shadow_merge: {
+    item: "jjk:shadow_merge", gradeIndex: 2, ce: 35, cooldown: 200, ticks: 900,
+    maximum: { ticks: 1600 },
+  },
+  wheel: {
+    item: "jjk:wheel_call", gradeIndex: 3, ce: 40, cooldown: 600,
+    ticks: 240, step: 0.2, most: 0.6, gap: 10, // each kind of blow is this much weaker after every turn of the wheel
+    maximum: { heal: 10 }, // used to everything at once
+  },
+};
+
+/**
+ * The ten, in the order of the list in the Shadow Box. The first two dogs are there from the start, every other one has to be beaten first.
+ * bodies = entities, item = the talisman, gradeIndex = from which grade on it accepts the ritual, act = what it does (shikigami.js),
+ * hurt = damage to others, wild = damage to you while it is not yours. Ticks count from the first tick of the animation.
+ */
+export const SHADOWS = {
+  dogs: { bodies: ["jjk:dog_white", "jjk:dog_black"], item: "jjk:seal_dogs", gradeIndex: 0, xp: 0 },
+  toad: { bodies: ["jjk:toad"], item: "jjk:seal_toad", gradeIndex: 0, xp: 20 },
+  rabbits: { bodies: ["jjk:rabbits"], item: "jjk:seal_rabbits", gradeIndex: 0, xp: 20 },
+  nue: { bodies: ["jjk:nue"], item: "jjk:seal_nue", gradeIndex: 0, xp: 30 },
+  serpent: { bodies: ["jjk:serpent"], item: "jjk:seal_serpent", gradeIndex: 1, xp: 50 },
+  deer: { bodies: ["jjk:deer"], item: "jjk:seal_deer", gradeIndex: 1, xp: 50 },
+  tiger: { bodies: ["jjk:tiger"], item: "jjk:seal_tiger", gradeIndex: 2, xp: 90 },
+  ox: { bodies: ["jjk:ox"], item: "jjk:seal_ox", gradeIndex: 2, xp: 90 },
+  elephant: { bodies: ["jjk:elephant"], item: "jjk:seal_elephant", gradeIndex: 2, xp: 120 },
+  mahoraga: { bodies: ["jjk:mahoraga"], item: "jjk:seal_mahoraga", gradeIndex: 3, xp: 400 },
+};
+/** Talismans side by side in one row of the inventory, in any order, make one of these. Nine in a row: everybody comes. */
+export const MERGED = {
+  abyss: { body: "jjk:abyss", from: ["toad", "nue"] },
+  tidal_bull: { body: "jjk:tidal_bull", from: ["ox", "elephant"] },
+  agito: { body: "jjk:agito", from: ["nue", "serpent", "deer", "tiger"] },
+};
+export const SHADOW = {
+  rest: 1200, // ticks until a fallen one can be called again
+  breath: 90, wildBreath: 70, // between two acts of its own accord
+  sight: 14, ring: { ticks: 3000, reach: 36, ahead: 7 }, // the ritual: time to win, and how far you may go
+  adapt: { step: 0.12, most: 0.6, gap: 10 }, // Mahoraga gets used to every kind of blow
+  acts: {
+    "jjk:dog_white": { act: "pounce", length: 26, range: 7, hurt: 5, wild: 4, radius: 1.7, speed: 0.95 },
+    "jjk:dog_black": { act: "pounce", length: 26, range: 7, hurt: 5, wild: 4, radius: 1.7, speed: 0.95 },
+    "jjk:totality": { act: "pounce", length: 26, range: 8, hurt: 13, wild: 7, radius: 2.4, speed: 1.1 },
+    "jjk:toad": { act: "tongue", length: 26, range: 12, hurt: 4, wild: 3, pull: 1.6, many: 1 },
+    "jjk:abyss": { act: "tongue", length: 28, range: 13, hurt: 8, wild: 5, pull: 1.9, many: 7 },
+    "jjk:rabbits": { act: "swarm", length: 40, range: 12, hurt: 2, wild: 1.5, radius: 2.2, speed: 0.42 },
+    "jjk:nue": { act: "dive", length: 28, range: 16, hurt: 8, wild: 5, radius: 2.6, numb: 30 },
+    "jjk:serpent": { act: "erupt", length: 28, range: 16, hurt: 10, wild: 6, radius: 2.2, lift: 0.85 },
+    "jjk:deer": { act: "mend", length: 38, range: 10, hurt: 3, wild: 3, radius: 6, heal: 6 },
+    "jjk:tiger": { act: "claws", length: 27, range: 5, hurt: 5, wild: 3, reach: 3.6 },
+    "jjk:ox": { act: "charge", length: 40, range: 14, hurt: 7, wild: 5, per: 0.9, most: 10, radius: 2, speed: 0.95 },
+    "jjk:tidal_bull": { act: "charge", length: 40, range: 15, hurt: 10, wild: 7, per: 1, most: 10, radius: 2.5, speed: 1, wave: 6 },
+    "jjk:elephant": { act: "jet", length: 38, range: 12, hurt: 2.5, wild: 1.5, width: 1.7, push: 0.9 },
+    "jjk:agito": { act: "bolt", length: 28, range: 6, hurt: 18, wild: 8, radius: 4, heal: 12 },
+    "jjk:mahoraga": { act: "sword", length: 34, range: 5.5, hurt: 22, wild: 9, reach: 5.2 },
+  },
 };
 /**
  * Projection Sorcery: every run in a row is faster than the one before. Each step makes runs longer and every blow harder.
@@ -120,6 +187,7 @@ export const TECHNIQUES = {
   shrine: ["dismantle", "cleave", "spiderweb", "fuga"],
   boogie_woogie: ["clap", "fake_clap", "partner_swap", "pebble"],
   projection: ["frame_run", "freeze_frame", "missing_frame", "top_speed"],
+  ten_shadows: ["shadow_call", "shadow_hunt", "shadow_merge", "wheel"],
 };
 /**
  * The MAX gauge: it fills in a fight, and once it is full the next move goes out at maximum output.
@@ -146,6 +214,12 @@ export const DOMAINS = {
     radius: 13, ticks: 300, boost: 1.2, burnout: 600,
     // every so many ticks: whoever has moved farther than `still` is cut, and the farther, the deeper. Whoever wants out is pulled back
     cut: { every: 12, still: 0.25, damage: 1.5, perBlock: 0.5, most: 4, leash: 0.8 },
+  },
+  ten_shadows: {
+    gradeIndex: 4, share: 0.6, cooldown: 3600, chant: 30,
+    radius: 13, ticks: 300, boost: 1.2, burnout: 600,
+    // every so many ticks something rises under this many of them. mired = levels of slowness for whoever stands in it
+    rise: { every: 24, many: 5, warn: 12, damage: 6, radius: 1.8, lift: 0.5, mired: 2 },
   },
 };
 export const DEFAULT_TECHNIQUE = "limitless";

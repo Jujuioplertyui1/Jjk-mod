@@ -9,6 +9,7 @@ import { castMove, useMaximum } from "./abilities.js";
 import { MAXIMUM, MOVES } from "./config.js";
 import { onTouch } from "./hud.js";
 import { getState } from "./state.js";
+import { isSeal, useSeal } from "./ten_shadows.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -16,7 +17,7 @@ const HOTBAR = 9;
 /** @type {Map<string, string>} */
 const MOVE_BY_ITEM = new Map(Object.entries(MOVES).map(([key, move]) => [move.item, key]));
 /** @param {string | undefined} typeId */
-const isMove = (typeId) => typeId !== undefined && (typeId === MAXIMUM.item || MOVE_BY_ITEM.has(typeId));
+const isMove = (typeId) => typeId !== undefined && (typeId === MAXIMUM.item || MOVE_BY_ITEM.has(typeId) || isSeal(typeId));
 
 /** The slot to go back to: the last one, unless that would leave a move in the hand. @param {Player} player @param {number} last */
 function restingSlot(player, last) {
@@ -46,6 +47,7 @@ function onSlot({ player, itemStack, newSlotSelected, previousSlotSelected }) {
   const back = restingSlot(player, previousSlotSelected);
   if (back !== newSlotSelected) player.selectedSlotIndex = back;
   if (typeId === MAXIMUM.item) useMaximum(player);
+  else if (isSeal(typeId)) useSeal(player, typeId);
   else castMove(player, MOVE_BY_ITEM.get(typeId) ?? "");
 }
 

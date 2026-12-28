@@ -1,111 +1,111 @@
 {
-  "resource_pack_name": "jjk",
-  "texture_name": "atlas.items",
-  "texture_data": {
-    "jjk_blue": {
-      "textures": [
-        "textures/items/jjk_blue"
-      ]
-    },
-    "jjk_red": {
-      "textures": [
-        "textures/items/jjk_red"
-      ]
-    },
-    "jjk_infinity": {
-      "textures": [
-        "textures/items/jjk_infinity"
-      ]
-    },
-    "jjk_hollow_purple": {
-      "textures": [
-        "textures/items/jjk_hollow_purple"
-      ]
-    },
-    "jjk_handbook": {
-      "textures": [
-        "textures/items/jjk_handbook"
-      ]
-    },
-    "jjk_maximum": {
-      "textures": [
-        "textures/items/jjk_maximum"
-      ]
-    },
-    "jjk_dismantle": {
-      "textures": [
-        "textures/items/jjk_dismantle"
-      ]
-    },
-    "jjk_cleave": {
-      "textures": [
-        "textures/items/jjk_cleave"
-      ]
-    },
-    "jjk_spiderweb": {
-      "textures": [
-        "textures/items/jjk_spiderweb"
-      ]
-    },
-    "jjk_fuga": {
-      "textures": [
-        "textures/items/jjk_fuga"
-      ]
-    },
-    "jjk_clap": {
-      "textures": [
-        "textures/items/jjk_clap"
-      ]
-    },
-    "jjk_fake_clap": {
-      "textures": [
-        "textures/items/jjk_fake_clap"
-      ]
-    },
-    "jjk_partner_swap": {
-      "textures": [
-        "textures/items/jjk_partner_swap"
-      ]
-    },
-    "jjk_pebble": {
-      "textures": [
-        "textures/items/jjk_pebble"
-      ]
-    },
-    "jjk_tool_shears": {
-      "textures": [
-        "textures/items/jjk_tool_shears"
-      ]
-    },
-    "jjk_tool_spare_key": {
-      "textures": [
-        "textures/items/jjk_tool_spare_key"
-      ]
-    },
-    "jjk_tool_tusk": {
-      "textures": [
-        "textures/items/jjk_tool_tusk"
-      ]
-    },
-    "jjk_frame_run": {
-      "textures": [
-        "textures/items/jjk_frame_run"
-      ]
-    },
-    "jjk_freeze_frame": {
-      "textures": [
-        "textures/items/jjk_freeze_frame"
-      ]
-    },
-    "jjk_missing_frame": {
-      "textures": [
-        "textures/items/jjk_missing_frame"
-      ]
-    },
-    "jjk_top_speed": {
-      "textures": [
-        "textures/items/jjk_top_speed"
-      ]
-    }
+ "resource_pack_name": "jjk",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "jjk_blue": {
+   "textures": ["textures/items/jjk_blue"]
+  },
+  "jjk_red": {
+   "textures": ["textures/items/jjk_red"]
+  },
+  "jjk_infinity": {
+   "textures": ["textures/items/jjk_infinity"]
+  },
+  "jjk_hollow_purple": {
+   "textures": ["textures/items/jjk_hollow_purple"]
+  },
+  "jjk_handbook": {
+   "textures": ["textures/items/jjk_handbook"]
+  },
+  "jjk_maximum": {
+   "textures": ["textures/items/jjk_maximum"]
+  },
+  "jjk_dismantle": {
+   "textures": ["textures/items/jjk_dismantle"]
+  },
+  "jjk_cleave": {
+   "textures": ["textures/items/jjk_cleave"]
+  },
+  "jjk_spiderweb": {
+   "textures": ["textures/items/jjk_spiderweb"]
+  },
+  "jjk_fuga": {
+   "textures": ["textures/items/jjk_fuga"]
+  },
+  "jjk_clap": {
+   "textures": ["textures/items/jjk_clap"]
+  },
+  "jjk_fake_clap": {
+   "textures": ["textures/items/jjk_fake_clap"]
+  },
+  "jjk_partner_swap": {
+   "textures": ["textures/items/jjk_partner_swap"]
+  },
+  "jjk_pebble": {
+   "textures": ["textures/items/jjk_pebble"]
+  },
+  "jjk_tool_shears": {
+   "textures": ["textures/items/jjk_tool_shears"]
+  },
+  "jjk_tool_spare_key": {
+   "textures": ["textures/items/jjk_tool_spare_key"]
+  },
+  "jjk_tool_tusk": {
+   "textures": ["textures/items/jjk_tool_tusk"]
+  },
+  "jjk_frame_run": {
+   "textures": ["textures/items/jjk_frame_run"]
+  },
+  "jjk_freeze_frame": {
+   "textures": ["textures/items/jjk_freeze_frame"]
+  },
+  "jjk_missing_frame": {
+   "textures": ["textures/items/jjk_missing_frame"]
+  },
+  "jjk_top_speed": {
+   "textures": ["textures/items/jjk_top_speed"]
+  },
+  "jjk_shadow_call": {
+   "textures": ["textures/items/jjk_shadow_call"]
+  },
+  "jjk_shadow_hunt": {
+   "textures": ["textures/items/jjk_shadow_hunt"]
+  },
+  "jjk_shadow_merge": {
+   "textures": ["textures/items/jjk_shadow_merge"]
+  },
+  "jjk_wheel_call": {
+   "textures": ["textures/items/jjk_wheel_call"]
+  },
+  "jjk_seal_dogs": {
+   "textures": ["textures/items/jjk_seal_dogs"]
+  },
+  "jjk_seal_toad": {
+   "textures": ["textures/items/jjk_seal_toad"]
+  },
+  "jjk_seal_rabbits": {
+   "textures": ["textures/items/jjk_seal_rabbits"]
+  },
+  "jjk_seal_nue": {
+   "textures": ["textures/items/jjk_seal_nue"]
+  },
+  "jjk_seal_serpent": {
+   "textures": ["textures/items/jjk_seal_serpent"]
+  },
+  "jjk_seal_deer": {
+   "textures": ["textures/items/jjk_seal_deer"]
+  },
+  "jjk_seal_tiger": {
+   "textures": ["textures/items/jjk_seal_tiger"]
+  },
+  "jjk_seal_ox": {
+   "textures": ["textures/items/jjk_seal_ox"]
+  },
+  "jjk_seal_elephant": {
+   "textures": ["textures/items/jjk_seal_elephant"]
+  },
+  "jjk_seal_mahoraga": {
+   "textures": ["textures/items/jjk_seal_mahoraga"]
   }
+ }
 }

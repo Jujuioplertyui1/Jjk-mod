@@ -15,8 +15,10 @@ import { chant } from "./limitless.js";
 import * as limitless from "./limitless_fx.js";
 import { closeMaximum, maximumReady } from "./maximum.js";
 import * as projection from "./projection_fx.js";
+import { GARDEN, gardenClose, gardenOpen, gardenPhrase, gardenTick } from "./shadows_fx.js";
 import { length, safely, sub } from "./space.js";
 import { maxCe, spendCe } from "./state.js";
+import { gardenLaw } from "./ten_shadows.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -36,6 +38,10 @@ const KINDS = {
   projection: {
     words: /** @type {const} */ ("palace"), sky: /** @type {const} */ ("palace"), closes: projection.REEL.closes, opens: projection.REEL.opens,
     say: projection.leader, open: projection.palaceOpen, tick: projection.palaceTick, close: projection.palaceClose, law: palaceLaw,
+  },
+  ten_shadows: {
+    words: /** @type {const} */ ("garden"), sky: /** @type {const} */ ("garden"), closes: GARDEN.closes, opens: GARDEN.opens,
+    say: gardenPhrase, open: gardenOpen, tick: gardenTick, close: gardenClose, law: gardenLaw,
   },
 };
 

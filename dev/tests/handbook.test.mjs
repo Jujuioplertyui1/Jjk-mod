@@ -79,10 +79,10 @@ test("handbook: no page, no picture and no list names another technique, its mov
 });
 
 test("handbook: somebody new begins with the choice, and it holds", async () => {
-  const picks = [["Limitless", "limitless"], ["Shrine", "shrine"], ["Boogie Woogie", "boogie_woogie"], ["Projection Sorcery", "projection"], ["Let fate decide", "limitless", 0], ["Let fate decide", "shrine", 0.3], ["Let fate decide", "boogie_woogie", 0.6], ["Let fate decide", "projection", 0.999]];
+  const picks = [["Limitless", "limitless"], ["Shrine", "shrine"], ["Boogie Woogie", "boogie_woogie"], ["Projection Sorcery", "projection"], ["Ten Shadows", "ten_shadows"], ["Let fate decide", "limitless", 0], ["Let fate decide", "shrine", 0.3], ["Let fate decide", "boogie_woogie", 0.5], ["Let fate decide", "projection", 0.7], ["Let fate decide", "ten_shadows", 0.999]];
   for (const sneak of [false, true]) for (const [button, technique, luck] of picks) {
     const who = await solo(), { W, p, st } = who; assert.equal(st().chosen, false); st().bookTries = -1; let page = await open(who, [], sneak); assert.equal(plainly(page.title), CHOICE);
-    const shown = page.buttons.filter((b) => text(b)).map(first).filter((n) => !["Pull, push and stop", "Cut and burn", "Clap to trade places", "Run, freeze and break"].includes(n)); assert.deepEqual(shown, ["Limitless", "Shrine", "Boogie Woogie", "Projection Sorcery", "Let fate decide"]);
+    const shown = page.buttons.filter((b) => text(b)).map(first).filter((n) => !["Pull, push and stop", "Cut and burn", "Clap to trade places", "Run, freeze and break", "Tame, call and merge beasts"].includes(n)); assert.deepEqual(shown, ["Limitless", "Shrine", "Boogie Woogie", "Projection Sorcery", "Ten Shadows", "Let fate decide"]);
     if (!sneak) { assert.ok(page.title.includes(W.handbook.PAGE.born)); assert.ok(page.buttons.slice(0, OWN).every((b) => b.text === W.handbook.FLAG.empty), "no tabs and no way back before the answer"); }
     assert.equal(plainly((await open(who, [], sneak)).title), CHOICE, "closing it is no answer"); assert.equal(st().chosen, false);
     const { random } = Math; if (luck !== undefined) Math.random = () => luck; try { page = await open(who, [button], sneak); } finally { Math.random = random; }

@@ -292,6 +292,531 @@
           "hurt": "",
           "death": ""
         }
+      },
+      "jjk:dog_white": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_howl",
+            "volume": 0.8,
+            "pitch": [
+              1.38,
+              1.62
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_howl",
+            "volume": 0.8,
+            "pitch": [
+              0.96,
+              1.1475
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1.2,
+              1.35
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:dog_black": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_howl",
+            "volume": 0.8,
+            "pitch": [
+              1.2075,
+              1.44
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_howl",
+            "volume": 0.8,
+            "pitch": [
+              0.8400000000000001,
+              1.02
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1.05,
+              1.2
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:totality": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_howl",
+            "volume": 1,
+            "pitch": [
+              0.8049999999999999,
+              0.96
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_howl",
+            "volume": 1,
+            "pitch": [
+              0.5599999999999999,
+              0.68
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.7,
+              0.8
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:toad": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_croak",
+            "volume": 0.9,
+            "pitch": [
+              1.15,
+              1.38
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_croak",
+            "volume": 0.9,
+            "pitch": [
+              0.8,
+              0.9774999999999999
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1,
+              1.15
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:abyss": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_croak",
+            "volume": 0.9,
+            "pitch": [
+              0.9199999999999999,
+              1.08
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_croak",
+            "volume": 0.9,
+            "pitch": [
+              0.6400000000000001,
+              0.765
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.8,
+              0.9
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:nue": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_screech",
+            "volume": 0.8,
+            "pitch": [
+              1.15,
+              1.38
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_screech",
+            "volume": 0.8,
+            "pitch": [
+              0.8,
+              0.9774999999999999
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1,
+              1.15
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:rabbits": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_patter",
+            "volume": 1,
+            "pitch": [
+              1.38,
+              1.68
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_patter",
+            "volume": 1,
+            "pitch": [
+              0.96,
+              1.19
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1.2,
+              1.4
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:serpent": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_hiss",
+            "volume": 1,
+            "pitch": [
+              0.9199999999999999,
+              1.14
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_hiss",
+            "volume": 1,
+            "pitch": [
+              0.6400000000000001,
+              0.8075
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.8,
+              0.95
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:deer": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_bell",
+            "volume": 0.8,
+            "pitch": [
+              1.035,
+              1.26
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_bell",
+            "volume": 0.8,
+            "pitch": [
+              0.7200000000000001,
+              0.8925
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.9,
+              1.05
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:elephant": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_trumpet",
+            "volume": 0.9,
+            "pitch": [
+              0.9774999999999999,
+              1.14
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_trumpet",
+            "volume": 0.9,
+            "pitch": [
+              0.68,
+              0.8075
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.85,
+              0.95
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:ox": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_low",
+            "volume": 1,
+            "pitch": [
+              1.15,
+              1.38
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_low",
+            "volume": 1,
+            "pitch": [
+              0.8,
+              0.9774999999999999
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1,
+              1.15
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:tidal_bull": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_low",
+            "volume": 1,
+            "pitch": [
+              0.9199999999999999,
+              1.08
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_low",
+            "volume": 1,
+            "pitch": [
+              0.6400000000000001,
+              0.765
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.8,
+              0.9
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:tiger": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_roar",
+            "volume": 0.9,
+            "pitch": [
+              1.38,
+              1.62
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_roar",
+            "volume": 0.9,
+            "pitch": [
+              0.96,
+              1.1475
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              1.2,
+              1.35
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:agito": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_roar",
+            "volume": 1,
+            "pitch": [
+              1.0924999999999998,
+              1.26
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_roar",
+            "volume": 1,
+            "pitch": [
+              0.76,
+              0.8925
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.95,
+              1.05
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
+      },
+      "jjk:mahoraga": {
+        "volume": 1,
+        "pitch": [
+          0.9,
+          1.15
+        ],
+        "events": {
+          "hurt": {
+            "sound": "jjk.shadow_roar",
+            "volume": 1,
+            "pitch": [
+              0.782,
+              0.9119999999999999
+            ]
+          },
+          "death": {
+            "sound": "jjk.shadow_roar",
+            "volume": 1,
+            "pitch": [
+              0.544,
+              0.646
+            ]
+          },
+          "attack": {
+            "sound": "jjk.shadow_bite",
+            "volume": 0.8,
+            "pitch": [
+              0.68,
+              0.76
+            ]
+          },
+          "ambient": "",
+          "step": ""
+        }
       }
     }
   }

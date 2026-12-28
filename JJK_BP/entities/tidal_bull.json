@@ -20,6 +20,19 @@
    }
   },
   "component_groups": {
+   "jjk:awake": {
+    "minecraft:movement": {
+     "value": 0.3
+    },
+    "minecraft:timer": {
+     "time": 90,
+     "looping": false,
+     "time_down_event": {
+      "event": "jjk:sink",
+      "target": "self"
+     }
+    }
+   },
    "jjk:rising": {
     "minecraft:movement": {
      "value": 0
@@ -48,6 +61,14 @@
      "control_flags": ["move", "look", "jump"],
      "duration_range": [3, 3],
      "cooldown_range": [0, 0]
+    },
+    "minecraft:timer": {
+     "time": 4,
+     "looping": false,
+     "time_down_event": {
+      "event": "jjk:ready",
+      "target": "self"
+     }
     }
    },
    "jjk:sinking": {
@@ -123,7 +144,7 @@
          {
           "test": "has_tag",
           "subject": "other",
-          "value": "jjk_hunted"
+          "value": "jjk.hunted"
          },
          {
           "test": "is_family",
@@ -293,7 +314,7 @@
    },
    "jjk:strike": {
     "remove": {
-     "component_groups": ["jjk:rising"]
+     "component_groups": ["jjk:rising", "jjk:awake"]
     },
     "add": {
      "component_groups": ["jjk:busy"]
@@ -306,13 +327,16 @@
     "remove": {
      "component_groups": ["jjk:rising", "jjk:busy"]
     },
+    "add": {
+     "component_groups": ["jjk:awake"]
+    },
     "set_property": {
      "jjk:mood": 0
     }
    },
    "jjk:sink": {
     "remove": {
-     "component_groups": ["jjk:rising", "jjk:busy", "jjk:owned", "jjk:feral"]
+     "component_groups": ["jjk:rising", "jjk:awake", "jjk:busy", "jjk:owned", "jjk:feral"]
     },
     "add": {
      "component_groups": ["jjk:sinking"]

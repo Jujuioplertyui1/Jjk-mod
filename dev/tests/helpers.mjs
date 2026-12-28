@@ -8,6 +8,7 @@ export const TECHNIQUE_OF = {
   dismantle: "shrine", cleave: "shrine", spiderweb: "shrine", fuga: "shrine",
   clap: "boogie_woogie", fake_clap: "boogie_woogie", partner_swap: "boogie_woogie", pebble: "boogie_woogie",
   frame_run: "projection", freeze_frame: "projection", missing_frame: "projection", top_speed: "projection",
+  shadow_call: "ten_shadows", shadow_hunt: "ten_shadows", shadow_merge: "ten_shadows", wheel: "ten_shadows",
 };
 
 /** One player at 0,64,0 facing +Z on flat ground, natural spawns off, start-up noise gone. Infinity comes up by itself only with `reflex`: other tests need the wounds. */
@@ -88,4 +89,12 @@ export async function checkEffectsAnywhere(name, calls) {
   for (const [k, args] of Object.entries(list)) for (const sub of [{ x: 9999, y: 9999, z: 9999 }, { x: 9999, y: 64, z: 9999 }]) assert.doesNotThrow(() => W[name][k](...args.map((x) => x && typeof x === "object" && x.y === 65 ? sub : x)), k);
   W.leave(p); for (const [k, args] of Object.entries(list)) assert.doesNotThrow(() => W[name][k](...args), `${k} after leaving`);
   await W.run(30); assert.deepEqual(W.$.errors, []);
+}
+
+/** The item of a move: two of them are not called what their move is called. */
+export const itemOf = (key) => ({ purple: "jjk:hollow_purple", wheel: "jjk:wheel_call" })[key] ?? `jjk:${key}`;
+/** Everybody but Mahoraga is tamed, and Toad and Nue lie side by side: what every move of the Ten Shadows needs to work. */
+export async function tamedAll(W, p, row = ["toad", "nue"]) {
+  const st = W.st(p); st.shadows.tamed = Object.keys(W.config.SHADOWS).filter((k) => k !== "mahoraga"); W.abilities.giveKit(p.$h); await W.run(2);
+  assert.ok(W.ten_shadows.layRow(p.$h, row), "the talismans do not lie in a row");
 }

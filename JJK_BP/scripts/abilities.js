@@ -1,6 +1,6 @@
 /**
  * What every technique shares: the list of running effects, the cast button, the dash and the item kit.
- * The moves themselves live in limitless.js, infinity.js, shrine.js, boogie_woogie.js and projection.js.
+ * The moves themselves live in limitless.js, infinity.js, shrine.js, boogie_woogie.js, projection.js and ten_shadows.js.
  *
  * Every running technique is an Effect in one list, driven by one interval that
  * only exists while the list is not empty.
@@ -27,6 +27,7 @@ import { castFrameRun, castFreezeFrame, castMissingFrame, castTopSpeed } from ".
 import { castCleave, castDismantle, castFuga, castSpiderweb } from "./shrine.js";
 import { getState, hasMove, movesOf, setTechnique, spendCe } from "./state.js";
 import { isStill } from "./stillness.js";
+import { castShadowCall, castShadowHunt, castShadowMerge, castWheel, endShadows, SEALS, sealsOf } from "./ten_shadows.js";
 import { toast } from "./ui.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -72,6 +73,10 @@ const CASTS = {
   freeze_frame: castFreezeFrame,
   missing_frame: castMissingFrame,
   top_speed: castTopSpeed,
+  shadow_call: castShadowCall,
+  shadow_hunt: castShadowHunt,
+  shadow_merge: castShadowMerge,
+  wheel: castWheel,
 };
 
 // ---------------------------------------------------------------- effects
@@ -255,6 +260,7 @@ export function changeTechnique(player, technique) {
     return;
   }
   cancelEffects(player.id);
+  endShadows(player.id);
   st.armed = false;
   st.speed = 0;
   setTechnique(player, technique);
@@ -312,7 +318,8 @@ export function giveKit(player) {
   const wanted = new Set(movesOf(st).filter((key) => hasMove(st, key)).map((key) => MOVES[key].item));
   wanted.add(HANDBOOK_ITEM);
   if (st.gradeIndex >= MAXIMUM.gradeIndex) wanted.add(MAXIMUM.item);
-  const ours = new Set([HANDBOOK_ITEM, MAXIMUM.item, ...Object.values(MOVES).map((move) => move.item)]);
+  for (const seal of sealsOf(st)) wanted.add(seal);
+  const ours = new Set([HANDBOOK_ITEM, MAXIMUM.item, ...SEALS, ...Object.values(MOVES).map((move) => move.item)]);
 
   // Items can also be mid-drag or in the off hand.
   const held = [

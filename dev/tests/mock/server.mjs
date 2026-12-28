@@ -357,6 +357,7 @@ class Ent {
     else if (id === "minecraft:type_family") c = mk("EntityTypeFamilyComponent", { isValid: true, hasTypeFamily: (f) => self.fam.has(f), getTypeFamilies: () => [...self.fam] });
     else if (id === "minecraft:movement") { let cur = .1; c = mk("EntityMovementComponent", { isValid: true, currentValue: cur, defaultValue: .1, effectiveMax: 3e38, effectiveMin: 0, setCurrentValue() { return true; }, resetToDefaultValue() {} }); }
     else if (id === "minecraft:tameable" && this.typeId === "minecraft:wolf") c = mk("EntityTameableComponent", { isValid: true, isTamed: !!this.owner, tamedToPlayer: this.owner?.$h, tamedToPlayerId: this.owner?.id });
+    else if (id === "minecraft:tameable" && this.comps()[id]) return mk("EntityTameableComponent", { isValid: true, get isTamed() { return !!self.owner; }, get tamedToPlayer() { return self.owner?.$h; }, get tamedToPlayerId() { return self.owner?.id; }, tame(h) { const p = raw(h); if (!p?.isPlayer) throw new TypeError("tame(player)"); if (self.owner) return false; self.owner = p; return true; } });
     else if (id === "minecraft:rideable" && this.comps()[id]) {
       const own = () => { const r = self.comps()[id]; if (!r) throw new E.InvalidEntityComponentError("rideable"); return r; };
       c = mk("EntityRideableComponent", {

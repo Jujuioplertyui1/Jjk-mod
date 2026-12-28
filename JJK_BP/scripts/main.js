@@ -23,9 +23,11 @@ import { registerPictures } from "./pictures.js";
 import { registerProjectiles } from "./projectiles.js";
 import { registerProjection } from "./projection.js";
 import { registerShrine } from "./shrine.js";
+import { registerShikigami } from "./shikigami.js";
 import { registerSlitWoman } from "./slit_woman.js";
 import { autoSave, dropState, getState, regenCe, saveState } from "./state.js";
 import { registerStillness } from "./stillness.js";
+import { isSeal, registerTenShadows, useSeal } from "./ten_shadows.js";
 import { registerTools } from "./tools.js";
 import { hud, openHandbook, toast } from "./ui.js";
 
@@ -74,6 +76,7 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
           if (!source.isValid) return;
           if (typeId === HANDBOOK_ITEM) openHandbook(source);
           else if (typeId === MAXIMUM.item) useMaximum(source);
+          else if (isSeal(typeId)) useSeal(source, typeId);
           else castMove(source, MOVE_BY_ITEM.get(typeId) ?? "");
         }),
       );
@@ -124,6 +127,8 @@ attempt("shrine", registerShrine);
 attempt("boogie woogie", registerBoogieWoogie);
 attempt("projection sorcery", registerProjection);
 attempt("pictures", registerPictures);
+attempt("ten shadows", registerTenShadows);
+attempt("shikigami", registerShikigami);
 attempt("combat", registerCombat);
 attempt("projectiles", registerProjectiles);
 attempt("brain", registerBrain);

@@ -20,6 +20,7 @@ const PLAYERS = [
   ["at the end with a domain", { grade: 4, technique: "limitless", journal: { "jjk:slit_woman": 1, "jjk:latchkey": 1, "jjk:ganesha": 1 } }],
   ["the longest names", { grade: 4, technique: "projection", journal: { "jjk:slit_woman": 1, "jjk:latchkey": 1, "jjk:ganesha": 1 } }],
   ["the longest names before their grade", { grade: 2, technique: "projection", journal: {} }],
+  ["ten shadows", { grade: 4, technique: "ten_shadows", journal: {} }],
   ["somebody new", { grade: 0, technique: "", journal: {} }],
 ];
 for (const [who, { grade, technique, journal, creative }] of PLAYERS) test(`screens: every page fits into the small window on every screen for ${who}`, async () => {

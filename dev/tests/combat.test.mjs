@@ -76,7 +76,7 @@ test("zone: +15% and a window one tick longer, for 400 ticks", async () => {
   const q = await fighter(); await combo(q, q.a); const at = q.W.tick; await q.W.run(398); assert.ok(q.W.state.inZone(q.st(), q.W.tick), "ends early"); await q.W.run(8); assert.ok(!q.W.state.inZone(q.st(), q.W.tick), `still on after ${q.W.tick - at}`); assert.ok(toastSeen(q.W, q.p, "zone_end", at) || (await q.W.run(10), toastSeen(q.W, q.p, "zone_end", at)));
 });
 test("Black Flash: Boogie Woogie's perk is one tick more, on top of the zone", async () => {
-  for (const [technique, zone, last] of [["limitless", false, 14], ["shrine", false, 14], ["projection", false, 14], ["boogie_woogie", false, 15], ["boogie_woogie", true, 16]]) {
+  for (const [technique, zone, last] of [["limitless", false, 14], ["shrine", false, 14], ["projection", false, 14], ["ten_shadows", false, 14], ["boogie_woogie", false, 15], ["boogie_woogie", true, 16]]) {
     for (const breath of [last, last + 1]) { const s = await fighter(); s.W.technique(s.p, technique); if (zone) s.st().zoneUntil = s.W.tick + 300; await combo(s, s.a, { breath }); assert.equal(s.st().blackFlashes, breath === last ? 1 : 0, `${technique}${zone ? " in the zone" : ""}, breath ${breath}`); }
   }
 });

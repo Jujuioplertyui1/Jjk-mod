@@ -38,7 +38,7 @@ const standing = new Map();
 
 /**
  * The words of a maximum form, one line after the other while it winds up. Call it every step with the time that has passed.
- * @template {"blue" | "red" | "purple" | "domain" | "palace"} K
+ * @template {"blue" | "red" | "purple" | "domain" | "palace" | "garden"} K
  * @param {Player} player @param {K} key @param {number} lines @param {number} ticks @param {(player: Player, key: any, ratio: number) => void} [show] what is seen with each line
  */
 export function chant(player, key, lines, ticks, show = look.phrase) {
