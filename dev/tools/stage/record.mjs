@@ -22,7 +22,7 @@ const t0 = W.tick,
 const snap = () =>
   frames.push({
     t: W.tick - t0,
-    list: [...W.$.entities.values()].filter((e) => e.loc && e !== watcher).map((e) => ({ id: e.id, type: e.typeId, x: e.loc.x, y: e.loc.y, z: e.loc.z, yaw: e.rot?.y ?? 0 })),
+    list: [...W.$.entities.values()].filter((e) => e.loc && e !== watcher).map((e) => ({ id: e.id, type: e.typeId, x: e.loc.x, y: e.loc.y, z: e.loc.z, yaw: e.rot?.y ?? 0, ...(e.props?.size && { props: Object.fromEntries(e.props) }), ...(e.sneaking || e.isSneaking ? { sneak: true } : {}), ...(e.dead ? { dead: true } : {}) })),
   });
 const script = scene.play({ W, p, st });
 snap();

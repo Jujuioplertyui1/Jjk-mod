@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.glass_pane.live": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": "query.property('jjk:size')"
+        },
+        "slab": {
+          "scale": [
+            1,
+            1,
+            "1.0 + 5.0 * math.max(0.0, 1.0 - query.life_time * 9.0)"
+          ],
+          "position": [
+            "query.property('jjk:state') > 0 ? math.sin(query.life_time * 4000.0) * 0.35 : 0.0",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

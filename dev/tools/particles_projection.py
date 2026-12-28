@@ -1,6 +1,7 @@
-"""Projection Sorcery, drawn the way an animator would: pencil figures on paper, film frames, glass panes, a countdown dial.
+"""Projection Sorcery in glass: panes that hang across a way, shards with a bevel, white starbursts, rings of pressure, a countdown dial.
 
-Figures, glass and paper are white and grey here and get their colour from the particle: cream paper for what is, blue pencil for what is planned or past.
+The people in it are no particles any more. They are models (make_glass.py): the player, cast in cyan glass. What is left of them here is the
+silhouette, for icons, for the cards in the hand and for the pictures on the film of the palace. Everything is white and grey and gets its colour from the particle.
 How the kit works is written in particle_kit.py.
 """
 import math
@@ -12,10 +13,10 @@ from particle_kit import ALONG, ANY, FACING, FLAT, GROW, R1, R2, R3, R4, S, STRE
 from particles_limitless import AWAY, STILL, TINTED, WHOLE, tinted
 
 TAU, D = 2 * math.pi, math.pi / 180
-INK = .15  # how dark a pencil line is
+INK = .15  # how dark a line on film is
 
 
-# ---------------------------------------------------------------- figures: limbs are capsules, the outline is where their distance is nearly zero
+# ---------------------------------------------------------------- figures: a player built of blocks, seen from the side
 def capsule(u, v, a, b, r0, r1):
     (ax, ay), (bx, by) = a, b
     dx, dy = bx - ax, by - ay
@@ -28,54 +29,42 @@ def reach(at, degrees, far):
     return at[0] + math.sin(degrees * D) * far, at[1] - math.cos(degrees * D) * far
 
 
+def block(u, v, root, degrees, long, wide):
+    """A box that hangs from `root`: how far a point lies outside it, and how far across it (-1 to 1)."""
+    s, c = math.sin(degrees * D), math.cos(degrees * D)
+    along, across = (u - root[0]) * s - (v - root[1]) * c, (u - root[0]) * c + (v - root[1]) * s
+    return np.maximum(np.abs(along - long / 2) - long / 2, np.abs(across) - wide / 2), across / wide * 2 + along
+
+
 def figure(u, v, hip, lean, legs, arms, seed, face=0.):
-    """A key drawing: legs and arms are pairs (upper, lower) of angles, the far ones first. Construction lines show through, as they do in a sketch."""
-    neck = reach(hip, 180 - lean, .56)
-    head = reach(neck, 180 - lean - face, .2)
-    wob = .012 * (noise(u * 9 + seed, v * 9, 40 + seed % 7) - .5)
+    """The player model in glass: legs and arms are pairs of angles, the far ones first; a limb of that model does not bend, so it takes the middle of the two."""
     tone, solid = np.zeros_like(u), np.zeros_like(u)
 
-    def limb(root, pair, long, thick, hand):
-        joint = reach(root, pair[0], long[0])
-        end = reach(joint, pair[1], long[1])
-        d = np.minimum(capsule(u, v, root, joint, thick[0], thick[1]), capsule(u, v, joint, end, thick[1], thick[2]))
-        if hand: d = np.minimum(d, np.hypot(u - end[0], v - end[1]) - .062)
-        else: d = np.minimum(d, capsule(u, v, end, reach(end, pair[1] + 88, .13), .05, .035))
-        return d
-
-    def lay(d, paper):
+    def lay(d, across, fill):
         nonlocal tone, solid
-        d = d + wob
-        inside, line = d < 0, np.abs(d) < .021
-        tone = np.where(line, INK, np.where(inside, paper, tone)); solid = np.where(line | inside, 1, solid)
+        inside, rim = d < 0, (d > -.045) & (d < 0)
+        shine = np.abs(across - .35) < .16
+        tone = np.where(rim | (inside & shine), 1, np.where(inside, fill, tone)); solid = np.where(inside, 1, solid)
 
-    leg, arm = ((.42, .43), (.115, .085, .05)), ((.3, .29), (.072, .058, .046))
-    shoulder = reach(hip, 180 - lean, .5)
-    lay(limb(hip, legs[0], *leg, False), .66); lay(limb(shoulder, arms[0], *arm, True), .66)
-    lay(np.minimum(capsule(u, v, hip, shoulder, .115, .15), capsule(u, v, shoulder, neck, .07, .05)), .95)
-    lay(limb(hip, legs[1], *leg, False), 1)
-    lay(np.hypot(u - head[0], (v - head[1]) * .92) - .148, 1)
-    lay(limb(shoulder, arms[1], *arm, True), 1)
-    # the cross on the head and the line of the back are only for whoever draws it
-    turn = (lean + face) * D
-    x, y = (u - head[0]) * math.cos(turn) - (v - head[1]) * math.sin(turn), (u - head[0]) * math.sin(turn) + (v - head[1]) * math.cos(turn)
-    cross = (np.hypot(x, y) < .125) & ((np.abs(x - .045) < .012) | (np.abs(y) < .012))
-    back = capsule(u, v, reach(hip, 180 - lean, -.02), reach(hip, 180 - lean, .42), 0, 0) < .012
-    tone = np.where(cross | back, .5, tone)
+    unit = .055  # a pixel of the skin
+    mid = lambda pair: pair[0] * .62 + pair[1] * .38
+    shoulder = reach(hip, 180 - lean, 10.4 * unit)
+    neck = reach(hip, 180 - lean, 12 * unit)
+    lay(*block(u, v, hip, mid(legs[0]), 12 * unit, 4 * unit), .52)
+    lay(*block(u, v, shoulder, mid(arms[0]), 11 * unit, 4 * unit), .52)
+    lay(*block(u, v, hip, 180 - lean, 12 * unit, 4.6 * unit), .72)
+    lay(*block(u, v, hip, mid(legs[1]), 12 * unit, 4 * unit), .8)
+    lay(*block(u, v, neck, 180 - lean - face, 8 * unit, 8 * unit), .8)
+    lay(*block(u, v, shoulder, mid(arms[1]), 11 * unit, 4 * unit), .88)
     return np.stack([tone, solid * (np.maximum(np.abs(u), np.abs(v)) < .985)])
 
 
-def stride(t, u, v, seed, turned=False):
-    """Eight drawings of a run, low and long."""
-    if turned: u = -u
+def stride(t, u, v, seed):
+    """Eight pictures of a run, low and long."""
     a = round(t * 7) / 8 * TAU
     leg = lambda k: (12 + 50 * math.cos(k), 12 + 50 * math.cos(k) - 26 - 82 * max(0., -math.sin(k + .45)))
     arm = lambda k: (4 - 48 * math.cos(k), 4 - 48 * math.cos(k) + 84)
     return figure(u, v, (-.14, -.08 + .05 * math.cos(2 * a)), 27, (leg(a + math.pi), leg(a)), (arm(a + math.pi), arm(a)), seed + round(t * 7), -14)
-
-
-def turned(picture):
-    return lambda t, u, v, seed: picture(t, u, v, seed, True)
 
 
 POSES = [  # hip, lean, (far leg, near leg), (far arm, near arm), head
@@ -90,87 +79,36 @@ POSES = [  # hip, lean, (far leg, near leg), (far arm, near arm), head
 ]
 
 
-def pose(t, u, v, seed, turned=False):
-    """Eight key drawings that have nothing to do with each other."""
+def pose(t, u, v, seed):
+    """Eight key frames that have nothing to do with each other."""
     k = round(t * 7)
     hip, lean, legs, arms, face = POSES[k]
-    return figure(-u if turned else u, v, hip, lean, legs, arms, seed + k, face)
-
-
-def behind(t, u, v, seed):
-    """The same run from behind, for whoever looks along the way."""
-    a = round(t * 7) / 8 * TAU
-    s, rise = math.sin(a), .03 * math.cos(2 * a)
-    hip, neck = (0, -.1 + rise), (.03 * s, .46 + rise)
-    tone, solid = np.zeros_like(u), np.zeros_like(u)
-
-    def lay(d, paper):
-        nonlocal tone, solid
-        d = d + .012 * (noise(u * 9 + seed, v * 9, 45) - .5)
-        tone = np.where(np.abs(d) < .021, INK, np.where(d < 0, paper, tone)); solid = np.where((np.abs(d) < .021) | (d < 0), 1, solid)
-
-    for side in (-1, 1):
-        up = max(0., side * s)  # this leg is in the air: seen from behind the shin is short and the sole shows
-        knee = (side * .13, -.45 + rise + .1 * up)
-        foot = (side * .11, -.88 + .52 * up)
-        lay(np.minimum(capsule(u, v, (side * .09, hip[1]), knee, .11, .085), capsule(u, v, knee, foot, .085, .05)), .8 if up > .2 else 1)
-        lay(capsule(u, v, (foot[0] - .03, foot[1]), (foot[0] + .03, foot[1]), .055, .055), .6)
-    lay(np.minimum(capsule(u, v, hip, (neck[0], neck[1] - .08), .15, .19), capsule(u, v, neck, (neck[0], neck[1] + .1), .06, .05)), .95)
-    for side in (-1, 1):
-        swing = side * -s
-        elbow = (neck[0] + side * .34, neck[1] - .28 + .04 * swing)
-        lay(np.minimum(capsule(u, v, (neck[0] + side * .19, neck[1] - .07), elbow, .07, .06), capsule(u, v, elbow, (elbow[0] - side * .07, elbow[1] + .2 * swing), .06, .05)), 1)
-    lay(np.hypot(u - neck[0], (v - neck[1] - .23) * .92) - .15, 1)
-    tone = np.where((capsule(u, v, hip, (neck[0], neck[1] - .1), 0, 0) < .012), .5, tone)
-    return np.stack([tone, solid])
+    return figure(u, v, hip, lean, legs, arms, seed + k, face)
 
 
 def small(picture, k, size, seed=801):
-    """One of these drawings for icons and models, `size` pixels large: where somebody is, and which of that lies in the shade."""
+    """One of these figures for icons and models, `size` pixels large: where somebody is, and which of that lies in the shade."""
     u, v = np.meshgrid((np.arange(size * 6) + .5) / size / 3 - 1, 1 - (np.arange(size * 6) + .5) / size / 3)
     tone, solid = picture(k / 7, u, v, seed)
     mean = lambda x: x.reshape(size, 6, size, 6).mean((1, 3))
     paper = tone > .4
-    return mean(solid) > .42, mean(tone * paper) < .82 * mean(paper * 1.) + .02
+    return mean(solid) > .42, mean(tone * paper) < .8 * mean(paper * 1.) + .02
 
 
 # ---------------------------------------------------------------- film and glass
-def holes(u, v, shift, pitch=.25, at=.88, wide=.052, high=.062):
-    """The two rows along the edges that pull a film along."""
-    return (np.abs(np.abs(u) - at) < wide) & (np.abs((v + shift) % pitch - pitch / 2) < high)
-
-
 def film(t, u, v, seed):
-    """One frame of a film, empty in the middle. From picture to picture its holes move on."""
-    shift = round(t * 7) / 8 * .25
-    edge = (np.abs(u) > .76) | (np.abs(v) > .9)
-    rim = (np.abs(np.abs(u) - .755) < .018) & (np.abs(v) < .9) | (np.abs(np.abs(v) - .895) < .02) & (np.abs(u) < .77)
-    hole = holes(u, v, shift)
-    return np.stack([np.where(hole | rim, 1, .13) * edge.clip(0, 1) + rim * .0, np.where(hole, .5, np.where(rim, 1, .75)) * (edge | rim)])
-
-
-CRACKS = [((.1, .24), (.62, .9)), ((.1, .24), (-.7, .62)), ((.1, .24), (.7, -.2)), ((.1, .24), (-.35, -.96)), ((.1, .24), (.42, -.94)), ((.1, .24), (-.72, -.18)), ((.1, .24), (-.06, .97))]
-
-
-def pane(t, u, v, seed):
-    """The glass somebody is a picture in: 0 the flash, 1-4 a light that slides over it, 5-7 cracks."""
-    k, g = round(t * 7), np.random.default_rng(seed)
-    inside, border = (np.abs(u) < .86) & (np.abs(v) < .985), (np.abs(u) > .66) & (np.abs(u) < .86)
-    hole = holes(u, v, 0, .25, .76, .05, .06)
-    line = (np.abs(np.abs(u) - .66) < .02) | (np.abs(np.abs(v) - .955) < .022)
-    if k == 0: return np.stack([np.where(border & ~hole, .4, 1.) * inside, .75 * inside])
-    shine = np.abs(u + v * .45 - (-1.1 + .55 * k)) if k < 5 else np.full_like(u, 9)
-    solid = np.where(shine < .1, .75, np.where((shine < .2) | (np.abs(shine - .3) < .025), .5, .25))
-    tone = np.ones_like(u)
-    if k >= 5:
-        crack = np.zeros_like(u)
-        for i, (a, b) in enumerate(CRACKS[:2 * (k - 4) + 1]):
-            mid = [(a[j] + b[j]) / 2 + g.uniform(-.14, .14) for j in (0, 1)]
-            crack = np.maximum(crack, polyline(u, v, [a, mid, b], [.035, .026, .012]))
-            if k > 5: crack = np.maximum(crack, polyline(u, v, [mid, (mid[0] + g.uniform(-.4, .4), mid[1] + g.uniform(-.4, .4))], [.022, .008]))
-        solid = np.where(crack > .1, 1, solid); tone = np.where(crack > .45, 1, np.where(crack > .1, INK, tone))
-    solid = np.where(border, np.where(hole, .5, .75), solid); tone = np.where(border, np.where(hole, 1, .13), tone)
-    return np.stack([np.where(line, 1, tone) * inside, np.where(line, 1, solid) * inside])
+    """One of the twenty-four frames: a thin plate of glass that stands across the way. A light wanders over it from picture to picture."""
+    k = round(t * 7)
+    x, y = np.abs(u) / .9, np.abs(v) / .96
+    inside, edge = np.maximum(x, y) < 1, np.minimum((1 - x) * .9, (1 - y) * .96)
+    outer, bevel, inner = edge < .035, (edge >= .035) & (edge < .115), (edge >= .115) & (edge < .14)
+    light = np.abs((u + v * .5 - (-1.6 + .45 * k)) % 2.6 - .3)
+    lit = (light < .1) | (np.abs(light - .2) < .03)
+    # the upper left bevel catches the sky, the lower right one lies in the shade
+    sky = (v * .94 - u) > 0
+    tone = np.where(outer | inner, 1, np.where(bevel, np.where(sky, .95, .55), 1))
+    solid = np.where(outer, 1, np.where(inner, .75, np.where(bevel, .5, np.where(lit, .25, 0))))
+    return np.stack([tone * inside, solid * inside])
 
 
 def leader(t, u, v, seed):
@@ -183,8 +121,8 @@ def leader(t, u, v, seed):
     a = k * TAU
     hand = (np.abs(u * math.cos(a) - v * math.sin(a)) < .024) & (u * math.sin(a) + v * math.cos(a) > 0) & (r < .9)
     disc = r < .93
-    tone = np.where(hand | ring, INK, np.where(cross, .3, np.where(past, .62, 1)))
-    return np.stack([tone * (disc | cross), np.where(hand | ring, 1, .75) * (disc | cross)])
+    tone = np.where(hand | ring | cross, 1, np.where(past, .9, .6))
+    return np.stack([tone * (disc | cross), np.where(hand | ring, 1, np.where(cross, .75, np.where(past, .5, .25))) * (disc | cross)])
 
 
 SEGMENTS = {"3": "abcdg", "2": "abged", "1": "bc"}
@@ -205,31 +143,32 @@ def digit(t, u, v, seed):
 
 
 def shard(t, u, v, seed):
-    """Eight splinters of such a pane, some with a piece of its border."""
+    """Eight splinters of thick glass: a face, a bevel all round it that is bright on the side of the sky, and one glint."""
     k = round(t * 7)
     g = np.random.default_rng(seed + k)
     n = int(g.integers(3, 6))
     at = np.sort(g.uniform(0, TAU, n) * .4 + np.arange(n) / n * TAU * .9)
-    pts = [(math.cos(a) * g.uniform(.55, .95), math.sin(a) * g.uniform(.55, .95)) for a in at]
-    d = np.full_like(u, -9.)
+    pts = [(math.cos(a) * g.uniform(.6, .97), math.sin(a) * g.uniform(.6, .97)) for a in at]
+    d, bright = np.full_like(u, -9.), np.zeros_like(u)
     for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
         long = math.hypot(x1 - x0, y1 - y0) + 1e-6
-        d = np.maximum(d, ((u - x0) * (y1 - y0) - (v - y0) * (x1 - x0)) / long)
-    inside, rim = d < 0, np.abs(d) < .1
-    dark = (u * math.cos(k) + v * math.sin(k) > .22) & (k % 2 == 0)
-    hole = dark & (np.abs((u * math.sin(k) - v * math.cos(k)) % .5 - .25) < .11)
-    return np.stack([np.where(rim & inside, 1, np.where(dark & ~hole, .13, .86)) * inside, np.where(rim, 1, np.where(dark & ~hole, .75, .5)) * inside])
-
+        nx, ny = (y1 - y0) / long, -(x1 - x0) / long
+        e = (u - x0) * nx + (v - y0) * ny
+        bright = np.where(e > d, ny * .8 - nx * .5, bright); d = np.maximum(d, e)
+    inside, rim, bevel = d < 0, (d > -.07) & (d < 0), d > -.24
+    glint = np.abs(u * .8 + v * .6 - .1) < .07
+    tone = np.where(rim, 1, np.where(bevel, .72 + .28 * np.clip(bright, -1, 1), np.where(glint, 1, .8)))
+    return np.stack([tone * inside, np.where(rim, 1, np.where(bevel | glint, .75, .5)) * inside])
 
 def cell(t, u, v, seed):
-    """Single frames cut out of a film, each with something else on it."""
+    """Small square panes that tumble: from flat on to nearly edge on, with the light in another corner each time."""
     k = round(t * 7)
-    body, inner = (np.abs(u) < .84) & (np.abs(v) < .7), (np.abs(u) < .5) & (np.abs(v) < .56)
-    hole = (np.abs(np.abs(u) - .67) < .08) & (np.abs((v + .7) % .35 - .175) < .09)
-    mark = figure(u * 1.75, v * 1.7, *POSES[k][:1], POSES[k][1], POSES[k][2], POSES[k][3], seed, POSES[k][4])
-    tone = np.where(inner, np.where(mark[0] > 0, np.where(mark[0] < .3, INK, .74), 1), np.where(hole, 1, .13))
-    return np.stack([tone * body, body * 1.])
-
+    thin, a = (1, .86, .6, .3, .16, .4, .7, .94)[k], (12 + 23 * k) * D
+    x, y = (u * math.cos(a) + v * math.sin(a)) / (.68 * thin), (-u * math.sin(a) + v * math.cos(a)) / .68
+    edge = 1 - np.maximum(np.abs(x), np.abs(y))
+    inside, rim = edge > 0, edge < .22
+    glint = np.abs(x + y - .7 + .2 * k) < .2
+    return np.stack([np.where(rim | glint, 1, .74) * inside, np.where(rim, 1, np.where(glint, .75, .5)) * inside])
 
 def strip(t, u, v, seed):
     """A piece of film that runs along: 64 long, 16 high."""
@@ -253,25 +192,28 @@ def slash(t, u, v, seed):
 
 
 def hit(t, u, v, seed):
-    """An impact in pencil: a blot, then only strokes that point away from it, every drawing done anew."""
+    """A blow: a hard white star of eight long and eight short points that opens at once and goes thin from the middle outward."""
     k = round(t * 7)
-    g, r = np.random.default_rng(seed + k), np.hypot(u, v)
+    g, r, a = np.random.default_rng(seed), np.hypot(u, v), np.arctan2(v, u)
+    first, last, wide = max(0, .13 * (k - 1.5)), min(.97, .62 + .1 * k), .2 * (1 - t) ** 1.3 + .015
     heat = np.zeros_like(u)
-    first, last = .16 + .09 * k, .5 + .07 * k
-    for i in range(15):
-        a = (i + g.uniform(-.3, .3)) / 15 * TAU
-        s, e = first + g.uniform(-.06, .06), min(.97, last + g.uniform(-.12, .3))
-        if e > s: heat = np.maximum(heat, polyline(u, v, [(math.cos(a) * s, math.sin(a) * s), (math.cos(a) * (s + e) / 2, math.sin(a) * (s + e) / 2), (math.cos(a) * e, math.sin(a) * e)], [.012, .07 * (1 - t) + .02, .008]))
-    core = r < .3 * (1 - t) ** 1.5 * (.85 + .3 * around(np.arctan2(v, u), 9, seed + k))
-    return np.stack([np.where(core, 1, np.where(heat > .5, 1, INK)) * ((heat > .02) | core), ((heat > .02) | core) * 1.])
-
+    for i in range(16):
+        way = (i + g.uniform(-.22, .22)) / 16 * TAU
+        far = last * (1 if i % 2 == 0 else .58) * g.uniform(.86, 1)
+        along, across = u * math.cos(way) + v * math.sin(way), np.abs(-u * math.sin(way) + v * math.cos(way))
+        need = wide * np.clip(1 - along / far, 0, 1) * (1 if i % 2 == 0 else .8)
+        heat = np.maximum(heat, np.where((along > first) & (along < far), 1.25 - across / np.maximum(need, 1e-4), 0))
+    core = r < .3 * (1 - t) ** 1.5
+    on = (heat > .25) | core
+    return np.stack([np.where(core | (heat > .5), 1, .7) * on, np.where(core | (heat > .5), 1, .75) * on])
 
 # ---------------------------------------------------------------- the great ones: 128 pixels, four pictures
 def shutter(t, u, v, seed):
-    """Seven blades close around somebody."""
+    """Seven blades of glass close around somebody."""
     k, r = round(t * 3), np.hypot(u, v)
     a, open_ = np.arctan2(v, u), (.74, .46, .2, .03)[round(t * 3)]
-    d = np.max([u * math.cos(i / 7 * TAU + .25 * k) + v * math.sin(i / 7 * TAU + .25 * k) for i in range(7)], 0) - open_
+    sides = np.stack([u * math.cos(i / 7 * TAU + .25 * k) + v * math.sin(i / 7 * TAU + .25 * k) for i in range(7)])
+    d, which = sides.max(0) - open_, sides.argmax(0)
     seam = np.zeros_like(u, bool)
     for i in range(7):  # each blade lies on the next: a line from its corner outward
         at = (i + .5) / 7 * TAU + .25 * k
@@ -280,23 +222,25 @@ def shutter(t, u, v, seed):
         off = np.abs(-(u - cx) * math.sin(way) + (v - cy) * math.cos(way))
         seam |= (off < .012) & ((u - cx) * math.cos(way) + (v - cy) * math.sin(way) > 0)
     body, rim = (d > 0) & (r < .95), (np.abs(d) < .022) | (np.abs(r - .95) < .02)
-    return np.stack([np.where(rim, 1, np.where(seam, .62, .16 + .05 * np.sin(a * 7))) * (body | rim), np.where(rim, 1, .75) * (body | rim)])
-
+    fill = .5 + .07 * (which % 4)
+    return np.stack([np.where(rim | seam, 1, fill) * (body | rim), np.where(rim, 1, np.where(seam, .75, .5)) * (body | rim)])
 
 def vapour(t, u, v, seed):
-    """The collar of cloud around something faster than sound. It tears as it widens."""
+    """A ring of pressure: one hard white edge, pale air behind it, and a second, thinner ring that follows. It tears as it widens."""
     a, r = np.arctan2(v, u), np.hypot(u, v)
-    puff = around(a, 14, seed) * .6 + around(a, 29, seed + 1) * .4
-    outer, inner = .78 + .2 * puff, .56 + .1 * around(a, 11, seed + 2) + .1 * t
-    ring = (r < outer) & (r > inner)
-    k = (r - inner) / np.maximum(outer - inner, .01)
+    k = round(t * 3)
+    edge = .9 + .02 * around(a, 9, seed)
+    thick = (.2, .15, .1, .06)[k]
+    main, second = (r < edge) & (r > edge - thick), np.abs(r - edge + thick + .1) < .016
+    hard = main & (r > edge - .035 - thick * .2)
     grain = clouds(around(a, 24, seed + 3) * 4 + r * 5, r * 6 + 3, seed + 4)
-    torn = grain > .2 + .3 * t
-    return np.stack([np.where(k > .62, 1, np.where(k > .25, .88, .74)) * ring, np.where(k > .25, .75, .5) * ring * torn * (1 - .25 * t)])
-
+    whole = grain > .12 + .16 * k
+    broken = around(a, 17, seed + 5) > .3 + .1 * k
+    solid = np.where(hard, 1, np.where(main, .5 * whole, np.where(second, .5 * broken, 0)))
+    return np.stack([np.where(hard, 1, .82) * (solid > 0), solid])
 
 def corner(t, u, v, seed):
-    """The marks of a viewfinder and what is inside: four stills. 0 one corner, 1 a film reel, 2 a target cross, 3 a circle of film."""
+    """The marks of a viewfinder and what is inside: four stills. 0 one corner, 1 a film reel, 2 a target cross, 3 a circle of twenty-four panes."""
     k, r, a = round(t * 3), np.hypot(u, v), np.arctan2(v, u)
     if k == 0:
         arm = ((np.abs(v - .86) < .09) & (u < .95) & (u > -.35)) | ((np.abs(u - .86) < .09) & (v < .95) & (v > -.35))
@@ -310,41 +254,31 @@ def corner(t, u, v, seed):
     if k == 2:
         on = ((np.abs(u) < .03) | (np.abs(v) < .03)) & (r > .2) & (r < .95) | (np.abs(r - .6) < .03)
         return np.stack([on * 1., on * .75])
-    body = np.abs(r - .84) < .13
-    hole = (np.abs(np.abs(r - .84) - .085) < .024) & (np.abs((a / TAU * 48) % 1 - .5) < .27)
-    frame = (np.abs(r - .84) < .046) & (np.abs((a / TAU * 24) % 1 - .5) < .42)
-    return np.stack([np.where(hole, 1, np.where(frame, .7, .13)) * body, body * 1.])
+    turn = np.abs((a / TAU * 24) % 1 - .5) * 2  # 0 in the middle of a pane, 1 between two
+    edge = np.minimum((.12 - np.abs(r - .84)) / .12, (.88 - turn) / .88 * .9)
+    body, rim = edge > 0, edge < .2
+    glint = np.abs((r - .84) * 9 + (a / TAU * 24) % 1 * 2 - 1) < .22
+    return np.stack([np.where(rim | glint, 1, .7) * body, np.where(rim, 1, np.where(glint, .75, .5)) * body])
 
 
 SHEETS = {
-    "projection": [("run", stride, None, 801, 64), ("run_turned", turned(stride), None, 801, 64), ("pose", pose, None, 811, 64), ("pose_turned", turned(pose), None, 811, 64),
-                   ("behind", behind, None, 821, 64), ("film", film, None, 831, 64), ("pane", pane, None, 832, 64), ("leader", leader, None, 833, 64)],
+    "projection": [("film", film, None, 831, 64), ("leader", leader, None, 833, 64)],
     "projection_bits": [("hit", hit, None, 841, 64), ("digit", digit, None, 842, 32), ("shard", shard, None, 843, 32), ("cell", cell, None, 844, 32), ("strip", strip, None, 845, 16), ("slash", slash, None, 846, 16)],
     "projection_great": [("shutter", shutter, None, 851, 128), ("vapour", vapour, None, 852, 128), ("corner", corner, None, 853, 128)],
 }
 
 
 # ---------------------------------------------------------------- effects. The script sends colour (r, g, b), size (s), life, and f: which picture
-STEPS = f"(1 - 0.08 * math.floor({T} * 4) * math.floor({T} * 4))"  # fades in steps, as a stack of drawings does
-SIDE = "variable.m ?? 0"  # 1 for whoever sees it run to the left
-
 
 def build():
     still = dict(shape=point(), frame=STILL)
-    aside = dict(pick=1)
-    fade = tinted(f"(variable.a ?? 1) * {STEPS}")
-    # --- figures. m: which of the two rows, the drawing or its mirror image
-    for name, book in (("ghost", "run"), ("pose", "pose")):
-        p(f"projection_{name}", 1, "variable.life ?? 0.4", S, f"projection/{book}", fade, face="rotate_y", mirrored=SIDE, **still)
-    p("projection_behind", 1, "variable.life ?? 0.4", S, "projection/behind", fade, face="rotate_y", **still)
-    # --- frames across a way or around a place, and the pane somebody stands in
+    # --- frames across a way or around a place
     p("projection_film", 1, WHOLE, [S, f"{S} * (variable.h ?? 1)"], "projection/film", tinted(f"(variable.a ?? 1) * {AWAY}"), **still, **FACING)
-    p("projection_pane", 1, WHOLE, [f"{S} * 0.86", S], "projection/pane", tinted("variable.a ?? 1"), **still, **FACING)
     p("projection_shutter", 1, "0.24", S, "projection_great/shutter", tinted(f"math.min(1, 5 - 5 * {T})"))
     p("projection_shard", 9, f"0.5 + {R1} * 0.5", f"{S} * (0.1 + 0.16 * {R2})", "projection_bits/shard", tinted(f"math.min(1, 3 - 3 * {T})"), box([f"0.36 * {S}", f"0.8 * {S}", f"0.36 * {S}"], (f"{V[0]} * 0.9 + {R3} - 0.5", f"0.7 * {R4}", f"{V[2]} * 0.9 + {R1} - 0.5")),
       f"(variable.speed ?? 2.6) * (0.4 + {R2})", frame=f"math.floor({R4} * 7.99)", spin=(f"{R1} * 360", f"({R3} - 0.5) * 700"), motion={"linear_acceleration": [0, -10, 0], "linear_drag_coefficient": .8})
     p("projection_cell", 5, f"0.5 + {R1} * 0.6", f"{S} * (0.12 + 0.07 * {R2})", "projection_bits/cell", tinted(f"math.min(1, 3 - 3 * {T})"), sphere(f"0.25 * {S}", "outwards"), f"(variable.speed ?? 2.2) * (0.5 + {R2})",
-      frame=f"math.floor({R4} * 7.99)", spin=(f"{R1} * 360", f"({R3} - 0.5) * 500"), motion={"linear_acceleration": [0, -4.5, 0], "linear_drag_coefficient": 1.6}, secondary=True)
+      fps=16, loop=True, spin=(f"{R1} * 360", f"({R3} - 0.5) * 500"), motion={"linear_acceleration": [0, -4.5, 0], "linear_drag_coefficient": 1.6}, secondary=True)
     # --- blows and speed
     p("projection_hit", 1, "variable.life ?? 0.28", S, "projection_bits/hit", tinted(), spin=ANY)
     p("projection_line", 7, f"0.12 + {R1} * 0.16", [f"{S} * (0.5 + 0.7 * {R2}) * variable.k", f"0.016 + 0.02 * {R4}"], "square", tinted(f"0.9 - 0.6 * {T}"), sphere(f"0.62 * {S}", V), f"(variable.speed ?? 9) * (0.6 + 0.7 * {R3})", curves={"k": curve([.4, 1, .6])}, **ALONG)

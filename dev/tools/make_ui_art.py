@@ -448,14 +448,14 @@ def icon_pebble():
     return im
 
 
-# ---- item icons: Projection Sorcery. Film, paper and blue pencil -------------------------------------------
+# ---- item icons: Projection Sorcery. Glass, and players made of it -------------------------------------------
 
-FILM = [rgb(c) for c in ("17161A", "45424E", "A79E8C", "E8DEC6", "FFFDF4")]
-PENCIL = [rgb(c) for c in ("16244A", "2F4F97", "5C86DC", "93B6F6", "DCE9FF")]
+FILM = [rgb(c) for c in ("0C2B3C", "1B6E92", "5CCBE6", "B4F2FF", "F4FFFF")]
+PENCIL = [rgb(c) for c in ("0E3550", "1A7FAE", "3FC0E4", "8CE9FC", "DDFBFF")]
 
 
 def drawn(im, picture, k, size, at, light, shade, edge):
-    """A pencil figure, the same ones that run through the game, laid onto an icon."""
+    """A player in glass, the same as in the game, laid onto an icon."""
     there, dark = pencil.small(picture, k, size)
     one, px = canvas(im.width), None
     px = one.load()

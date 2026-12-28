@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jjk.glass_double": {
+      "arrays": {
+        "textures": {
+          "Array.looks": [
+            "Texture.clear",
+            "Texture.thin",
+            "Texture.faint",
+            "Texture.cracked",
+            "Texture.broken"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.looks[variable.k > 0.86 ? 4 : (variable.k > 0.7 ? 3 : query.property('jjk:faint'))]"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

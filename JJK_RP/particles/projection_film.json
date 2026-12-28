@@ -40,10 +40,10 @@
         "facing_camera_mode": "direction_z",
         "uv": {
           "texture_width": 512,
-          "texture_height": 512,
+          "texture_height": 128,
           "uv": [
             "(variable.f ?? 0) * 64",
-            320
+            0
           ],
           "uv_size": [
             64,

@@ -10,6 +10,7 @@ import math
 import numpy as np
 from PIL import Image
 
+import particles_projection as figures
 from flipbooks import clouds, noise
 from make_limitless import AROUND, DOME, EVERY, FLOOR, RADIUS, SEEN, client, clip, geometry, shell
 from make_models import RP, bone, entity, save, write
@@ -25,13 +26,8 @@ FLESH = [(38, 13, 18), (66, 24, 30), (98, 40, 45), (132, 60, 62), (164, 88, 84)]
 
 
 def runners(size):
-    """The run of the particle sheet, small enough for a film: eight times (what is drawn, how dark)."""
-    sheet = Image.open(RP / "textures/particle/jjk_fx_projection.png").crop((0, 0, 512, 64))
-    out = []
-    for k in range(8):
-        small = np.asarray(sheet.crop((k * 64, 0, k * 64 + 64, 64)).resize((size, size), Image.BOX), float)
-        out.append((small[..., 3] > 90, small[..., 0] < 150))
-    return out
+    """The run of somebody built of blocks, small enough for a film: eight times (what is drawn, how dark)."""
+    return [figures.small(figures.stride, k, size) for k in range(8)]
 
 
 def reel():

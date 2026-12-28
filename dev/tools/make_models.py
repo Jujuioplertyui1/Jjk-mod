@@ -107,8 +107,8 @@ PALE = ramp("#F8FDFF", "#DDF3FA", "#BFE6F2", "#7F9FAC", "#33454F")
 BONE = ramp("#FFFFFF", "#F4EDE4", "#D8BDB2", "#A8434F", "#7A1F2B")
 GOLD = ramp("#FFFDF2", "#FFE9A8", "#F2C14E", "#A9741F", "#4B2E0C")
 FIRE = ramp("#FFF8E2", "#FFD98C", "#FFB23E", "#EE6A1C", "#8A2C10")
-FILM = ramp("#FFFDF4", "#E8DEC6", "#A79E8C", "#4A4652", "#1B1A1F")
-PENCIL = ramp("#DCE9FF", "#93B6F6", "#5C86DC", "#2F4F97", "#16244A")
+FILM = ramp("#F4FFFF", "#B4F2FF", "#5CCBE6", "#1B6E92", "#0C2B3C")
+PENCIL = ramp("#DDFBFF", "#8CE9FC", "#3FC0E4", "#1A7FAE", "#0E3550")
 
 
 def paint(width, height, tone_at, tones):
@@ -799,7 +799,7 @@ def held_pebble():
 
 
 def drawn(picture, k, size, tones, art=None, at=(0, 0)):
-    """One of the pencil figures that run through the game, on a card of its own or laid onto `art`. `tones`: light, shade, edge."""
+    """One of the glass figures that run through the game, on a card of its own or laid onto `art`. `tones`: light, shade, edge."""
     there, dark = pencil.small(picture, k, size)
     one = Image.new("RGBA", art.size if art else (size + 2, size + 2))
     for y in range(size):

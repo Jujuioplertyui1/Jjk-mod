@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:glass_pane",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "clear": "textures/entity/glass_pane_clear",
+        "light1": "textures/entity/glass_pane_light1",
+        "light2": "textures/entity/glass_pane_light2",
+        "light3": "textures/entity/glass_pane_light3",
+        "cracked": "textures/entity/glass_pane_cracked",
+        "broken": "textures/entity/glass_pane_broken"
+      },
+      "geometry": {
+        "default": "geometry.jjk.glass_pane"
+      },
+      "animations": {
+        "live": "animation.jjk.glass_pane.live"
+      },
+      "scripts": {
+        "animate": [
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.glass_pane"
+      ]
+    }
+  }
+}

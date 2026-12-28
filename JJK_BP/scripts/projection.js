@@ -323,7 +323,7 @@ export function castFreezeFrame(player, st, maximum) {
 /** The picture flies off and breaks on whatever it hits. @param {Player} player @param {import("./pictures.js").Picture} picture @returns {CastResult} */
 function kick(player, picture) {
   const { reach, speed, far, near, crash, radius, shards, grip } = MOVES.freeze_frame.kick;
-  const { target, size, facing, crack } = picture;
+  const { target, size, crack, glass } = picture;
   const dim = player.dimension;
   if (target.dimension.id !== dim.id || length(sub(bodyCentre(target), bodyCentre(player))) > reach) return "jjk.toast.picture_far";
   const view = player.getViewDirection();
@@ -332,7 +332,7 @@ function kick(player, picture) {
   /** @param {Vector3} at the middle of the picture @param {boolean} flew */
   const smash = (at, flew) => {
     endPicture(picture, "broken");
-    look.crash(dim, at, size);
+    look.crash(glass, dim, at, size);
     safely(() => techniqueDamage(player, target, crack + (flew ? crash : 0)));
     for (const other of targetsNear(player, at, radius)) {
       if (other.id !== target.id) safely(() => techniqueDamage(player, other, shards));
@@ -348,7 +348,10 @@ function kick(player, picture) {
   let left = far;
   let place = target.location;
   startEffect("kick", player, () => {
-    if (!target.isValid) return true;
+    if (!target.isValid) {
+      look.clear(glass);
+      return true;
+    }
     const from = place;
     for (let i = 0; i < LOOP.fast; i++) {
       const travel = Math.min(left, speed);
@@ -360,14 +363,14 @@ function kick(player, picture) {
       if (moved) place = to;
       left -= travel;
       if (!moved || clear < travel || others.length > 0 || left <= 0) {
-        look.pictureFlight(dim, from, place, facing, size);
+        look.pictureFlight(glass, dim, from, place, size);
         smash(add(place, { x: 0, y: half, z: 0 }), true);
         return true;
       }
     }
-    look.pictureFlight(dim, from, place, facing, size);
+    look.pictureFlight(glass, dim, from, place, size);
     return false;
-  });
+  }, () => look.clear(glass));
   return { ce: 0 };
 }
 

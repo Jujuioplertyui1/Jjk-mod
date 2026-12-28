@@ -22,6 +22,7 @@ import { holdStill, keepStill, letGo } from "./stillness.js";
  * @property {import("./stillness.js").Hold} hold
  * @property {Vector3} facing the way the pane looks, flat
  * @property {number} size how tall it is
+ * @property {import("./projection_fx.js").Glass} glass the pane that is seen
  * @property {number} crack what the blow that breaks it adds to its own damage
  * @property {number} again ticks from its end until the same one can be frozen once more
  * @property {boolean} byHand made by a touch, so its maker can kick it
@@ -64,11 +65,12 @@ export function freeze(target, by, ticks, { crack = 0, again = 0, byHand = false
     hold: holdStill(target, ticks, { from, nailed: true }),
     facing: unit(facing ?? { x: from.x - x, y: 0, z: from.z - z }),
     size: Math.max(1.3, Math.min(4.6, target.getHeadLocation().y - y + 0.55)),
+    glass: { target, state: 0 },
     crack, again, byHand, ended,
   };
   if (picture.facing.y > 0.5) picture.facing = { x: 0, y: 0, z: 1 }; // right on top of each other
   pictures.set(target.id, picture);
-  look.freeze(target.dimension, target.location, picture.facing, picture.size);
+  picture.glass = look.freeze(target, picture.facing, picture.size);
   loop ??= system.runInterval(step, LOOP.fast);
   return picture;
 }
@@ -82,9 +84,10 @@ export function endPicture(picture, how) {
   if (freeAgain.size > KEPT) for (const [id, tick] of freeAgain) if (now >= tick) freeAgain.delete(id);
   letGo(picture.hold);
   safely(() => {
-    const { target, facing, size } = picture;
-    if (how === "broken") look.shatter(target.dimension, target.location, facing, size);
-    else if (how === "over") look.pictureOver(target.dimension, target.location, facing, size);
+    const { target, facing, size, glass } = picture;
+    if (!target.isValid) look.clear(glass);
+    else if (how === "broken") look.shatter(glass, target.dimension, target.location, facing, size);
+    else if (how === "over") look.pictureOver(glass, target.dimension, target.location, facing, size);
   });
   picture.ended?.(how);
 }
@@ -102,10 +105,7 @@ function step() {
       endPicture(picture, "over");
       continue;
     }
-    safely(() => {
-      const { target, facing, size, begun, until } = picture;
-      look.picture(target.dimension, target.location, facing, size, (now - begun) / (until - begun));
-    });
+    look.picture(picture.glass, (now - picture.begun) / (picture.until - picture.begun));
   }
   if (pictures.size > 0 || loop === undefined) return;
   system.clearRun(loop);

@@ -82,10 +82,11 @@ const LIMITLESS = (W, p) => {
 };
 /** The same for projection_fx.js. */
 const PROJECTION = (W, p) => {
+  const foe = dummy(W, 5).$h, glass = { target: foe, state: 0 };
   const h = p.$h, d = W.ov.$h, l = { x: .5, y: 65, z: 5 }, floor = { x: .5, y: 64, z: 5 }, dir = { x: 0, y: 0, z: 1 }, on = { x: .5, y: 64, z: .5 }, way = (far) => Array.from({ length: far * 2 + 1 }, (_, i) => ({ x: .5, y: 64, z: .5 + i / 2 }));
   return {
-    speedUp: [h, 2], stuck: [h], run: [h, way(15), 3], strike: [d, l, dir], star: [h, on, 3.6], touch: [h], freeze: [d, floor, dir, 2], picture: [d, floor, dir, 2, .5], pictureOver: [d, floor, dir, 2], shatter: [d, floor, dir, 2],
-    kick: [h, dir], pictureFlight: [d, l, { ...l, z: 7 }, dir, 2], crash: [d, l, 2], sceneCharge: [h, .5, 11], scene: [h, on, 11, 40], sceneBreak: [d, on, 11], stance: [h, .5, true], stanceOver: [h], slip: [d, l, { ...l, z: 8 }],
+    speedUp: [h, 2], stuck: [h], run: [h, way(15), 3], strike: [d, l, dir], star: [h, on, 3.6], touch: [h], freeze: [foe, dir, 2], pictureOver: [glass, d, floor, dir, 2], shatter: [glass, d, floor, dir, 2],
+    kick: [h, dir], pictureFlight: [glass, d, l, { ...l, z: 7 }, 2], crash: [glass, d, l, 2], sceneCharge: [h, .5, 11], scene: [h, on, 11, 40], sceneBreak: [d, on, 11], stance: [h, .5, true], stanceOver: [h], slip: [d, l, { ...l, z: 8 }],
     drawFrames: [h, dir, 22, .5, true], mach: [h, 2], topSpeed: [h, way(34), true], boom: [d, l, dir, 9, true], leader: [h, "palace.1", .5], palaceOpen: [h, on, 300], palaceTick: [d, on, 13, .92, 300], palaceClose: [d, on, 13, true], palaceCatch: [d, l], palaceStrip: [h, on, l], palaceCut: [d, l, 1],
   };
 };
@@ -93,7 +94,7 @@ const GREAT = ["greatBlue", "greatBlueEnd", "greatRed", "purpleBeam", "purpleMer
 const FX_HELPERS = ["particleLevel", "dustTint", "groundUnder", "model"];
 test("fx: every effect does something, stays within 40 live particles on high, and gets no bigger on low", () => checkEffects("fx", FX, FX_HELPERS));
 test("limitless_fx: every effect does something, the great ones stay within 130 live particles, and none gets bigger on low", () => checkEffects("limitless_fx", LIMITLESS, ["sky", "clearSky"], GREAT));
-test("projection_fx: every effect does something, the great ones stay within 130 live particles, and none gets bigger on low", () => checkEffects("projection_fx", PROJECTION, [], ["scene", "sceneBreak", "topSpeed", "boom", "palaceOpen"]));
+test("projection_fx: every effect does something, the great ones stay within 130 live particles, and none gets bigger on low", () => checkEffects("projection_fx", PROJECTION, ["picture", "clear"], ["scene", "sceneBreak", "topSpeed", "boom", "palaceOpen"]));
 test("fx: peak of whole moves (report, sanity limit 120)", async () => { for (const [k, technique] of Object.entries(TECHNIQUE_OF)) { const item = k === "purple" ? "jjk:hollow_purple" : `jjk:${k}`; const { W, p, st } = await solo(); W.technique(p, technique); W.spawn("minecraft:cow", { x: 3, y: 64, z: 3 }); st().settings.particles = "high"; st().settings.ambience = false; dummy(W, k === "cleave" ? 2 : 6); const g = gauge(W); W.use(p, item); await W.run(100); say(`move ${k}: peak ${Math.round(g.peak("Yuji"))} live, ${[...g.ids].map((x) => x.join(" x")).join(", ")}`); assert.ok(g.peak("Yuji") <= 120, `${k} peaks at ${g.peak("Yuji")}`); } });
 test("fx: never throws, whatever it is given", async () => { await checkEffectsAnywhere("fx", FX); await checkEffectsAnywhere("limitless_fx", LIMITLESS); await checkEffectsAnywhere("projection_fx", PROJECTION); });
 test("fx: force breaks every kind of ground, also paths, slabs and glass", async () => {

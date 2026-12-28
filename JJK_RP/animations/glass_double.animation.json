@@ -1,0 +1,733 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jjk.glass_double.run_a": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            24,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -20,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            62,
+            0,
+            14
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -74,
+            0,
+            -8
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -58,
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            56,
+            0,
+            0
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.run_b": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            24,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -20,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -74,
+            0,
+            8
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            62,
+            0,
+            -14
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            56,
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            -58,
+            0,
+            0
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.dash": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            44,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -38,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            48,
+            0,
+            26
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            48,
+            0,
+            -26
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -34,
+            0,
+            4
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            62,
+            0,
+            -4
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            -1.6,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.leap": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            14,
+            12,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -10,
+            -8,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -150,
+            0,
+            18
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            40,
+            0,
+            -48
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -82,
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            38,
+            0,
+            0
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            4,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.palm": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            16,
+            -22,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -10,
+            20,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -104,
+            -8,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            44,
+            0,
+            -22
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -40,
+            0,
+            6
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            40,
+            0,
+            -6
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            -1.8,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.punch": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            18,
+            34,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -12,
+            -30,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            52,
+            0,
+            30
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -100,
+            14,
+            0
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            36,
+            0,
+            8
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            -42,
+            0,
+            -6
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            -1.8,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.kick": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            -22,
+            14,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            14,
+            -10,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            24,
+            0,
+            52
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -28,
+            0,
+            -44
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -98,
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            8,
+            0,
+            0
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.over": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            34,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -20,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -168,
+            0,
+            12
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -160,
+            0,
+            -14
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -30,
+            0,
+            4
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            46,
+            0,
+            -4
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.slide": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            -34,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            30,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            50,
+            0,
+            34
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -20,
+            0,
+            -40
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -84,
+            0,
+            6
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            -46,
+            0,
+            -6
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            -5,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.kneel": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            30,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -24,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -48,
+            0,
+            6
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            26,
+            0,
+            -24
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -88,
+            0,
+            4
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            58,
+            0,
+            0
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            -7.6,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.stand": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            0,
+            8,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            4,
+            -8,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -12,
+            0,
+            10
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -92,
+            -34,
+            0
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -6,
+            0,
+            3
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            8,
+            0,
+            -3
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.aside": {
+      "loop": true,
+      "bones": {
+        "waist": {
+          "rotation": [
+            -14,
+            30,
+            12
+          ]
+        },
+        "head": {
+          "rotation": [
+            8,
+            -26,
+            -6
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            18,
+            0,
+            30
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -24,
+            0,
+            -36
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -16,
+            0,
+            16
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            12,
+            0,
+            -10
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            -0.6,
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.glass_double.live": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "position": [
+            "variable.apart * 1",
+            "variable.apart * 5",
+            "variable.apart * 1"
+          ],
+          "rotation": [
+            "variable.apart * 34",
+            "variable.apart * 20",
+            "variable.apart * 8"
+          ]
+        },
+        "rightArm": {
+          "position": [
+            "variable.apart * -5",
+            "variable.apart * 1",
+            "variable.apart * 1"
+          ],
+          "rotation": [
+            "variable.apart * 40",
+            "variable.apart * 0",
+            "variable.apart * 26"
+          ]
+        },
+        "leftArm": {
+          "position": [
+            "variable.apart * 5",
+            "variable.apart * -1",
+            "variable.apart * 2"
+          ],
+          "rotation": [
+            "variable.apart * -34",
+            "variable.apart * 0",
+            "variable.apart * -30"
+          ]
+        },
+        "rightLeg": {
+          "position": [
+            "variable.apart * -3",
+            "variable.apart * -2",
+            "variable.apart * -2"
+          ],
+          "rotation": [
+            "variable.apart * -26",
+            "variable.apart * 0",
+            "variable.apart * 12"
+          ]
+        },
+        "leftLeg": {
+          "position": [
+            "variable.apart * 3",
+            "variable.apart * -1",
+            "variable.apart * 3"
+          ],
+          "rotation": [
+            "variable.apart * 30",
+            "variable.apart * 0",
+            "variable.apart * -14"
+          ]
+        },
+        "waist": {
+          "position": [
+            "variable.apart * 0",
+            "variable.apart * 2",
+            "variable.apart * 1"
+          ],
+          "rotation": [
+            "variable.apart * 12",
+            "variable.apart * -10",
+            "variable.apart * 0"
+          ]
+        },
+        "root": {
+          "scale": "query.property('jjk:size') * (1.0 + 0.16 * math.max(0.0, 1.0 - query.life_time * 12.0))"
+        }
+      }
+    }
+  }
+}

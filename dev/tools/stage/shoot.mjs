@@ -4,7 +4,7 @@
  *   npm ci --prefix dev/tools/stage          once
  *   node dev/tools/stage/shoot.mjs <scene> <folder> third:0.4,0.8 first:0.5 out:2-3/0.1
  *
- * Scenes: scenes.mjs. Cameras: third, near, first, side, far, front, eye (back over the caster), out (from outside, without the fog); watch, close, wide, along and high stay where the move began. Times in seconds, 2-3/0.1 is a row of them.
+ * Scenes: scenes.mjs. Cameras: cine (the scene's own, with a path), third, near, first, side, far, front, eye (back over the caster), out (from outside, without the fog); watch, close, wide, along and high stay where the move began. Times in seconds, 2-3/0.1 is a row of them.
  * Writes <folder>/<scene>_0.png and so on, in the order they were asked for. make_effects.py makes the sheets of docs/preview out of them.
  */
 import { execFileSync } from "node:child_process";
@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
+import { SCENES } from "./scenes.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -55,33 +56,30 @@ for (const file of readdirSync(RP + "particles")) {
   texture(effect.description.basic_render_parameters.texture);
 }
 
-/** The models that belong to moves, with the clips and particles they start by themselves. */
+/** Every model of the pack: geometry, clips, states and render controllers by the names the entity file uses. */
+const gather = (sub, key) => Object.assign({}, ...(existsSync(RP + sub) ? readdirSync(RP + sub) : []).map((file) => json(`${RP}${sub}/${file}`)[key] ?? {}));
+const [clips, states, looks] = [gather("animations", "animations"), gather("animation_controllers", "animation_controllers"), gather("render_controllers", "render_controllers")];
+const shapes = Object.fromEntries(readdirSync(RP + "models/entity").flatMap((file) => json(`${RP}models/entity/${file}`)["minecraft:geometry"].map((g) => [g.description.identifier, g])));
+const recording = `${OUT}${scene}_${process.pid}.json`;
+mkdirSync(OUT, { recursive: true });
+execFileSync("node", [HERE + "record.mjs", scene, recording], { stdio: "inherit" });
+const played = json(recording);
+const present = new Set(played.frames.flatMap((frame) => frame.list.map((e) => e.type)));
 const models = {};
-for (const id of ["blue_orb_max", "void", "purple_ball", "palace"]) {
-  const file = `${RP}entity/${id}.entity.json`;
-  if (!existsSync(file)) continue;
-  const { description } = json(file)["minecraft:client_entity"];
-  const shape = `${RP}models/entity/${id}.geo.json`;
-  const clips = `${RP}animations/${id}.animation.json`;
-  const geo = existsSync(shape) ? json(shape) : null;
-  const all = existsSync(clips) ? json(clips).animations : {};
-  const always = description.scripts?.animate ?? [];
-  const anims = Object.entries(description.animations ?? {})
-    .filter(([name]) => always.some((one) => one === name || one?.[name]))
-    .map(([, clip]) => all[clip])
-    .filter(Boolean);
+for (const file of readdirSync(RP + "entity")) {
+  const { description } = json(`${RP}entity/${file}`)["minecraft:client_entity"];
+  if (!present.has(description.identifier)) continue;
+  for (const path of Object.values(description.textures)) if (existsSync(`${RP}${path}.png`)) texture(path);
+  const own = (table, ids) => Object.fromEntries(ids.filter((id) => table[id]).map((id) => [id, table[id]]));
+  const ids = Object.values(description.animations ?? {});
+  const geos = own(shapes, Object.values(description.geometry));
   const locators = {};
-  for (const bone of geo?.["minecraft:geometry"][0].bones ?? []) {
-    for (const [name, at] of Object.entries(bone.locators ?? {})) locators[name] = (Array.isArray(at) ? at : at.offset).map((v) => v / 16);
-  }
-  const effects = anims
-    .flatMap((clip) => Object.values(clip.particle_effects ?? {}).flat())
+  for (const geo of Object.values(geos)) for (const bone of geo.bones) for (const [name, at] of Object.entries(bone.locators ?? {})) locators[name] = (Array.isArray(at) ? at : at.offset).map((v, i) => (i === 1 ? v : -v) / 16);
+  const always = (description.scripts?.animate ?? []).filter((one) => typeof one === "string").map((name) => description.animations[name]);
+  const effects = always
+    .flatMap((id) => Object.values(clips[id]?.particle_effects ?? {}).flat())
     .map((e) => ({ id: description.particle_effects[e.effect], at: locators[e.locator] ?? [0, 0, 0], script: e.pre_effect_script }));
-  const parts = Object.values(json(`${RP}render_controllers/${id}.render_controllers.json`).render_controllers).map((controller) => ({
-    texture: texture(description.textures[controller.textures[0].split(".")[1]]),
-    uv: controller.uv_anim ?? null,
-  }));
-  models["jjk:" + id] = { geo, parts, anims, effects };
+  models[description.identifier] = { description, geos, clips: own(clips, ids), states: own(states, ids), looks: own(looks, (description.render_controllers ?? []).map((r) => (typeof r === "string" ? r : Object.keys(r)[0]))), effects };
 }
 
 const fogs = {};
@@ -92,14 +90,10 @@ for (const file of existsSync(RP + "fogs") ? readdirSync(RP + "fogs") : []) {
   fogs[description.identifier] = { color, start: start * scale, end: end * scale };
 }
 
-mkdirSync(OUT, { recursive: true });
 mkdirSync(folder, { recursive: true });
 const page = OUT + "page.js";
 if (!existsSync(page) || statSync(page).mtimeMs < statSync(HERE + "page.js").mtimeMs)
   buildSync({ entryPoints: [HERE + "page.js"], bundle: true, outfile: page, logLevel: "error" });
-const recording = `${OUT}${scene}_${process.pid}.json`;
-execFileSync("node", [HERE + "record.mjs", scene, recording], { stdio: "inherit" });
-
 const views = cameras.flatMap((text) => {
   const [camera, when] = text.split(":");
   return when
@@ -108,7 +102,6 @@ const views = cameras.flatMap((text) => {
     .map((t) => ({ cam: camera, t }));
 });
 const browser = await playwright.chromium.launch({ args: ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
-const played = json(recording);
 const watched = played.parts.some((part) => !part.own);
 /** The cameras of one viewer: whoever does the move, or whoever stands there and watches. @param {{ cam: string, t: number, k: number }[]} wanted @param {boolean} own */
 async function shoot(wanted, own) {
@@ -123,14 +116,14 @@ async function shoot(wanted, own) {
     { particles, textures, models, fogs, size: [width, height] },
   );
   await tab.addScriptTag({ path: page });
-  const shots = await tab.evaluate(([what, from]) => window.play(what, from), [{ ...played, parts: played.parts.filter((part) => part.own === own) }, wanted]);
+  const shots = await tab.evaluate(([what, from, cine]) => window.play(what, from, cine), [{ ...played, parts: played.parts.filter((part) => part.own === own) }, wanted, SCENES[scene].cine ?? [[0, 7.5, 10, 2.8, 6.8, 0, 1.2, 52]]]);
   // they come back in the order of time
   const order = [...wanted].sort((a, b) => a.t - b.t || a.k - b.k);
   shots.forEach((shot, n) => writeFileSync(`${folder}/${scene}_${order[n].k}.png`, Buffer.from(shot.split(",")[1], "base64")));
   return shots.length;
 }
 const all = views.map((view, k) => ({ ...view, k }));
-const aside = all.filter(({ cam }) => watched && ["watch", "high", "close", "wide"].includes(cam));
+const aside = all.filter(({ cam }) => watched && ["watch", "high", "close", "wide", "cine"].includes(cam));
 const counts = await Promise.all([aside, all.filter((view) => !aside.includes(view))].map((group, i) => (group.length ? shoot(group, i === 1) : 0)));
 await browser.close();
 console.log(`${scene}: ${counts[0] + counts[1]} pictures`);

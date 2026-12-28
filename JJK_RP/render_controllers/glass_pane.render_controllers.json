@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jjk.glass_pane": {
+      "arrays": {
+        "textures": {
+          "Array.looks": [
+            "Texture.light1",
+            "Texture.light2",
+            "Texture.light3",
+            "Texture.clear",
+            "Texture.cracked",
+            "Texture.broken"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.looks[query.property('jjk:state') > 0 ? 3 + query.property('jjk:state') : math.min(3, math.mod(math.floor(query.life_time * 14.0), 11))]"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

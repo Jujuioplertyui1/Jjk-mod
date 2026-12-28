@@ -44,10 +44,10 @@
         "facing_camera_mode": "emitter_transform_xz",
         "uv": {
           "texture_width": 512,
-          "texture_height": 512,
+          "texture_height": 128,
           "uv": [
             "(variable.f ?? 0) * 64",
-            448
+            64
           ],
           "uv_size": [
             64,

@@ -1,0 +1,88 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:glass_double",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "clear": "textures/entity/glass_double_clear",
+        "thin": "textures/entity/glass_double_thin",
+        "faint": "textures/entity/glass_double_faint",
+        "cracked": "textures/entity/glass_double_cracked",
+        "broken": "textures/entity/glass_double_broken"
+      },
+      "geometry": {
+        "default": "geometry.jjk.glass_double"
+      },
+      "animations": {
+        "live": "animation.jjk.glass_double.live",
+        "run_a": "animation.jjk.glass_double.run_a",
+        "run_b": "animation.jjk.glass_double.run_b",
+        "dash": "animation.jjk.glass_double.dash",
+        "leap": "animation.jjk.glass_double.leap",
+        "palm": "animation.jjk.glass_double.palm",
+        "punch": "animation.jjk.glass_double.punch",
+        "kick": "animation.jjk.glass_double.kick",
+        "over": "animation.jjk.glass_double.over",
+        "slide": "animation.jjk.glass_double.slide",
+        "kneel": "animation.jjk.glass_double.kneel",
+        "stand": "animation.jjk.glass_double.stand",
+        "aside": "animation.jjk.glass_double.aside"
+      },
+      "scripts": {
+        "initialize": [
+          "variable.k = 0.0;",
+          "variable.apart = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.k = math.clamp(query.life_time * 20.0 / query.property('jjk:life'), 0.0, 1.0);",
+          "variable.apart = math.max(0.0, variable.k - 0.72) * 3.6;"
+        ],
+        "animate": [
+          "live",
+          {
+            "run_a": "query.property('jjk:stance') == 0"
+          },
+          {
+            "run_b": "query.property('jjk:stance') == 1"
+          },
+          {
+            "dash": "query.property('jjk:stance') == 2"
+          },
+          {
+            "leap": "query.property('jjk:stance') == 3"
+          },
+          {
+            "palm": "query.property('jjk:stance') == 4"
+          },
+          {
+            "punch": "query.property('jjk:stance') == 5"
+          },
+          {
+            "kick": "query.property('jjk:stance') == 6"
+          },
+          {
+            "over": "query.property('jjk:stance') == 7"
+          },
+          {
+            "slide": "query.property('jjk:stance') == 8"
+          },
+          {
+            "kneel": "query.property('jjk:stance') == 9"
+          },
+          {
+            "stand": "query.property('jjk:stance') == 10"
+          },
+          {
+            "aside": "query.property('jjk:stance') == 11"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.glass_double"
+      ]
+    }
+  }
+}
