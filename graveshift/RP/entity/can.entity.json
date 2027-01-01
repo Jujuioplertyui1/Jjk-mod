@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"gs:can","materials":{"default":"entity_emissive_alpha"},"textures":{"default":"textures/entity/can"},"geometry":{"default":"geometry.gs.can"},"animations":{"fly":"animation.gs.can.fly"},"scripts":{"pre_animation":[],"animate":["fly"]},"render_controllers":["controller.render.gs.plain"]}}}
