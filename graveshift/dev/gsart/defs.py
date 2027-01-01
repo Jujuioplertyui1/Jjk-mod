@@ -3,6 +3,7 @@ items, manifests. Also writes scripts/data/tables.js, so scripts and resource pa
 import json
 import re
 
+from .blocks import GL
 from .core import BP, RP, write_json
 
 SHUTTERS = ["plain", "umbrella", "fish", "ramen", "lamp", "raffle", "bell", "key", "glasses", "bath", "clock", "star", "s_plain", "s_star", "s_bell", "s_key"]
@@ -10,7 +11,7 @@ SHUTTER_ACTS = ["closed", "open", "slam", "roll_up", "fling", "half", "kick", "f
 SHOPS = ["umbrella", "bell", "ramen", "key", "bath", "fish", "clock", "lamp", "glasses", "star"]
 DOOR = {"umbrella": "stand", "fish": "crates", "ramen": "stool", "lamp": "board", "bell": "pots", "key": "board", "glasses": "pots", "bath": "stool", "clock": "crates", "star": "stand"}
 BALLS = ["white", "red", "blue", "green", "gold", "mystery"]
-BALL_ACTS = ["fly", "pop", "tease", "cheer"]
+BALL_ACTS = ["fly", "pop", "tease", "cheer", "sit"]
 SHOWS = ["umbrella", "fish", "ramen", "lamp"]
 LOOKS = ["clerk", "student", "baker", "courier", "grandma", "nurse"]
 TINTS = ["verm", "brass", "steel", "violet", "amber"]
@@ -22,10 +23,10 @@ BELL_ACTS = ["strike", "hang", "fever"]
 MAW_ACTS = ["wake", "roam", "throw", "tip", "coil"]
 CREASE_ACTS = ["peel", "roam", "count", "cut_r", "cut_l", "fold", "dive", "unfold", "soggy"]
 CIV_ACTS = ["talk", "wave", "cower", "dazed"]
-LODGER_ACTS = ["reveal", "l_reach", "l_keys", "l_slam", "l_leave", "roam"]
+LODGER_ACTS = ["reveal", "l_reach", "l_keys", "l_slam", "l_leave", "roam", "l_death"]
 CORE_ACTS = ["leap"]
 ITEMS = ["shift_book", "lucky_draw", "closing_time", "side_door", "bell_ringer", "open_arcade", "hex_sense"]
-COOL = {"shift_book": .5, "lucky_draw": 1.0, "closing_time": 4.0, "side_door": 5.0, "bell_ringer": .35, "open_arcade": 2.0, "hex_sense": 1.5}
+COOL = {"shift_book": .5, "lucky_draw": 1.0, "closing_time": 4.0, "side_door": 5.0, "bell_ringer": .5, "open_arcade": 2.0, "hex_sense": 1.5}
 
 CE = lambda d: {"format_version": "1.10.0", "minecraft:client_entity": {"description": d}}
 
@@ -182,10 +183,10 @@ def resource_side():
     client("civilian", geo, tex, {**an("person", "idle", "walk", "look", "talk", "wave", "cower", "dazed"), "act": "controller.animation.gs.civilian"}, ["act", {"look": "query.is_alive && variable.act < 2.5"}],
            [rc("civilian", "Array.geos[query.property('gs:look')]", "Array.skins[query.property('gs:look')]", visible=[{"*": True}] + [{k: False} for k in inner], arrays=arr)], init=V, pre=[ACT, *move(1.5)], egg=("#7FC4E8", "#E8C39E"))
     lidle = [{"l_idle": "1.0 - variable.gait"}, {"l_walk": "variable.gait"}]
-    acts("lodger", {1: ["reveal"], 2: ["l_reach"], 3: ["l_keys"], 4: ["l_slam"], 5: ["l_leave"], 6: lidle}, idle=lidle, blend=.12, blends={1: 0})
+    acts("lodger", {1: ["reveal"], 2: ["l_reach"], 3: ["l_keys"], 4: ["l_slam"], 5: ["l_leave"], 6: lidle, 7: ["l_death"]}, idle=lidle, blend=.12, blends={1: 0})
     mortal("lodger", "l_death")
     client("lodger", geo, tex, {**an("person", "reveal", "l_idle", "l_walk", "l_reach", "l_keys", "l_slam", "l_hurt", "l_leave", "l_death", "look"), "hurt": "animation.gs.person.l_hurt", "act": "controller.animation.gs.lodger", "ouch": "controller.animation.gs.hurt"},
-           ["act", {"ouch": "variable.act != 1.0 && variable.act != 5.0"}, {"look": "query.is_alive && variable.act != 1.0 && variable.act != 5.0"}],
+           ["act", {"ouch": "variable.act != 1.0 && variable.act != 5.0 && variable.act != 7.0"}, {"look": "query.is_alive && variable.act != 1.0 && variable.act != 5.0 && variable.act != 7.0"}],
            [{rc("lodger", "Array.geos[math.min(5.0, query.property('gs:look'))]", "Array.skins[math.min(5.0, query.property('gs:look'))]", arrays=arr): "query.property('gs:look') < 5.5"}], init=V, pre=[ACT, *move(1.3)])
     acts("lodger_core", {1: ["leap"]}, idle=[{"idle": "1.0 - variable.gait"}, {"run": "variable.gait"}], blend=.06)
     mortal("lodger_core", "death")
@@ -274,7 +275,7 @@ def behaviour_side():
     prop("shutter", {"kind": I(0, 15), "act": I(0, 10), "size": F(.1, 4, 1), "pitch": F(-180, 180, 0), "roll": F(-180, 180, 0)}, 90, moves=True)
     prop("drum", {"act": I(0, 5), "size": F(.1, 4, 1)}, 90)
     prop("bell", {"act": I(0, 3), "size": F(.1, 6, 1), "pitch": F(-180, 180, 0), "roll": F(-180, 180, 0)}, 90, moves=True)
-    prop("ball", {"act": I(0, 4), "color": I(0, 5), "size": F(.1, 6, 1)}, 90, moves=True)
+    prop("ball", {"act": I(0, 5), "color": I(0, 5), "size": F(.1, 6, 1)}, 90, moves=True)
     prop("can", None, 6, .5, moves=True)
     prop("key", {"act": I(0, 1)}, 6, .5, moves=True)
     prop("arcade", {"kind": I(-1, 10, -1), "lit": Bo(), "flick": Bo()}, 90, 2.0)
@@ -293,7 +294,7 @@ def behaviour_side():
     ent("civilian", mob(["civilian", "person", "mob"], 20, (.6, 1.9), .2, 0, {"minecraft:damage_sensor": {"triggers": [fall]}, "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.7}, "minecraft:annotation.open_door": {}, "minecraft:behavior.open_door": {"priority": 5, "close_door_after": True}, "minecraft:persistent": {}}),
         {"act": I(0, 4), "look": I(0, 5)}, {"gs:awake": stroll, **gone}, {"minecraft:entity_spawned": {"add": {"component_groups": ["gs:awake"]}}, "gs:wake": {"add": {"component_groups": ["gs:awake"]}}, "gs:sleep": {"remove": {"component_groups": ["gs:awake"]}}, "gs:expire": {"add": {"component_groups": ["gs:gone"]}}}, egg=True)
     ent("lodger", mob(["lodger", "haunt", "monster", "mob"], 180, (.7, 2.0), .27, .8, {"minecraft:damage_sensor": {"triggers": [fall]}, "minecraft:persistent": {}, "minecraft:follow_range": {"value": 40, "max": 40}, "minecraft:boss": {"should_darken_sky": False, "hud_range": 32}, "minecraft:fire_immune": {}}),
-        {"act": I(0, 6), "look": I(0, 6, 6)}, {"gs:awake": hunter(dist=36), **gone}, {"gs:wake": {"add": {"component_groups": ["gs:awake"]}}, "gs:sleep": {"remove": {"component_groups": ["gs:awake"]}}, "gs:expire": {"add": {"component_groups": ["gs:gone"]}}})
+        {"act": I(0, 7), "look": I(0, 6, 6)}, {"gs:awake": hunter(dist=36), **gone}, {"gs:wake": {"add": {"component_groups": ["gs:awake"]}}, "gs:sleep": {"remove": {"component_groups": ["gs:awake"]}}, "gs:expire": {"add": {"component_groups": ["gs:gone"]}}})
     body = lambda fam, pr: {"filters": {"test": "is_family", "subject": "other", "value": fam}, "max_dist": 32, "priority": pr}
     ent("lodger_core", mob(["lodger", "haunt", "monster", "mob"], 40, (.6, .8), .36, 0, {"minecraft:damage_sensor": {"triggers": [fall]}, "minecraft:persistent": {}, "minecraft:follow_range": {"value": 40, "max": 40}, "minecraft:attack": {"damage": 1},
         "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True, "cooldown_time": 1}, "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "scan_interval": 5, "reselect_targets": True, "entity_types": [body("civilian", 0), body("player", 1)]}}),
@@ -325,7 +326,7 @@ def tables():
                 length[n.removeprefix("animation.gs.")] = a["animation_length"]
     t = {"SHUTTER": num(SHUTTERS), "SHUTTER_ACT": {"hidden": 0, **num(SHUTTER_ACTS, 1)}, "SHOP": {**num(SHOPS), "arch": 10}, "BALL": num(BALLS), "BALL_ACT": {"hidden": 0, **num(BALL_ACTS, 1)}, "SHOW": num(SHOWS), "SHOW_ACT": {"hidden": 0, "play": 1, "win": 2, "lose": 3},
          "LOOK": num(LOOKS), "TINT": num(TINTS), "GROUND": num(GROUNDS), "FX": num(FX, 1), "DRUM_ACT": {"hidden": 0, **num(DRUM_ACTS, 1)}, "BELL_ACT": {"hidden": 0, **num(BELL_ACTS, 1)}, "MAW": {"disguise": 0, **num(MAW_ACTS, 1)}, "CREASE": {"flat": 0, **num(CREASE_ACTS, 1)},
-         "CIV": {"roam": 0, **num(CIV_ACTS, 1)}, "LODGER": {"still": 0, **num(LODGER_ACTS, 1)}, "CORE": {"run": 0, **num(CORE_ACTS, 1)}, "ITEMS": ITEMS, "COOL": COOL, "CLIP": length}
+         "CIV": {"roam": 0, **num(CIV_ACTS, 1)}, "LODGER": {"still": 0, **num(LODGER_ACTS, 1)}, "CORE": {"run": 0, **num(CORE_ACTS, 1)}, "ARENA_PARTS": {"sockets": [-2.75, 0, 2.75], "socketY": 7.81, "socketZ": 16.5, "ballSize": 2.2, "drumY": .75, "drumZ": 15.2, "drumSize": 2.1}, "GLYPH": GL, "ITEMS": ITEMS, "COOL": COOL, "CLIP": length}
     out = ["// Written by dev/gsart/defs.py together with the resource pack. Do not edit: change defs.py and build again."]
     for k, v in t.items():
         out.append(f"export const {k} = {json.dumps(v)};")

@@ -148,7 +148,9 @@ def ball():
     c.rot("ball", (0, 0), (0.3, (0, 360, 0))).scale("root", (0, 1), (0.15, 1.18, "sine"), (0.3, 1, "sine"))
     d = Anim(f"{p}.cheer", 0.6, loop=True)
     d.scale("root", (0, 1.1), (0.08, 1.5, "out"), (0.3, 1.1, "sine"), (0.6, 1.1)).rot("ball", (0, 0), (0.6, (0, 360, 0)))
-    save_anims("ball", a, b, c, d)
+    e = Anim(f"{p}.sit", 0.3, hold=True)  # settled: a hard stop, then it lies still
+    e.scale("root", (0, 1.9), (0.1, .88, "out"), (0.2, 1.06), (0.3, 1)).rot("ball", (0, (-200, 0, 0)), (0.3, (0, 0, 0), "out"))
+    save_anims("ball", a, b, c, d, e)
 
 
 def bell():

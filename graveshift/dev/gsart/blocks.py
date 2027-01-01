@@ -88,7 +88,8 @@ def fogs():
 
 
 # ------------------------------------------------------------------ glyphs (page E4: 16 x 16 cells of 32 px)
-GL = {}
+GLYPHS = "hex1 hexh hex0 hexg ball_white ball_red ball_blue ball_green ball_gold ball_q ball_0 ticket ticket0 bell star star0 eye clock stamp lock haunt person cross check".split()
+GL = {n: chr(0xE400 + i) for i, n in enumerate(GLYPHS)}
 
 
 def glyphs():
@@ -97,7 +98,7 @@ def glyphs():
 
     def put(i, name, c):
         page.paste(c, (i % 16) * S, (i // 16) * S)
-        GL[name] = chr(0xE400 + i)
+        assert GLYPHS[i] == name, (i, name)
 
     def lantern(lit, half=False, gold=False, low=False):
         d = D(S, S)

@@ -136,7 +136,7 @@ for (const m of JSON.stringify(load(join(RP, "sounds.json")) ?? {}).matchAll(/"s
 // ---------------------------------------------------------------- ids in scripts
 const fogs = new Set(docs(RP, "fogs").map(([, j]) => j["minecraft:fog_settings"].description.identifier));
 const known = (s) => itemIds.has(s) || blockIds.has(s) || bpEnt.has(s) || events.has(s) || components.has(s) || fogs.has(s) || parts.has(s) || [...props.values()].some((p) => s in p);
-const ALLOW = /^gs:(save|arena|who|worn|cam|admin|menu|sense|stat_\w+|cmd_\w+|tag_\w+|d_\w+|states?|pattern|guide|lodger_out|kit)$/;
+const ALLOW = /^gs:(save|arena|who|worn|book|back|busy|moved|ending)$/;
 for (const [f, s] of strings) {
   if (/^gs:[a-z_0-9]+$/.test(s) && !known(s) && !ALLOW.test(s)) err(f, `id "${s}" does not exist`);
   if (/^gs\.[a-z_0-9.]+$/.test(s) && !sd[s]) err(f, `sound "${s}" does not exist`);

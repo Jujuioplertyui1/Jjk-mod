@@ -465,8 +465,8 @@ def _song(parts, lead=True, drums=True, intro=True):
                 while i + n < 64 and steps[i + n] == "-":
                     n += 1
                 m, t, d = _midi(steps[i]), (base * 4 + i / 2) * BEAT, n * BEAT / 2 * .94
-                out.append((t, .34, _pulse(note(m), d, .42, .006 if n > 1 else 0)))
-                out.append((t, .36, _marimba(note(m + 12))))
+                out.append((t, .44, _pulse(note(m), d, .42, .006 if n > 1 else 0)))
+                out.append((t, .44, _marimba(note(m + 12))))
                 if style >= 2:
                     out.append((t, .17, _pulse(note(m + 12), d, .25)))
                 if style >= 1:
@@ -478,7 +478,7 @@ def _song(parts, lead=True, drums=True, intro=True):
             second = (48, (64, 67, 70)) if ch[b] == "Gm7C" else (root, tri)
             for e in range(8):  # bass bounces in octaves, chords sit on the off beat
                 r, tr = (root, tri) if e < 4 else second
-                out.append((t0 + e * BEAT / 2, .46, filt(_pulse(note(r - 12 + (12 if e % 2 else 0)), BEAT / 2 * .8, .5), ("lp", 620, 1))))
+                out.append((t0 + e * BEAT / 2, .36, filt(_pulse(note(r - 12 + (12 if e % 2 else 0)), BEAT / 2 * .8, .5), ("lp", 620, 1))))
                 if e % 2:
                     for m in tr:
                         out.append((t0 + e * BEAT / 2, .13, _brass(note(m), BEAT / 2 * .55)))
@@ -488,7 +488,7 @@ def _song(parts, lead=True, drums=True, intro=True):
                         out.append((t0 + s * BEAT / 4, .05, _marimba(note(tri[s % 3] + 24), .2)))
             if drums:
                 for q in range(4):
-                    out.append((t0 + q * BEAT, .62 if style != 1 or q % 2 == 0 else .4, _kick())) if q % 2 == 0 or style >= 1 else None
+                    out.append((t0 + q * BEAT, .5 if style != 1 or q % 2 == 0 else .4, _kick())) if q % 2 == 0 or style >= 1 else None
                     if q % 2:
                         out.append((t0 + q * BEAT, .34, _snare()))
                         if style >= 1:
