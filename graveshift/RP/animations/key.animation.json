@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","animations":{"animation.gs.key.fly":{"animation_length":0.4,"bones":{"key":{"rotation":{"0.0":[0,0,0],"0.4":[0,0,360]}}},"loop":true},"animation.gs.key.stuck":{"animation_length":0.3,"bones":{"key":{"rotation":{"0.0":[14,0,0],"0.05":[-9,0,0],"0.11":[6,0,0],"0.18":[-3,0,0],"0.3":[0,0,0]}}},"loop":"hold_on_last_frame"}}}
