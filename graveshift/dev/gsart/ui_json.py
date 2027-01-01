@@ -15,7 +15,7 @@ PAGE = {"moves": "1", "street": "2", "sense": "3", "haunts": "4", "settings": "5
 ASK = "a"
 TABS = list(PAGE)
 W, H = 380, 198
-INK, CREAM, DIM = [.22, .13, .12], [1, .95, .84], [.82, .78, .74]
+INK, CREAM, GOLD = [.22, .13, .12], [1, .95, .84], [1, .78, .36]
 T = "textures/ui/gs/"
 
 
@@ -108,7 +108,7 @@ def book():
         "sound_name": "gs.ui_tick", "sound_volume": .6, "sound_pitch": 1.0, "default_control": "normal", "hover_control": "over", "pressed_control": "down", "tts_name": "#form_button_text",
         "button_mappings": [{"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"}, {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"}],
         "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}, TEXT, show_if("(not (#form_button_text = ''))")],
-        "controls": [{"normal": {"type": "panel", **FULL}}, {"over": image("hover", 7)}, {"down": image("press", 7)}, {"face@$face": {}}],
+        "controls": [{"normal": {"type": "panel", **FULL}}, {"over": image("hover", 7, nineslice_size=2)}, {"down": image("press", 7)}, {"face@$face": {}}],
     }
     close = {
         "type": "button", "focus_enabled": False, "hover_enabled": True, "sound_name": "gs.ui_tick", "sound_volume": .6, "sound_pitch": .9, "default_control": "normal", "hover_control": "over", "pressed_control": "down",
@@ -117,12 +117,15 @@ def book():
     }
     chosen = {"type": "image", "texture": T + "chosen", "keep_ratio": False, "layer": 5, "anchor_from": "center", "anchor_to": "center", "size": ["108.7%", "113.8%"], "uv": "@gs_book.ring", "uv_size": [100, 66], "disable_anim_fast_forward": True, "bindings": [TEXT, show_if(has("#form_button_text", "» "))]}
     shop = face((46, 29))
+    tab = face((56, 21), (16, 0, 38, 20), scale=.75); words_of = tab["controls"][1]["words"]["controls"]  # the open tab is paper: ink instead of light
+    words_of[0]["text"]["bindings"] = [TEXT, show_if(f"(not {has('#form_button_text', '§0')})")]
+    words_of.append({"ink": label(scale=.75, color=INK, shadow=False, bindings=[TEXT, show_if(has("#form_button_text", "§0"))])})
     shop["controls"].append({"chosen": chosen})
     ui = {
         "namespace": "gs_book",
         "ring": {"anim_type": "flip_book", "initial_uv": [0, 0], "frame_count": 6, "frame_step": 66, "fps": 9, "reversible": True, "easing": "linear"},
         "button": button, "close": close,
-        "tab": face((56, 21), (16, 0, 38, 20), scale=.75), "card": face((60, 78), (3, 54, 54, 21), scale=.75), "hero": face((108, 128), (6, 98, 96, 24)), "strip": face((108, 28), (28, 0, 76, 28)),
+        "tab": tab, "card": face((60, 78), (3, 54, 54, 21), scale=.75), "hero": face((108, 128), (6, 98, 96, 24)), "strip": face((108, 28), (28, 0, 76, 28)),
         "shop": shop, "plain": face((106, 26), (5, 0, 96, 26)), "row": face((252, 24), (26, 0, 220, 24), align="left", scale=.9), "switch": face((252, 28), (10, 0, 196, 28), align="left", scale=.9),
         "portrait": face((80, 160), (3, 126, 74, 31), scale=.75), "plate": face((82, 37), (12, 0, 67, 37), scale=.75), "photo": face((76, 88)),
         "host": {"type": "panel", **FULL, "controls": [
@@ -136,10 +139,11 @@ def book():
     ui["board"] = {"type": "panel", "size": [W, H], "max_size": ["100% - 4px", "100% - 4px"], "layer": 4, "bindings": [{"binding_name": "#title_text"}, show_if(f"({has('#title_text', MARK)} and (not {has('#title_text', MARK + '§' + ASK)}))")], "controls": controls}
     AW, AH = 240, 145
     photo = {"photo": {"type": "collection_panel", "collection_name": "form_buttons", **at(12, 12, 76, 88, AW, AH), "controls": [{"box": {"type": "panel", "collection_index": 0, **FULL, "controls": [{"picture@gs_book.photo": {}}]}}]}}
+    heading = {"heading": {"type": "panel", **at(98, 13, 130, 14, AW, AH), "controls": [{"text": {**label(scale=1.15, color=GOLD, align="left"), "text": "#title_text", "bindings": [{"binding_name": "#title_text"}]}}]}}
     choice = lambda i, pic, x: {f"choice_{i}": {"type": "panel", **at(x, 108, 106, 26, AW, AH), "controls": [{"back": image(pic, 2)}, slot(i, "choice", 0, 0, 106, 26, 106, 26)]}}
     ui["choice"] = face((106, 26), (4, 0, 98, 26), picture=False, scale=.75)
     ui["ask"] = {"type": "panel", "size": [AW, AH], "max_size": ["100% - 4px", "100% - 4px"], "layer": 4, "bindings": [{"binding_name": "#title_text"}, show_if(has("#title_text", MARK + "§" + ASK))],
-                 "controls": [{"back": image("ask", 1)}, photo, body(98, 16, 130, 84, AW, AH, color=CREAM, scale=1, shadow=True), choice(0, "btn_go", 12), choice(1, "btn_plain", 122)]}
+                 "controls": [{"back": image("ask", 1)}, photo, heading, body(98, 31, 130, 70, AW, AH, color=CREAM, scale=.9, shadow=True), choice(0, "btn_go", 12), choice(1, "btn_plain", 122)]}
     return ui
 
 
@@ -158,42 +162,43 @@ def two(n):
 
 
 def hud():
-    flag = {k: f"§g§{v}" for k, v in FLAG.items()}
+    """Every test on the text sits in the outermost element, where the game hands it over; what is inside only reads the answers."""
+    flag = {f"$gs_{k}": sign(f"§g§{v}") for k, v in FLAG.items()} | {"$gs_ours": sign(MARK)} | {f"$gs_has_{b}": sign("§" + TAG[b]) for b in ("b0", "b1", "b2")}
+    pick, rules = {}, []
 
     def choose(var, options, default):
         """A picture picked by a mark: [(mark, picture)]."""
-        return {f"{var}|default": T + default, "variables": [{"requires": sign(m), var: T + t} for m, t in options]}
-
-    def pic(var, options, default, layer=3, **kw):
-        return {"type": "image", "texture": var, "keep_ratio": False, "layer": layer, **choose(var, options, default), **kw}
-
-    def digit(tag, x, w, h, y, W, H):
-        return {"type": "image", "texture": "$digit", "keep_ratio": False, "layer": 3, **at(x, y, w, h, W, H), **choose("$digit", [(f"§{TAG[tag]}§{n}", f"hud_d{n}") for n in range(10)], "hud_d0")}
-    only = lambda f: {"ignored": f"(not {sign(flag[f])})"}
+        pick[var] = T + default; rules.extend({"requires": sign(m), var: T + t} for m, t in options)
+    choose("$gs_lamps", [(f"§{TAG['hex']}{two(n)}", f"hex_{n:02d}") for n in range(22)], "hex_00")
+    choose("$gs_slips", [(f"§{TAG['tickets']}{two(n)}", f"hud_tickets_{n:02d}") for n in range(13)], "hud_tickets_00")
+    choose("$gs_chance", [(f"§{TAG['stars']}§{n}", f"hud_stars_{n}") for n in range(1, 5)], "hud_stars_1")
+    for b in ("b0", "b1", "b2"):
+        choose(f"$gs_{b}", [(f"§{TAG[b]}§{v}", f"hud_{k}") for k, v in BALL.items()], "hud_q")
+    for d in ("tens", "ones"):
+        choose(f"$gs_{d}", [(f"§{TAG[d]}§{n}", f"hud_d{n}") for n in range(10)], "hud_d0")
+    pic = lambda var, **kw: {"type": "image", "texture": var, "keep_ratio": False, "layer": 3, **kw}
     right = lambda x, y, w, h: {"anchor_from": "top_right", "anchor_to": "top_right", "offset": [-x, y], "size": [w, h]}
-    board = {"type": "panel", **right(8, 20, 150, 38), **only("street"), "controls": [
+    board = {"type": "panel", **right(8, 20, 150, 38), "visible": "$gs_street", "controls": [
         {"back": image("hud_board", 1)},
-        *[{f"ball_{n}": {"type": "panel", **at(9.5 + 20 * n, 6.5, 14, 14, 150, 38), "ignored": f"(not {sign('§' + TAG[f'b{n}'])})", "controls": [{"ball": pic("$ball", [(f"§{TAG[f'b{n}']}§{v}", f"hud_{k}") for k, v in BALL.items()], "hud_q", **FULL)}]}} for n in range(3)],
-        {"tickets": {**pic("$tickets", [(f"§{TAG['tickets']}{two(n)}", f"hud_tickets_{n:02d}") for n in range(13)], "hud_tickets_00"), **at(8, 27, 98, 8, 150, 38), "ignored": sign(flag["show"])}},
-        {"stars": {**pic("$stars", [(f"§{TAG['stars']}§{n}", f"hud_stars_{n}") for n in range(1, 5)], "hud_stars_1"), **at(9, 24, 46, 12, 150, 38), "ignored": f"(not {sign(flag['show'])})"}},
-        {"tens": digit("tens", 115.5, 11, 15, 6.5, 150, 38)}, {"ones": digit("ones", 128.5, 11, 15, 6.5, 150, 38)}]}
-    night = {"type": "panel", **right(8, 20, 75, 20), **only("night"), "controls": [{"back": image("hud_night", 1)}, {"tens": digit("tens", 25.5, 11, 15, 2.5, 75, 20)}, {"ones": digit("ones", 38.5, 11, 15, 2.5, 75, 20)}]}
-    lanterns = {**pic("$hex", [(f"§{TAG['hex']}{two(n)}", f"hex_{n:02d}") for n in range(22)], "hex_00"), **right(8, 4, 109, 13), "ignored": f"(not {sign(flag['hex'])})"}
-    eye = {**image("hud_eye", 3), **right(120, 2, 16, 16), **only("sense")}
+        *[{f"ball_{n}": pic(f"$gs_b{n}", **at(9.5 + 20 * n, 6.5, 14, 14, 150, 38), visible=f"$gs_has_b{n}")} for n in range(3)],
+        {"tickets": pic("$gs_slips", **at(8, 27, 98, 8, 150, 38), visible="(not $gs_show)")}, {"stars": pic("$gs_chance", **at(9, 24, 46, 12, 150, 38), visible="$gs_show")},
+        {"tens": pic("$gs_tens", **at(115.5, 6.5, 11, 15, 150, 38))}, {"ones": pic("$gs_ones", **at(128.5, 6.5, 11, 15, 150, 38))}]}
+    night = {"type": "panel", **right(8, 20, 75, 20), "visible": "$gs_night", "controls": [{"back": image("hud_night", 1)}, {"tens": pic("$gs_tens", **at(25.5, 2.5, 11, 15, 75, 20))}, {"ones": pic("$gs_ones", **at(38.5, 2.5, 11, 15, 75, 20))}]}
     line = {"type": "label", "text": "$actionbar_text", "localize": False, "enable_profanity_filter": False, "shadow": True, "color": [1, 1, 1], "layer": 31, "text_alignment": "center", "max_size": [260, "default"]}
     spoken = {"type": "image", "texture": T + "hud_plate", "nineslice_size": 2, "size": ["100%c + 14px", "100%c + 7px"], "layer": 2, "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -60],
-              "ignored": f"((not {sign(flag['text'])}) or {sign(flag['cine'])})", "controls": [{"line": line}]}
-    film = {"type": "panel", **FULL, **only("cine"), "layer": 1, "controls": [
+              "visible": "($gs_text and (not $gs_cine))", "controls": [{"line": line}]}
+    film = {"type": "panel", **FULL, "visible": "$gs_cine", "layer": 1, "controls": [
         {"top": {"type": "image", "texture": T + "black", "keep_ratio": False, "layer": 1, "anchor_from": "top_middle", "anchor_to": "top_middle", "size": ["200%", "50%"], "offset": [0, "-39%"]}},
         {"bottom": {"type": "image", "texture": T + "black", "keep_ratio": False, "layer": 1, "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "size": ["200%", "50%"], "offset": [0, "39%"]}},
         {"words": {"type": "panel", "size": ["100%", "100%cm"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, "-15%"], "controls": [{"line": line}]}}]}
     return {
         "namespace": "gs_hud",
-        "line": {"type": "panel", **FULL, "layer": 20, "alpha": "@hud.anim_actionbar_text_alpha_out", "propagate_alpha": True, "$actionbar_text|default": "", "controls": [{"plain@gs_hud.plain": {"ignored": sign(MARK)}}, {"ours@gs_hud.ours": {"ignored": f"(not {sign(MARK)})"}}]},
+        "line": {"type": "panel", **FULL, "layer": 20, "alpha": "@hud.anim_actionbar_text_alpha_out", "propagate_alpha": True, "$actionbar_text|default": "", **flag, **pick, "variables": rules,
+                 "controls": [{"plain@gs_hud.plain": {"visible": "(not $gs_ours)"}}, {"ours@gs_hud.ours": {"visible": "$gs_ours"}}]},
         # what the game itself draws, for texts that are not ours
         "plain": {"type": "image", "texture": "textures/ui/hud_tip_text_background", "size": ["100%c + 12px", "100%c + 5px"], "offset": [0, "50% - 68px"], "controls": [{"message": {**line, "enable_profanity_filter": True, "max_size": ["default", "default"]}}]},
         "ours": {"type": "panel", **FULL, "controls": [{"film@gs_hud.film": {}}, {"lanterns@gs_hud.lanterns": {}}, {"eye@gs_hud.eye": {}}, {"board@gs_hud.board": {}}, {"night@gs_hud.night": {}}, {"spoken@gs_hud.spoken": {}}]},
-        "film": film, "lanterns": lanterns, "eye": eye, "board": board, "night": night, "spoken": spoken,
+        "film": film, "lanterns": pic("$gs_lamps", **right(8, 4, 109, 13), visible="$gs_hex"), "eye": {**image("hud_eye", 3), **right(120, 2, 16, 16), "visible": "$gs_sense"}, "board": board, "night": night, "spoken": spoken,
     }
 
 

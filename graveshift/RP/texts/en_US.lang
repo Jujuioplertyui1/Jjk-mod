@@ -1,0 +1,43 @@
+## What the game itself writes: items, creatures, blocks and the buttons a phone shows while you hold something.
+## Everything the add-on says in its own menus is in BP/scripts/text.js. If you rename something, change it in both.
+pack.name=Graveshift: Last Light Arcade
+pack.description=Pictures, models, sounds and the Shift Book's pages. Goes with the behavior pack of the same name.
+
+item.gs:shift_book=Shift Book
+item.gs:lucky_draw=Lucky Draw
+item.gs:closing_time=Closing Time
+item.gs:side_door=Side Door
+item.gs:bell_ringer=Bell Ringer
+item.gs:open_arcade=Grand Opening
+item.gs:hex_sense=Hex Sense
+
+action.interact.gs:shift_book=Open
+action.interact.gs:lucky_draw=Crank
+action.interact.gs:closing_time=Shut
+action.interact.gs:side_door=Step through
+action.interact.gs:bell_ringer=Ring
+action.interact.gs:open_arcade=Open the street
+action.interact.gs:hex_sense=Look
+
+entity.gs:coinmaw.name=Coinmaw
+entity.gs:crease.name=Crease
+entity.gs:lodger.name=The Lodger
+entity.gs:lodger_core.name=The Lodger
+entity.gs:civilian.name=Townsperson
+entity.gs:shutter.name=Shutter
+entity.gs:drum.name=Raffle Drum
+entity.gs:bell.name=Bell
+entity.gs:ball.name=Raffle Ball
+entity.gs:can.name=Can
+entity.gs:key.name=Spare Key
+entity.gs:arcade.name=Arcade
+entity.gs:board.name=Board
+entity.gs:stage.name=Stage
+entity.gs:fx.name=Hex
+
+item.spawn_egg.entity.gs:coinmaw.name=Coinmaw Spawn Egg
+item.spawn_egg.entity.gs:crease.name=Crease Spawn Egg
+item.spawn_egg.entity.gs:civilian.name=Townsperson Spawn Egg
+
+tile.gs:arcade_tile.name=Arcade Tile
+tile.gs:backdrop.name=Night Backdrop

@@ -613,7 +613,7 @@ def buttons():
         for i, (k, a) in enumerate((("#ff8a3a", 40 + 120 * t), ("#ffb84a", 130 + 125 * t), ("#ffe9a8", 255), ("#ffffff", 120 + 135 * t))):
             c.frame(i, f * 66 + i, 100 - 2 * i, 66 - 2 * i, col(k)[:3] + (int(a),))
     save_png(c.a, OUT / "chosen.png")
-    save_png(C(8, 8, (255, 246, 214, 60)).a, OUT / "hover.png")
+    rim = np.full((16, 16, 4), (255, 246, 214, 245), np.uint8); rim[2:14, 2:14] = (255, 246, 214, 26); save_png(rim, OUT / "hover.png")  # a bright rim, hardly any light inside: words stay readable
     save_png(C(8, 8, (10, 4, 8, 110)).a, OUT / "press.png")
     save_png(C(8, 8, (0, 0, 0, 255)).a, OUT / "black.png")
     for on in (0, 1):

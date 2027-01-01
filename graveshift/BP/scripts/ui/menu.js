@@ -26,7 +26,7 @@ export async function openBook(p, page = "moves") {
   try {
     while (at && p.isValid && !st.locked) {
       const sheet = PAGES[at](p, st), here = at;
-      const tabs = TABS.map((k) => (k === "admin" && !isAdmin(p) ? { text: "" } : { text: UI.tabs[k], pic: `tab_${k}_${k === here ? 1 : 0}`, go: () => k })), buttons = [...tabs, ...sheet.buttons];
+      const tabs = TABS.map((k) => (k === "admin" && !isAdmin(p) ? { text: "" } : { text: `${k === here ? "§0" : ""}${UI.tabs[k]}`, pic: `tab_${k}_${k === here ? 1 : 0}`, go: () => k })), buttons = [...tabs, ...sheet.buttons];
       const i = await show(p, at, { title: UI.tabs[at], body: sheet.body, buttons }); if (i === undefined || !p.isValid) break;
       const next = await buttons[i].go?.(); at = next === undefined ? here : next;
     }
@@ -93,7 +93,7 @@ function haunts(p, st) {
     const n = st.met[k]; if (n === undefined) return { text: `${H.unknown}\n${H.unmet}`, pic: `haunt_${k}_0`, go: () => { st.haunt = k; } };
     return { text: `${BOOK[k].name}\n§7${BOOK[k].sub}\n${typeof n === "number" && n > 0 ? H.beaten(n) : H.never}`, pic: `haunt_${k}_1`, go: () => { st.haunt = k; } };
   });
-  return { body: st.met[pick] === undefined ? H.missing : `§l${BOOK[pick].name}§r\n\n${BOOK[pick].text}`, buttons: cards };
+  return { body: st.met[pick] === undefined ? H.missing : `§l${BOOK[pick].name}§r\n\n${BOOK[pick].text}\n\n${H.pays(BOOK[pick].pays)}`, buttons: cards };
 }
 
 function settings(p, st) {

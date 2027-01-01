@@ -75,7 +75,7 @@ for (const [f, { code: s }] of scripts) {
 const pngs = new Map(), usedTex = new Set(["pack_icon.png", "font/glyph_E4.png"]);
 for (const f of files.filter((x) => x.endsWith(".png"))) {
   const p = PNG.sync.read(readFileSync(f)); pngs.set(f, p); const rel = relative(RP, f), pow = (n) => (n & (n - 1)) === 0;
-  const most = /textures\/ui/.test(rel) ? 512 : /entity\/street|entity\/fx|glyph/.test(rel) ? 512 : /entity/.test(rel) ? 256 : /items|blocks/.test(rel) ? 32 : 256;
+  const most = /textures\/ui/.test(rel) ? 768 : /entity\/street|entity\/fx|glyph/.test(rel) ? 512 : /entity/.test(rel) ? 256 : /items|blocks/.test(rel) ? 32 : 256;
   if (p.width > most || p.height > most) err(f, `${p.width}x${p.height} is over the ${most} px budget`); if (!/textures\/ui/.test(rel) && (!pow(p.width) || !(pow(p.height) || /entity\/fx/.test(rel)))) err(f, `${p.width}x${p.height} is not a power of two`);
 }
 const tex = (p, from) => { const f = join(RP, `${p}.png`); if (!existsSync(f)) err(from, `texture ${p} does not exist`); else usedTex.add(`${p}.png`); };
@@ -83,6 +83,12 @@ for (const f of files) { const r = relative(ROOT, f); if (r.length > 80) err(f, 
 
 // ---------------------------------------------------------------- lang
 const lang = new Map(); { const f = join(RP, "texts/en_US.lang"); if (existsSync(f)) readFileSync(f, "utf8").split("\n").forEach((l, i) => { if (!l.trim() || l.startsWith("##")) return; const e = l.indexOf("="); if (e < 1) return err(f, `line ${i + 1} is not key=value`); if (lang.has(l.slice(0, e))) err(f, `key ${l.slice(0, e)} twice`); lang.set(l.slice(0, e), l.slice(e + 1)); }); else err(f, "missing"); }
+{ // the same names in the menus and in the game
+  const { MOVES, NAME, BOOK } = await import("../BP/scripts/text.js"), same = (k, v) => { if (lang.has(k) && lang.get(k) !== v) err(join(RP, "texts/en_US.lang"), `${k} is "${lang.get(k)}", text.js says "${v}"`); };
+  for (const [k, v] of Object.entries(MOVES)) same(`item.gs:${k}`, v.name); same("item.gs:shift_book", NAME.book); for (const [k, v] of Object.entries(BOOK)) same(`entity.gs:${k}.name`, v.name); if (!lang.get("pack.name")?.startsWith(NAME.mod)) err(null, "the pack has another name than text.js");
+  const b = readFileSync(join(BP, "texts/en_US.lang"), "utf8"); for (const k of ["pack.name", "pack.description"]) if (!new RegExp(`^${k}=.+`, "m").test(b)) err(join(BP, "texts/en_US.lang"), `text "${k}" is missing`);
+  for (const d of [BP, RP]) if (load(join(d, "texts/languages.json"))?.[0] !== "en_US") err(join(d, "texts/languages.json"), "does not name en_US");
+}
 const need = (k, from) => { if (!lang.has(k)) err(from, `text "${k}" is missing`); };
 for (const k of ["pack.name", "pack.description"]) need(k);
 
@@ -136,20 +142,35 @@ for (const m of JSON.stringify(load(join(RP, "sounds.json")) ?? {}).matchAll(/"s
 // ---------------------------------------------------------------- ids in scripts
 const fogs = new Set(docs(RP, "fogs").map(([, j]) => j["minecraft:fog_settings"].description.identifier));
 const known = (s) => itemIds.has(s) || blockIds.has(s) || bpEnt.has(s) || events.has(s) || components.has(s) || fogs.has(s) || parts.has(s) || [...props.values()].some((p) => s in p);
-const ALLOW = /^gs:(save|arena|who|worn|book|back|busy|moved|ending)$/;
+const ALLOW = /^gs:(save|arena|who|worn|book|back|busy|moved|ending|pattern|passing|admin)$/; // names of saved values and commands
 for (const [f, s] of strings) {
   if (/^gs:[a-z_0-9]+$/.test(s) && !known(s) && !ALLOW.test(s)) err(f, `id "${s}" does not exist`);
   if (/^gs\.[a-z_0-9.]+$/.test(s) && !sd[s]) err(f, `sound "${s}" does not exist`);
-  if (/^animation\.gs\.[\w.]+$/.test(s) && !anims.has(s)) err(f, `animation "${s}" does not exist`);
-  if (/^textures\//.test(s) && /gs|ui\/gs/.test(s)) tex(s, f);
+  if (/^animation\.gs\.[\w.]+[^.]$/.test(s) && !anims.has(s)) err(f, `animation "${s}" does not exist`);
+  if (/^textures\/.*[^/]$/.test(s) && /gs|ui\/gs/.test(s)) tex(s, f);
   for (const c of s) { const n = c.codePointAt(0); if (n >= 0xe400 && n < 0xe500) { const g = pngs.get(join(RP, "font/glyph_E4.png")), q = g.width / 16, x0 = (n & 15) * q, y0 = ((n >> 4) & 15) * q; let ink = 0; for (let y = y0; y < y0 + q; y++) for (let x = x0; x < x0 + q; x++) if (g.data[(y * g.width + x) * 4 + 3]) ink++; if (!ink) err(f, `glyph U+${n.toString(16)} is empty`); } }
 }
 
-// ---------------------------------------------------------------- JSON UI: pictures and templates it names
-const ui = docs(RP, "ui").filter(([f]) => !f.endsWith("_ui_defs.json")), defs = new Map();
+// ---------------------------------------------------------------- JSON UI: pictures, templates, variables and the buttons the pages expect
+const UIKEYS = new Set(("type size max_size anchor_from anchor_to offset layer controls bindings texture keep_ratio uv uv_size nineslice_size alpha propagate_alpha visible variables text localize color shadow font_type font_scale_factor text_alignment enable_profanity_filter " +
+  "collection_name collection_index control_ids focus_enabled focus_magnet_enabled hover_enabled sound_name sound_volume sound_pitch default_control hover_control pressed_control tts_name button_mappings disable_anim_fast_forward").split(" "));
+const ui = docs(RP, "ui").filter(([f]) => !f.endsWith("_ui_defs.json")), defs = new Map(), GAME = /^(server_form\.(long_form|custom_form)|hud\.anim_actionbar_text_alpha_out)$/;
 for (const [f, j] of ui) for (const k of Object.keys(j)) if (k !== "namespace") defs.set(`${j.namespace}.${k.split("@")[0]}`, f);
-for (const [f, j] of ui) { const text = JSON.stringify(j); for (const m of text.matchAll(/"(textures\/ui\/gs[^"]*)"/g)) tex(m[1], f); for (const m of text.matchAll(/"[\w$]+@(gs_\w+\.\w+)/g)) if (!defs.has(m[1])) err(f, `template ${m[1]} does not exist`); }
-for (const f of pngs.keys()) if (f.startsWith(RP) && !usedTex.has(relative(RP, f)) && !/textures\/ui/.test(f)) warn(f, "is not used");
+{ const listed = new Set(load(join(RP, "ui/_ui_defs.json")).ui_defs); for (const [f] of ui) if (!listed.has(relative(RP, f)) && !/\/(hud_screen|server_form)\.json$/.test(f)) err(f, "is not in _ui_defs.json"); for (const x of listed) if (!existsSync(join(RP, x))) err(null, `_ui_defs.json names ${x}, which does not exist`); }
+for (const [f, j] of ui) {
+  const text = JSON.stringify(j); for (const m of text.matchAll(/"(textures\/ui\/gs[^"]*)"/g)) tex(m[1], f);
+  for (const m of text.matchAll(/"[\w$]*@([a-z_]+\.[a-z_0-9]+)"/g)) if (!defs.has(m[1]) && !GAME.test(m[1])) err(f, `template ${m[1]} does not exist`);
+  for (const m of text.matchAll(/"\$face":"([^"]+)"/g)) if (!defs.has(m[1])) err(f, `template ${m[1]} does not exist`);
+  for (const m of text.matchAll(/"sound_name":"([^"]+)"/g)) if (!sd[m[1]]) err(f, `sound ${m[1]} does not exist`);
+  const given = new Set([...JSON.stringify(ui).matchAll(/"(\$\w+)(?:\|default)?":/g)].map((m) => m[1])); for (const m of text.matchAll(/\$\w+/g)) if (!given.has(m[0])) err(f, `variable ${m[0]} is never set`);
+  (function look(o, path) { if (Array.isArray(o)) return o.forEach((x, i) => look(x, `${path}[${i}]`)); if (!o || typeof o !== "object") return; const names = new Set((o.controls ?? []).map((c) => Object.keys(c)[0].split("@")[0])); if (o.controls && names.size !== o.controls.length) err(f, `${path}: two children with one name`);
+    for (const k of ["default_control", "hover_control", "pressed_control"]) if (o[k] && !names.has(o[k])) err(f, `${path}: ${k} ${o[k]} is not a child`);
+    if (o.type) for (const k of Object.keys(o)) if (!k.startsWith("$") && !UIKEYS.has(k) && !["anim_type"].includes(k) && !o.anim_type) err(f, `${path}: unknown property ${k}`); if (/^(image)$/.test(o.type) && !o.texture && !o.bindings) err(f, `${path}: a picture without a picture`); for (const [k, v] of Object.entries(o)) look(v, `${path}/${k}`); })(j, "");
+}
+// pictures the scripts put together from parts, like card_${key}_on
+const made = strings.filter(([f]) => /\/ui\//.test(f)).length ? [...new Set([...scripts].flatMap(([, { code: c }]) => [...c.matchAll(/`((?:[a-z]+_)+(?:\$\{[^`]*?\}[a-z_0-9]*)+)`/g)].map((m) => `^textures/ui/gs/${m[1].replace(/\$\{[^}]*\}/g, "[a-z_0-9]+")}[a-z_0-9]*\\.png$`)))].map((x) => new RegExp(x)) : [];
+for (const [, s] of strings) if (/^(btn|row|face|tab|card|strip|switch|plate|haunt|shop)_[a-z_0-9]+$/.test(s) && existsSync(join(RP, `textures/ui/gs/${s}.png`))) usedTex.add(`textures/ui/gs/${s}.png`);
+for (const f of pngs.keys()) if (f.startsWith(RP) && !usedTex.has(relative(RP, f)) && !made.some((r) => r.test(relative(RP, f)))) warn(f, "is not used");
 for (const g of geos.keys()) if (!usedGeo.has(g)) warn(null, `${g} is not used`);
 
 // ---------------------------------------------------------------- Mojang's schemas

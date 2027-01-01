@@ -49,7 +49,7 @@ export const T = {
   perfect: "Shut out!", trapped: "Mind the gap", welcome: `Open the ${N.book} to begin.`, moved: (n) => `He lives in ${n} now.`, lodgerDead: "The room is empty. Somebody should tell them.", newPage: (n) => `${n} is in the ${N.book} now`,
 };
 /** The call-out. */
-export const CALL = { title: (n) => n, body: (n) => `Their aura says ${n}. Their face says ${n}.\n\nAre you sure?`, yes: (n) => `You are not ${n}.`, no: "Say nothing" };
+export const CALL = { title: (n) => n, body: (n) => `The aura says ${n}. The face says ${n}.\n\nA wrong guess hurts them. Are you sure?`, yes: (n) => `You are not ${n}.`, no: "Say nothing" };
 /** The reveal, with the second each line starts. @type {any[][]} */
 export const REVEAL = [
   [.5, 2.9, "", (n) => `"You are not ${n}."`], [3.3, 2.0, "them", () => "..."], [5.6, 1.5, "", () => "*knock knock*"], [6.35, 1.3, "a voice, inside", () => "Come in. It sticks a little."],
@@ -70,36 +70,36 @@ export const TALK = {
 /** What he says while he wears somebody. Ordinary, nearly. */
 export const TALK_WORN = ["Do I know you from somewhere? Before this, I mean.", "It gets cold in here at night.", "I like this street. I have lived all over it.", "Have you eaten? I forget how often one should."];
 export const BOOK = {
-  coinmaw: { name: N.coinmaw, sub: "60 health, 2 stamps", text: "A vending machine in a place where nobody would put one. It hums until you are close.\n\nIt throws cans, pulls you in with the coil, and tips over on you. While it lies there it cannot do a thing. That is when you hit it." },
-  crease: { name: N.crease, sub: "24 health, 1 stamp", text: "A flyer that got tired of the wall. Its paper head opens on a number: that is how many cuts are coming. Count them, then hit back.\n\nIt folds into a plane and dives. Rain and water make it slow." },
-  lodger: { name: N.thief, sub: "180 health, 6 stamps", text: `He lives in people. He has their face, their name and their aura, and he is good at it.\n\nLook with ${N.sense} and call him out. If you are wrong, you have hurt somebody for nothing. Keep others away when you fight him: at half his health he moves.` },
+  coinmaw: { name: N.coinmaw, sub: "60 health", pays: 2, text: "A vending machine in a place where nobody would put one. It hums until you are close.\n\nIt throws cans, pulls you in with the coil, and tips over on you. While it lies there it cannot do a thing. That is when you hit it." },
+  crease: { name: N.crease, sub: "24 health", pays: 1, text: "A flyer that got tired of the wall. Its paper head opens on a number: that is how many cuts are coming. Count them, then hit back.\n\nIt folds into a plane and dives. Rain and water make it slow." },
+  lodger: { name: N.thief, sub: "180 health", pays: 6, text: `He lives in people. He has their face, their name and their aura.\n\nLook with ${N.sense} and call him out. Guess wrong and you hurt somebody.\n\nAt half his health he moves. Keep others away.` },
 };
 /** The pages of the Shift Book. */
 export const UI = {
   tabs: { moves: "Moves", street: "Street", sense: "Sense", haunts: "Haunts", settings: "Options", admin: "Admin" },
   moves: {
     body: (hex, all, have) => `${N.energy} ${hex} of ${all}. ${stamps(have)} to spend.`,
-    cost: (n) => `§e${n} ${N.energy}`, poor: (n) => `§c${n} ${N.energy}`, free: "§eFree tonight", wait: (s) => `§7Ready in ${s} s`, shut: "§7Shuttered", on: "§bLooking", off: "§7Eyes closed",
+    cost: (n) => `§e${n} ${N.energy}`, poor: (n) => `§c${n} ${N.energy}`, free: "§eFree", wait: (s) => `§7Ready in ${s} s`, shut: "§7Shuttered", on: "§bLooking", off: "§7Eyes closed",
     domain: (n, have) => `§e${n} ${N.energy}§7, you have ${have}`, domainPoor: (n, have) => `§c${n} ${N.energy}§7, you have ${have}`, domainShut: "§7Open it on the Street",
   },
   street: {
     owned: "open", forSale: (n) => `${stamps(n)}`, shut: "shuttered", price: (n) => (n ? `§4${stamps(n)}` : "§4Free"), paid: "§2Yours",
-    buy: (n) => `Open it for ${stamps(n)}`, have: "Open for business", stamps: (n) => `§l${stamps(n)}`, rank: (r, n, next) => (next ? `${r}\n${n} more to ${next}` : `${r}\nNobody above you`),
+    buy: (n) => `Open it for ${stamps(n)}`, have: "Open for business", stamps: (n) => `§l${stamps(n)}`, rank: (r, n, next) => (next ? `${r}\n${n} to ${next}` : `${r}\nNobody above you`),
   },
   sense: {
-    body: "§lWho is near§r\n\nBlue is a person. Violet is a haunt. Gold is somebody on a winning night.\n\nOne of the blue ones may not be who they say. Go up to them and tap their name.\n\nIf you are wrong, it hurts them.",
+    body: "§lWho is near§r\n\nBlue is a person. Violet is a haunt. Gold is on a winning night.\n\nA blue one can be a lie. Go close and tap the name.\n\nA wrong guess hurts them.",
     closed: "Your eyes are closed", none: "Nobody near you", empty: "-", row: (n, d) => `${n}§7, ${d} m`, open: "Look around", shut: "Stop looking",
     far: (n) => `§lToo far away§r\n\nYou have to say that to ${n}'s face.`, real: (n) => `§l${n}§r\n\nThat one is a player. Their face, their hands, their aura. He can only borrow the name.`,
   },
-  haunts: { unknown: "???", beaten: (n) => `§7Beaten ${n === 1 ? "once" : `${n} times`}`, never: "§7Not beaten yet", unmet: "§7Not met yet", missing: `§lA blank page§r\n\nYou have not met this one.\n\nLook for it at night, with ${N.sense}. What you see is written down here.` },
+  haunts: { unknown: "???", beaten: (n) => `§7Beaten ${n === 1 ? "once" : `${n} times`}`, never: "§7Not beaten yet", unmet: "§7Not met yet", pays: (n) => `§4Pays ${stamps(n)}`, missing: `§lA blank page§r\n\nYou have not met this one.\n\nLook for it at night, with ${N.sense}. What you see is written down here.` },
   settings: {
     shake: "Screen shake", music: "Music", hud: "Lanterns on screen", cinema: "Camera scenes", on: "on", off: "off", kit: "Give me my items", respec: "Take my stamps back",
-    body: `§lHow it works§r\n\nMoves burn ${N.energy}. Your lanterns show what is left. It comes back by itself.\n\nHaunts come out after dark and pay in stamps. Stamps open shops on the Street.\n\nEvery item has two moves: use, and sneak + use. The first page casts them too.\n\nLost the book? /gs:book`,
+    body: `§lHow it works§r\n\nMoves burn ${N.energy}. Your lanterns show what is left.\n\nHaunts come out after dark and pay in stamps. Stamps open shops on the Street.\n\nItems have two moves: use, and sneak + use.\n\nLost the book?\n/gs:book`,
     sure: { title: "Shut every shop?", body: (n) => `You get ${stamps(n)} back and choose again.`, yes: "Shut them", no: "Leave it" }, kitDone: "§lDone§r\n\nWhat was missing is in your bag.", kitNone: "§lNothing missing§r\n\nYou have all of them.", respecDone: (n) => `§lShutters down§r\n\n${stamps(n)} back in your pocket.`, respecNone: "§lNothing to give back§r\n\nYou have not bought anything yet.",
   },
   admin: {
     person: "Add a person", worn: "Add a person he wears", enter: "Put him into the nearest person", reveal: "Play the reveal", coinmaw: `Add a ${N.coinmaw}`, crease: `Add a ${N.crease}`, hex: `Fill ${N.energy}, end all waits`, stamps: "20 stamps", all: "Open every shop", win: "Next draw wins", reset: "Start over", clear: "Clear all creatures",
-    body: `§lTesting ${N.thief}§r\n\n1. Add a person he wears.\n2. Use ${N.sense}. Their aura is blue, like anybody's.\n3. Look at them, use it again, and say it.`, now: (list) => `\n\n§4He is in:§r\n${list}`, nowhere: "\n\nHe is in nobody near you.",
+    body: `§lFor testing§r\n\n1. Add a person he wears.\n2. Use ${N.sense}. Their aura is blue, like anybody's.\n3. Look at them, use it again, and say it.`, now: (list) => `\n\n§4He is in:§r\n${list}`, nowhere: "\n\nHe is in nobody near you.",
     done: { hex: "§lLanterns full§r", stamps: "§l20 stamps added§r", all: "§lEvery shop is open§r", winNow: "§lThe next draw is gold§r", winLater: "§lYour next street wins on its first draw§r", reset: "§lYou are new here§r", clear: (n) => `§l${n} ${n === 1 ? "creature" : "creatures"} gone§r`, nobody: "§lNobody near§r\nAdd a person first.", noRoom: "§lNo room in front of you§r" },
     added: (n) => `${n} is here`, addedWorn: (n) => `${n} is here. He is inside.`, entered: (n) => `He is in ${n} now`, sure: { title: "Start over?", body: "Stamps, shops and the haunts you have met are gone after this.", yes: "Start over", no: "Keep them" },
   },

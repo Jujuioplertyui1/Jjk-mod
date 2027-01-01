@@ -9,6 +9,7 @@
     "@minecraft/server-ui": "2.3.0",
     "@minecraft/vanilla-data": "1.26.60",
     "ajv": "8.17.1",
+    "oled-font-5x7": "1.0.3",
     "pngjs": "7.0.0",
     "three": "0.170.0",
     "typescript": "7.1.2"
@@ -17,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "validate": "node validate.mjs",
     "test": "node --test --test-timeout=300000 \"tests/*.test.mjs\"",
+    "screens": "node preview/pages.mjs preview/out/forms.json && python3 preview/jsonui.py preview/out/forms.json preview/out --size 468x216",
     "check": "npm run typecheck && npm run validate && npm test"
   }
 }
