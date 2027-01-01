@@ -21,7 +21,8 @@ move("bell_ringer", { skill: "bell", item: "bell_ringer", shout: false, cool: (s
   const n = st.combo; st.combo = (n + 1) % 3; st.comboAt = now();
   const t = aim(p, m.lunge, (e) => foe(p, e), 24).entity, gap = t ? dist(t.location, p.location) : 0;
   act(p, `bell${n + 1}`); sound(dim, "swing", p.getHeadLocation());
-  if (t && gap > 2.2) shove(p, flat(sub(t.location, p.location)), Math.min(1.5, gap * .32), .08); else if (!t) shove(p, facing(p), .35, .02);
+  // a step that ends an arm's length away, and not behind them
+  if (t && gap > 2.2) shove(p, flat(sub(t.location, p.location)), (gap - 1.5) * .27, .08); else if (!t) shove(p, facing(p), .35, .02);
   if (n < 2) {
     yield 3; if (!alive(p)) return;
     const [e] = inReach(p, m.reach), yaw = p.getRotation().y, side = n ? -1 : 1;
@@ -54,7 +55,7 @@ move("ring_out", { skill: "ringout", item: "bell_ringer", *play(p) {
     if (!alive(p)) return;
     const at = p.location, r = m.radius[i];
     fx(dim, "wave", up(at, .1), { size: r / 4.6, yaw: i * 40 }); shake(dim, at, .18 + i * .12, .2, 12); stopShots(dim, up(at, 1), r, p); yield 3;
-    for (const e of around(p, up(at, 1), r)) { hurt(p, e, m.damage[i], { from: at, knock: .55 + i * .35, lift: .15 + i * .1 }); puff(dim, "sparks_brass", middle(e)); pin(e, 12); }
+    for (const e of around(p, up(at, 1), r)) { if (!clear(dim, up(at, 1), middle(e), 0)) continue; hurt(p, e, m.damage[i], { from: at, knock: .55 + i * .35, lift: .15 + i * .1 }); puff(dim, "sparks_brass", middle(e)); pin(e, 12); }
     yield 2;
   }
 } });

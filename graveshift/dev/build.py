@@ -3,7 +3,7 @@ import importlib
 import sys
 import time
 
-PARTS = ["shutter", "props", "arcade", "shows", "coinmaw", "crease", "people", "people_anims", "fx", "items", "particles", "player_anims", "blocks", "ui_art", "sounds", "defs"]
+PARTS = ["shutter", "props", "arcade", "shows", "coinmaw", "crease", "people", "people_anims", "fx", "items", "particles", "player_anims", "blocks", "ui_art", "ui_json", "sounds", "defs"]
 
 
 def main():

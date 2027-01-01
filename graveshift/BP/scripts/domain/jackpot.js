@@ -13,7 +13,7 @@ import { act, ready } from "../moves/cast.js";
 export function begin(p, prize) {
   const st = state(p), dim = p.dimension, lasts = JACKPOT[prize] + (has(st, "encore") ? JACKPOT.encore : 0);
   if (st.night) stop(st.night.job);
-  const night = (st.night = { prize, lasts, till: now() + lasts, job: undefined });
+  const night = (st.night = { prize, lasts, till: now() + lasts, job: /** @type {any} */ (undefined) });
   st.hex = maxHex(st); ready(st); st.wins++; touch(st); award(p, STAMPS.jackpot);
   night.job = run("night", function* () {
     const ribbons = prop(dim, "fx", up(p.location, .1), 0, { kind: FX.ribbons, size: 1 });
@@ -23,7 +23,7 @@ export function begin(p, prize) {
     let was = p.location, step = 0;
     try {
       while (now() < night.till && alive(p)) {
-        const n = now(), l = p.location, moved = Math.hypot(l.x - was.x, l.z - was.z), yaw = p.getRotation().y;
+        const n = now(), l = p.location, moved = Math.hypot(l.x - was.x, l.z - was.z);
         glide(ribbons, up(l, .1));
         if (n % JACKPOT.healEvery === 0) { const h = p.getComponent("minecraft:health"); if (h.currentValue < h.effectiveMax) { h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 1)); if (n % 10 === 0) puff(dim, "heal", up(l, .9)); } }
         if (n % 40 === 0) { p.addEffect("speed", 60, { amplifier: JACKPOT.speed, showParticles: false }); p.addEffect("jump_boost", 60, { amplifier: 0, showParticles: false }); }
@@ -49,6 +49,6 @@ export function begin(p, prize) {
 /** A blow that would kill somebody who is open all night leaves them standing. Called before the blow lands. */
 export function refuseDeath(ev, st) {
   const left = health(ev.hurtEntity); if (!st.night || ev.damage < left) return false;
-  ev.damage = Math.max(0, left - 1); return true;
+  ev.damage = Math.max(0, left - 1); shout(st, `§6${T.lastBreath}`, 30); return true;
 }
 onHit((by, e) => { const st = by.typeId === "minecraft:player" && state(by); if (st?.night) { puff(e.dimension, "coins", middle(e)); if (Math.random() < .5) sound(e.dimension, "ticket", e.location, { volume: 1.2 }); } });

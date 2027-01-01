@@ -15,7 +15,12 @@ function into(e, from, dir, slack) {
   }
   return lo <= hi ? lo : undefined;
 }
-/** Flies until something is in the way. Gives back { entity | block, at, dir }, or nothing when the thing was knocked out of the air. */
+/**
+ * Flies until something is in the way. Gives back { entity | block, at, dir }, or nothing when the thing was knocked out of the air.
+ * @param {any} by @param {any} e
+ * @param {{ from: any, dir: any, speed: number, range: number, radius?: number, trail?: string, every?: number, good?: (t: any) => boolean, skip?: Set<string>, home?: any, drop?: number }} o
+ * @returns {Generator<number, any, any>}
+ */
 export function* fly(by, e, { from, dir, speed, range, radius = .35, trail, every = 1, good = (t) => foe(by, t), skip, home, drop = 0 }) {
   const dim = by.dimension;
   let at = from, d = norm(dir), left = range, n = 0;

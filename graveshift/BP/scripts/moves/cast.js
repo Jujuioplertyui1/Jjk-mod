@@ -2,8 +2,8 @@
 import { DOMAIN, JACKPOT, MOVE } from "../config.js";
 import { COOL } from "../data/tables.js";
 import { hear, now, remove } from "../core/fx.js";
-import { run, stop } from "../core/seq.js";
-import { gain, has, shout, state, touch, waitFor } from "../state.js";
+import { run } from "../core/seq.js";
+import { has, shout, state, touch, waitFor } from "../state.js";
 import { MOVES, SKILLS, T } from "../text.js";
 
 const book = new Map();
@@ -43,9 +43,6 @@ export function use(p, key) {
   if (!job.over) st.cast = { key, job };
   return true;
 }
-export const refund = (st, key) => gain(st, price(st, key));
-/** Ends whatever somebody is in the middle of. */
-export function interrupt(st) { const job = st.cast?.job; st.cast = undefined; stop(job); }
 
 const STOP = "query.any_animation_finished || variable.is_first_person";
 export function act(p, clip) { try { p.playAnimation(`animation.gs.player.${clip}`, { blendOutTime: .12, stopExpression: STOP }); } catch { /* left */ } }

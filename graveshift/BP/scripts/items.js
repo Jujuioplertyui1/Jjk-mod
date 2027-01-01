@@ -25,4 +25,4 @@ export function give(p, item) {
   } catch (e) { report("give", e); return false; }
 }
 /** What somebody starts with, and what they get for every skill they open. */
-export function kit(p) { const st = state(p); give(p, "shift_book"); for (const item in SKILL) if (has(st, SKILL[item])) give(p, item); }
+export function kit(p) { const st = state(p); let n = give(p, "shift_book") ? 1 : 0; for (const item in SKILL) if (has(st, SKILL[item]) && give(p, item)) n++; return n > 0; }

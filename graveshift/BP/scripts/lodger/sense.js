@@ -6,8 +6,8 @@ import { alive, isFamily } from "../core/hurt.js";
 import { run, stop } from "../core/seq.js";
 import { aim } from "../core/space.js";
 import { dist, up } from "../core/vec.js";
-import { has, peek, touch } from "../state.js";
-import { BOOK } from "../text.js";
+import { has, peek, shout, touch } from "../state.js";
+import { BOOK, T } from "../text.js";
 import { act, move } from "../moves/cast.js";
 import { callOut } from "./callout.js";
 import { isPerson, isWorn, nameOf } from "./people.js";
@@ -35,7 +35,7 @@ move("hex_sense", { skill: "sense", item: "hex_sense", shout: false, *play(p, st
   if (st.sense && who) { callOut(p, who); return; }
   if (st.sense) { const job = st.sense.job; st.sense = undefined; stop(job); return; }
   act(p, "sense");
-  const sense = (st.sense = { seen: [], job: undefined }); sense.job = run("sense", () => look(p, st, sense));
+  const sense = (st.sense = { seen: /** @type {any[]} */ ([]), job: /** @type {any} */ (undefined) }); sense.job = run("sense", () => look(p, st, sense));
   if (sense.job.over) st.sense = undefined;
 } });
 
@@ -48,6 +48,7 @@ function* look(p, st, sense) {
       if (!st.night && !st.locked) { st.hex -= drain; touch(st); if (st.hex <= 0) { st.hex = 0; break; } }
       if (t % 10 === 0) {
         sense.seen = around(p, far).slice(0, 24);
+        for (const e of sense.seen) if (isFamily(e, "haunt")) { const k = isFamily(e, "lodger") ? "lodger" : e.typeId.slice(3); if (st.met[k] === undefined) { st.met[k] = 0; touch(st); shout(st, T.newPage(BOOK[k].name), 60); } }
         for (const [id, l] of labels) if (!sense.seen.some((e) => e.id === id)) { drop(l.shape); labels.delete(id); }
         for (const e of sense.seen) { const a = aura(e), l = labels.get(e.id); if (l?.name === a.name && l.colour === a.colour) continue; if (l) drop(l.shape); labels.set(e.id, { ...a, shape: tag(p, e, a) }); }
       }

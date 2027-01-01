@@ -33,8 +33,8 @@ move("open_arcade", { skill: "open", item: "open_arcade", ready(p, st) {
   const A = arena.plan(p);
   return typeof A === "string" ? T[A] : { A };
 }, *play(p, st, { A }) {
-  const D = (open = { p, st, A, guests: [], seen: new Set(), tickets: DOMAIN.free, balls: [], odds: night({ hot: st.hot > now(), pity: has(st, "pity") }), brief: st.hot > now(), live: false, showing: undefined, cheers: 0, won: undefined, sign: undefined, till: Infinity, jobs: [] });
-  st.hot = 0;
+  const D = (open = { p, st, A, home: { ...p.location }, guests: [], seen: new Set(), tickets: DOMAIN.free, balls: [], odds: night({ hot: st.hot > now(), pity: has(st, "pity") }), brief: st.hot > now(), live: false, showing: undefined, cheers: 0, won: undefined, sign: undefined, till: Infinity, jobs: /** @type {any[]} */ ([]), force: st.rigged });
+  st.hot = 0; st.rigged = undefined;
   run("street", function* () {
     try {
       if (!(yield* whileAlive(p, opening(D)))) return;
@@ -135,7 +135,7 @@ function* drum(D) {
   const { A: S, p } = D, q = S.parts, dim = S.dim, mouth = spot(D, 0, 4, 14);
   for (;;) {
     if (!D.force && D.tickets < DOMAIN.perDraw) { yield 1; continue; }
-    const fast = D.tickets >= DOMAIN.fastAt, [t1, t2, t3, end] = fast ? [7, 6, 6, 7] : [12, 10, 10, 12];
+    const fast = D.tickets >= DOMAIN.fastAt, [t1, t2, t3, end] = fast ? DOMAIN.fastBeats : DOMAIN.beats;
     D.tickets = Math.max(0, D.tickets - DOMAIN.perDraw); D.st.draws++; touch(D.st);
     const r = D.force ? rigged(D.force) : turn(D.odds); D.force = undefined;
     for (let i = 0; i < 3; i++) arena.showBall(S, i); D.balls = [];
@@ -199,7 +199,7 @@ onHit((by, e, amount) => {
 
 // ------------------------------------------------------------------ 5. three alike
 function* triumph(D) {
-  const { A: S, p } = D, q = S.parts, dim = S.dim, folk = crowd(D), prize = D.won;
+  const { A: S } = D, q = S.parts, dim = S.dim, folk = crowd(D), prize = D.won;
   fadeRadio(D);
   for (const { e } of D.guests) if (e.isValid) { shield(e, 130); if (!(e instanceof Player)) pin(e, 120); }
   for (const x of folk) { enter(x, { cinema: state(x).set.cinema }); D.seen.add(x.id); if (state(x).set.cinema) { shot(x, spot(D, 1.5, 7.1, 12.4), spot(D, 2.7, 7.8, 16.5)); shot(x, spot(D, 2.2, 7.4, 13.2), spot(D, 2.75, 7.8, 16.5), .7, EASE.InSine); } }
@@ -235,7 +235,9 @@ function* closing(D) {
 }
 /** Everybody goes back to where they came from, and the sky is empty again. Runs however it ended. */
 function shut(D) {
-  const S = D.A, p = D.p;
+  const S = D.A;
+  // a night that was lost costs a while; one that was won is paid for when it is over
+  if (!D.won) D.st.cool.open_arcade = Math.max(D.st.cool.open_arcade ?? 0, now() + DOMAIN.again);
   D.jobs.forEach(stop); D.live = false; fadeRadio(D);
   remove(D.gate); D.ring?.forEach(remove);
   for (const g of D.guests) {
@@ -244,19 +246,19 @@ function shut(D) {
     unshield(e); shield(e, 20);
     if (e instanceof Player) { fogs(e, "gs_shut"); fogs(e, "gs_street"); const st = state(e); st.street = undefined; st.home = false; }
   }
-  if (!D.guests.length && p.isValid) D.guests.push({ e: p, from: p.location, yaw: 0 });
   for (const q of world.getAllPlayers()) if (D.seen.has(q.id)) leave(q);
   // what fell in the street is not lost
-  try { for (const e of S.dim.getEntities({ location: S.o, maxDistance: 34 })) if (/^minecraft:(item|xp_orb)$/.test(e.typeId) && e.location.y > S.c.y - 2) e.teleport(D.guests[0].from); } catch { /* not loaded */ }
+  try { for (const e of S.dim.getEntities({ location: S.o, maxDistance: 34 })) if (/^minecraft:(item|xp_orb)$/.test(e.typeId) && e.location.y > S.c.y - 2) e.teleport(D.home); } catch { /* not loaded */ }
   arena.strike(S);
   try { arena.clear(S); } catch { /* the sweep gets it later */ }
   open = undefined;
 }
-/** Somebody left the game in the middle of it: they wake up where they were taken from. */
+/** Somebody left the game in the middle of it. They are no guest any more, and wake up where they were taken from. */
+export function left(id) { if (open && open.p.id !== id) open.guests = open.guests.filter((g) => g.e.id !== id); }
 export function bringBack(p) {
   const raw = p.getDynamicProperty("gs:back"); if (typeof raw !== "string" || open?.guests.some((g) => g.e.id === p.id)) return;
   p.setDynamicProperty("gs:back", undefined);
   try { const { dim, at } = JSON.parse(raw); if (p.location.y > at.y + 12) p.teleport(at, { dimension: world.getDimension(dim) }); } catch { /* an old note */ }
 }
 /** Admin: the next draw wins. */
-export function force(p, prize = "gold") { if (!open?.live) return false; open.force = prize; return true; }
+export function force(p, prize = "gold") { if (!open?.live) { state(p).rigged = prize; return false; } open.force = prize; return true; }

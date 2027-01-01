@@ -15,6 +15,7 @@ export const nameOf = (e) => e.getDynamicProperty("gs:who") ?? e.nameTag ?? "";
 export const isWorn = (e) => { try { return e.getDynamicProperty("gs:worn") === true; } catch { return false; } };
 export const wear = (e, yes = true) => e.setDynamicProperty("gs:worn", yes ? true : undefined);
 
+/** @param {any} dim @param {any} at @param {{ look?: string, name?: string, yaw?: number, worn?: boolean }} [o] */
 export function person(dim, at, { look = pick(KINDS), name, yaw = rand(-180, 180), worn = false } = {}) {
   const e = prop(dim, "civilian", at, yaw, { look: LOOK[look] }); if (!e) return undefined;
   settle(e, name); if (worn) wear(e);

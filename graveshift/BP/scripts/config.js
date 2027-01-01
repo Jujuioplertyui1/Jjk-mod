@@ -26,12 +26,13 @@ export const BALLS = {
 };
 
 export const DOMAIN = {
-  lasts: 900, free: 5, hold: 12, perDraw: 3, drawTicks: 44, fastTicks: 26, fastAt: 6, showTicks: 60, endTicks: 30,
-  rulesFreeze: 40, half: 5.5, costShare: .5, again: 600, taken: 10, // at most this many creatures come along
+  lasts: 900, free: 5, hold: 12, perDraw: 3, // tickets: at the start, at most, for one draw
+  fastAt: 6, beats: [12, 10, 10, 12], fastBeats: [7, 6, 6, 7], showTicks: 60, // from this many tickets on the drum turns faster
+  costShare: .5, again: 600, taken: 10, // what moves cost in there, the wait after a lost night, how many creatures come along at most
 };
 export const JACKPOT = { gold: 1200, red: 800, encore: 200, healEvery: 5, speed: 1, coolShare: .5 };
 
 export const PVP = .6; // share of damage one player does to another
-export const WORLD = { maxHaunts: 4, maxPeople: 3, near: 64, hauntEvery: 500, peopleEvery: 700, lodgerStamps: 6, lodgerChance: .35 };
+export const WORLD = { maxHaunts: 4, maxPeople: 3, near: 64, hauntEvery: 500, peopleEvery: 700, lodgerChance: .35 };
 export const STAMPS = { "gs:coinmaw": 2, "gs:crease": 1, "gs:lodger": 6, "gs:lodger_core": 6, callout: 2, jackpot: 2, start: 3 };
 export const RANKS = [[0, "Trainee"], [6, "Clerk"], [16, "Keyholder"], [32, "Foreman"], [55, "Night Manager"]];

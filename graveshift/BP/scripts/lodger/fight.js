@@ -8,9 +8,9 @@ import { crater, expire, fx, hear, now, peopleNear, prop, puff, remove, set, sha
 import { alive, around, health, hurt, pin, shield } from "../core/hurt.js";
 import { later, run } from "../core/seq.js";
 import { AROUND, clear, footing, middle } from "../core/space.js";
-import { add, dirOf, dist, dist2, dot, flat, mul, pick, place, rand, sub, toLine, up, yawOf } from "../core/vec.js";
+import { add, dirOf, dist, dist2, flat, mul, pick, place, rand, sub, toLine, up, yawOf } from "../core/vec.js";
 import { shout, state } from "../state.js";
-import { LODGER as LINES, T } from "../text.js";
+import { LODGER as LINES, NAME, T } from "../text.js";
 import { fly } from "../moves/shot.js";
 import { ahead, brain, busy, daze, face, freeze, hold, occupy, prey, signal, thaw, victim } from "../haunts/brain.js";
 import { nameOf, person, wear } from "./people.js";
@@ -21,7 +21,7 @@ const settled = (e) => e.getDynamicProperty("gs:moved") === true;
 function speak(e, kind, chance = .5) {
   if (Math.random() > chance) return;
   const line = pick(LINES[kind]); sound(e.dimension, "talk", up(e.location, 1.7), { volume: 1.3, pitch: .72 });
-  for (const p of peopleNear(e.dimension, e.location, 20)) shout(state(p), `§6The Lodger§r\n${line}`, 46);
+  for (const p of peopleNear(e.dimension, e.location, 20)) shout(state(p), `§6${NAME.thief}§r\n${line}`, 46);
 }
 
 brain("gs:lodger", function* (e) {
@@ -110,7 +110,7 @@ function* moveOut(e) {
   occupy(e, true); freeze(e); signal(e, "gs:sleep"); shield(e, 60); set(e, "act", LODGER.l_leave); speak(e, "leave", 1); sound(dim, "leave", e.location, { volume: 2 }); yield 10;
   const at = e.location, core = prop(dim, "lodger_core", place(at, yaw, 0, 1.5, .5), yaw, { act: CORE.leap });
   puff(dim, "flash_amber", up(at, 1.7)); puff(dim, "sparks_amber", up(at, 1.7)); shake(dim, at, .6, .3, 16);
-  if (core) { core.nameTag = "The Lodger"; try { core.applyImpulse({ ...mul(dirOf(yaw), .45), y: .35 }); } catch { /* lands anyway */ } }
+  if (core) { core.nameTag = NAME.thief; try { core.applyImpulse({ ...mul(dirOf(yaw), .45), y: .35 }); } catch { /* lands anyway */ } }
   yield 22; remove(e); wake(dim, at, yaw, look, name);
 }
 /** Somebody is home again: sits up, and does not know what day it is. */
@@ -152,7 +152,7 @@ function* moveIn(e, home) {
   puff(dim, "flash_amber", up(door, 1.6)); sound(dim, "moved_in", door, { volume: 1.8 }); shake(dim, door, .5, .3, 14);
   const him = prop(dim, "lodger", door, yaw, { look, act: LODGER.roam }); remove(e); if (!mine) remove(home);
   if (!him) return;
-  him.nameTag = "The Lodger"; him.setDynamicProperty("gs:who", mine ? undefined : name); him.setDynamicProperty("gs:moved", true);
+  him.nameTag = NAME.thief; him.setDynamicProperty("gs:who", mine ? undefined : name); him.setDynamicProperty("gs:moved", true);
   him.getComponent("minecraft:health")?.setCurrentValue(HALF + 20 + Math.round(hp)); // what was left of him, and a night's rest
   shield(him, 24); speak(him, "moved", 1);
   for (const p of peopleNear(dim, door, 40)) { shout(state(p), `§6${T.moved(name)}`, 70); }

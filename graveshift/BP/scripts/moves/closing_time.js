@@ -15,7 +15,11 @@ const SMALL = [SHUTTER.s_plain, SHUTTER.s_star, SHUTTER.s_bell, SHUTTER.s_key];
 /** Opens again and folds away to a line of light. */
 function* leave(dim, s, at) { set(s, "act", A.roll_up); sound(dim, "shut_up", at, { volume: .9 }); yield 14; set(s, "act", A.fold); yield 8; }
 
-/** A shutter falls. `hit` is called when it bites the ground, which is when everything happens at once. */
+/**
+ * A shutter falls. `hit` is called when it bites the ground, which is when everything happens at once.
+ * @param {any} dim @param {any} at @param {number} yaw
+ * @param {{ kind?: number, size?: number, hold?: number, hit?: (ground: any, shutter: any) => void, then?: (shutter: any, ground: any) => Generator<number, any, any> }} [o]
+ */
 export function drop(dim, at, yaw, { kind = pick(SMALL), size = 1, hold = 30, hit, then } = {}) {
   return run("shutter", function* () {
     const s = prop(dim, "shutter", at, yaw, { kind, act: A.slam, size });

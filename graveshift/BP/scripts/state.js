@@ -30,7 +30,7 @@ export const forget = (id) => { live.delete(id); calm.delete(id); };
 export const has = (st, skill) => st.skills.has(skill);
 export const maxHex = (st) => HEX.max + (has(st, "breath") ? HEX.deep : 0);
 export function gain(st, n) { st.hex = Math.min(maxHex(st), st.hex + n); }
-export const rank = (st) => RANKS.filter(([n]) => st.earned >= n).pop()[1];
+export const rank = (st) => RANKS.filter(([n]) => st.earned >= n).pop()?.[1] ?? "";
 export const rankNo = (st) => RANKS.filter(([n]) => st.earned >= n).length;
 /** A line over the hotbar for a moment. */
 export function shout(st, text, ticks = 30) { if (text) st.shout = { text, till: system.currentTick + ticks }; }
@@ -42,6 +42,9 @@ export function award(p, n) {
 }
 /** Why a skill cannot be bought, or nothing when it can. */
 export function obstacle(st, k) { const s = SKILLS[k]; if (has(st, k)) return "owned"; if (s.need && !has(st, s.need)) return T.needs(SKILLS[s.need].name); return st.stamps < s.cost ? T.poor(s.cost - st.stamps) : undefined; }
+/** Every shop shut again, every stamp back. */
+export function refundAll(p) { const st = state(p); for (const k of [...st.skills]) if (SKILLS[k].cost) { st.skills.delete(k); st.stamps += SKILLS[k].cost; } save(p, st); }
+export function startOver(p, stamps) { const st = state(p); Object.assign(st, { stamps, earned: 0, skills: new Set(FREE), met: {}, wins: 0, draws: 0, calls: 0, cool: {}, hot: 0, pick: "draw", haunt: undefined }); save(p, st); }
 export function buy(p, k) { const st = state(p); if (obstacle(st, k)) return false; st.stamps -= SKILLS[k].cost; st.skills.add(k); save(p, st); return true; }
 
 /** Once a tick: Hex comes back, unless the night is young and it never runs out. */

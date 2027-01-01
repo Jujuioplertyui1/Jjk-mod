@@ -35,7 +35,11 @@ export function glide(e, to) {
 }
 
 const LIFE = { ring: 12, star: 8, crack: 60, slash: 7, dash: 7, crown: 14, wave: 16, pillar: 34, debris: 64, gap: 10, ghost_run: 12, ghost_punch: 12, ghost_hook: 12, ghost_air: 12, ribbons_out: 24 };
-/** One of the sculpted effects. `tint` is a colour, or the ground for debris. */
+/**
+ * One of the sculpted effects. `tint` is a colour, or the ground for debris.
+ * @param {any} dim @param {string} kind @param {any} at
+ * @param {{ yaw?: number, tint?: string, size?: number, pitch?: number, roll?: number, life?: number }} [o]
+ */
 export function fx(dim, kind, at, { yaw = 0, tint = "verm", size = 1, pitch = 0, roll = 0, life } = {}) {
   const e = prop(dim, "fx", at, yaw, { kind: FX[kind], tint: (kind === "debris" ? GROUND : TINT)[tint] ?? 0, size, pitch, roll });
   return expire(e, life ?? LIFE[kind] ?? 20);
@@ -45,7 +49,10 @@ export function puffTo(p, name, at, vars) { try { p.spawnParticle(`gs:${name}`, 
 
 /** A sound in the world. Loud ones carry further: the game plays a sound for 16 blocks times its volume. */
 export function sound(dim, name, at, { volume = 1, pitch = 1, spread = .05 } = {}) { try { dim.playSound(`gs.${name}`, at, { volume, pitch: pitch * (1 + (Math.random() * 2 - 1) * spread) }); } catch { /* not loaded */ } }
-/** A sound in one head only. Returns a handle that can fade it. */
+/**
+ * A sound in one head only. Returns a handle that can fade it.
+ * @param {any} p @param {string} name @param {{ volume?: number, pitch?: number, loop?: number }} [o]
+ */
 export function hear(p, name, { volume = 1, pitch = 1, loop } = {}) { try { return p.playSound(`gs.${name}`, { volume, pitch, ...(loop ? { loopCount: loop } : {}) }); } catch { return undefined; } }
 
 export const peopleNear = (dim, at, far) => { try { return dim.getPlayers({ location: at, maxDistance: far }); } catch { return []; } };

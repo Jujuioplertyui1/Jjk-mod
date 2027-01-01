@@ -19,8 +19,9 @@ export function roll(st, random = Math.random) {
 }
 export function heal(e, n) { const h = e.getComponent("minecraft:health"); if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + n)); }
 
+/** Hurts less further out, and nobody behind a wall. */
 function blast(p, dim, at, r, damage, tint, silent) {
-  for (const e of around(p, at, r)) { const near = 1 - Math.min(1, dist(middle(e), at) / (r + 1)) * .5; hurt(p, e, damage * near, { from: at, knock: .9 * near + .3, lift: .35, silent }); }
+  for (const e of around(p, at, r)) { if (!clear(dim, at, middle(e), 0)) continue; const near = 1 - Math.min(1, dist(middle(e), at) / (r + 1)) * .5; hurt(p, e, damage * near, { from: at, knock: .9 * near + .3, lift: .35, silent }); }
   puff(dim, `flash_${tint}`, at);
 }
 /** What a ball does where it lands. */

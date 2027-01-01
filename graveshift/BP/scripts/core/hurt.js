@@ -15,6 +15,12 @@ export const isStaged = () => staged > 0;
 export const onHit = (fn) => listeners.push(fn);
 export const sawHurt = (id) => { lastHurt.set(id, system.currentTick); if (lastHurt.size > 400) for (const [k, t] of lastHurt) if (system.currentTick - t > GAP) lastHurt.delete(k); };
 
+/** A blow with an ordinary weapon. It counts like one of ours, as often as it can really hurt. */
+export function plain(by, e, amount) {
+  if (system.currentTick - (lastHurt.get(e.id) ?? -99) < GAP) return;
+  later(1, () => { if (by.isValid && e.isValid) for (const fn of listeners) fn(by, e, amount); });
+}
+
 /** Nothing can hurt these until their time is up: people in a scene, or halfway through a door. */
 const shields = new Map();
 export const shield = (e, ticks) => shields.set(e.id, Math.max(shields.get(e.id) ?? 0, system.currentTick + ticks));
@@ -46,7 +52,11 @@ function land(by, e, amount, cause) {
   try { e.applyDamage(amount, by?.isValid ? { cause, damagingEntity: by } : { cause }); } catch { /* gone */ } finally { staged--; }
   sawHurt(e.id);
 }
-/** knock: how far, lift: how high, from: where the blow comes from (default: the one who struck). */
+/**
+ * knock: how far, lift: how high, from: where the blow comes from (default: the one who struck).
+ * @param {any} by @param {any} e @param {number} amount
+ * @param {{ knock?: number, lift?: number, from?: any, dir?: any, cause?: EntityDamageCause, silent?: boolean }} [o]
+ */
 export function hurt(by, e, amount, { knock: power = 0, lift = .2, from, dir, cause = EntityDamageCause.entityAttack, silent = false } = {}) {
   if (!alive(e)) return false;
   const full = by instanceof Player && e instanceof Player ? amount * PVP : amount, t = system.currentTick, since = t - (lastHurt.get(e.id) ?? -99);

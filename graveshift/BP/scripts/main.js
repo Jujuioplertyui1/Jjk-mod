@@ -2,13 +2,13 @@
 import { CommandPermissionLevel, CustomCommandStatus, Player, system, world } from "@minecraft/server";
 import { STAMPS } from "./config.js";
 import { hear, now, say } from "./core/fx.js";
-import { health, isFamily, isSafe, isStaged, sawHurt } from "./core/hurt.js";
+import { health, isFamily, isSafe, isStaged, plain, sawHurt } from "./core/hurt.js";
 import { release } from "./core/scene.js";
 import { later, report, tick } from "./core/seq.js";
 import { dot, flat, sub } from "./core/vec.js";
 import { facing } from "./core/space.js";
 import { sweep } from "./domain/arena.js";
-import { bringBack, inStreet } from "./domain/domain.js";
+import { bringBack, inStreet, left } from "./domain/domain.js";
 import { refuseDeath } from "./domain/jackpot.js";
 import { open as helpless, scan, think } from "./haunts/brain.js";
 import "./haunts/coinmaw.js";
@@ -23,15 +23,19 @@ import "./moves/closing_time.js";
 import "./moves/lucky_draw.js";
 import { falling } from "./moves/side_door.js";
 import { award, breathe, forget, save, shout, state, touch } from "./state.js";
-import { T } from "./text.js";
+import { NAME, T } from "./text.js";
 import { hud } from "./ui/hud.js";
 import { openBook } from "./ui/menu.js";
 
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry, customCommandRegistry }) => {
   register(itemComponentRegistry, (p) => openBook(p));
-  customCommandRegistry.registerCommand({ name: "gs:book", description: "Opens the Shift Book", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, ({ sourceEntity }) => {
+  customCommandRegistry.registerCommand({ name: "gs:book", description: `Opens the ${NAME.book}`, permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, ({ sourceEntity }) => {
     if (!(sourceEntity instanceof Player)) return { status: CustomCommandStatus.Failure };
     system.run(() => openBook(sourceEntity)); return { status: CustomCommandStatus.Success };
+  });
+  customCommandRegistry.registerCommand({ name: "gs:admin", description: `Opens the ${NAME.book} on the admin page`, permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false }, ({ sourceEntity }) => {
+    if (!(sourceEntity instanceof Player)) return { status: CustomCommandStatus.Failure };
+    system.run(() => openBook(sourceEntity, "admin")); return { status: CustomCommandStatus.Success };
   });
 });
 
@@ -43,6 +47,8 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   if (by && !isStaged() && /^gs:(coinmaw|crease|lodger|lodger_core)$/.test(by.typeId)) { ev.cancel = true; return; }
   if (cause === "fall" && falling.has(e.id)) { ev.cancel = true; return; }
   if (helpless.has(e.id)) ev.damage *= 1.5;
+  const mine = by instanceof Player && by.id !== e.id && !isStaged();
+  if (mine && !(e instanceof Player)) plain(by, e, ev.damage);
   if (e.typeId === "gs:lodger") {
     // he leaves when he wants to: never below half before he has moved, never dead before his last line
     const hp = health(e), moved = e.getDynamicProperty("gs:moved") === true, floor = moved ? 1 : 90;
@@ -53,6 +59,7 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   const st = state(e); st.hurtAt = now();
   const from = by?.location ?? ev.damageSource.damagingProjectile?.location;
   if (st.guard && from && dot(flat(sub(from, e.location)), facing(e)) > .2) { ev.cancel = true; st.guard.blocked++; return; }
+  if (mine) plain(by, e, ev.damage);
   refuseDeath(ev, st);
 });
 const credit = new Map();
@@ -86,7 +93,7 @@ world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
   later(5, () => { if (p.isValid) bringBack(p); });
 });
 world.beforeEvents.playerLeave.subscribe(({ player: p }) => { const st = state(p); save(p, st); });
-world.afterEvents.playerLeave.subscribe(({ playerId }) => forget(playerId));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => { left(playerId); forget(playerId); });
 world.afterEvents.entitySpawn.subscribe(({ entity: e }) => { try { if (e.isValid && e.typeId.startsWith("gs:")) { if (e.typeId === "gs:civilian") later(2, () => { if (e.isValid) settle(e); }); think(e); } } catch { /* gone again */ } });
 /** Skipping a scene one has seen before. */
 world.afterEvents.playerButtonInput.subscribe(({ player: p }) => { state(p).skip = now(); });

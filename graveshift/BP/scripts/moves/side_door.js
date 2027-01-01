@@ -6,6 +6,7 @@ import { alive, around, foe, hurt, pin, shield } from "../core/hurt.js";
 import { run } from "../core/seq.js";
 import { AROUND, aim, clear, dust, facing, footing, ground, headroom, middle, soil } from "../core/space.js";
 import { add, dist, flat, mul, place, sub, turn, up, yawOf } from "../core/vec.js";
+import { shout } from "../state.js";
 import { T } from "../text.js";
 import { act, move } from "./cast.js";
 
@@ -43,6 +44,7 @@ move("trapdoor", { skill: "trap", item: "side_door", ready(p) {
   const t = aim(p, MOVE.trapdoor.range, (e) => foe(p, e), 12).entity;
   return t ? { t } : T.noTarget;
 }, *play(p, st, { t }) {
+  shout(st, `§l${T.trapped}`, 26);
   const m = MOVE.trapdoor, dim = p.dimension, yaw = p.getRotation().y;
   act(p, "stamp"); yield 5;
   const g0 = ground(dim, p.location), foot = place(p.location, yaw, .2, .05, .5); puff(dim, `puff_${dust(soil(g0?.block))}`, foot); shake(dim, foot, .25, .15, 8); sound(dim, "door_shut", foot, { pitch: .8 });

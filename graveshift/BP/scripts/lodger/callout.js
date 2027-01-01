@@ -11,7 +11,7 @@ import { act } from "../moves/cast.js";
 import { award, shout, state, touch } from "../state.js";
 import { CALL, T } from "../text.js";
 import { ask } from "../ui/forms.js";
-import { isWorn, nameOf } from "./people.js";
+import { isWorn, kindOf, nameOf } from "./people.js";
 import { reveal } from "./reveal.js";
 
 /** Asks first. Then there is no taking it back. */
@@ -19,7 +19,7 @@ export async function callOut(p, e) {
   const st = state(p), name = nameOf(e); if (st.asking || st.locked) return;
   st.asking = true;
   let yes = false;
-  try { yes = await ask(p, { title: CALL.title(name), body: CALL.body(name), yes: CALL.yes(name), no: CALL.no }); } finally { st.asking = false; }
+  try { yes = await ask(p, { title: CALL.title(name), body: CALL.body(name), yes: CALL.yes(name), no: CALL.no, face: kindOf(e) }); } finally { st.asking = false; }
   if (yes && alive(p) && alive(e) && !st.locked && e.dimension.id === p.dimension.id && dist(p.location, e.location) < 14) accuse(p, e);
 }
 export function accuse(p, e) {

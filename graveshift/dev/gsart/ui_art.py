@@ -604,12 +604,15 @@ def buttons():
         c.rect(18, 4, 2, 66, INK[0])
         save_png(c.a, OUT / f"plate_{k}.png")
     save_png(receipt().a, OUT / "receipt.png")
+    save_png(receipt(212, 316).a, OUT / "receipt_tall.png")
+    save_png(screws(plate(248, 56, WOOD, 2, key=("btn", "wide")), GALV, 9).a, OUT / "btn_wide.png")
     # a ring of light around what is chosen, and the finger on a button
-    c = C(100, 66)
-    for i, (k, a) in enumerate((("#ffb84a", 90), ("#ffe08a", 200), ("#ffffff", 255), ("#ffe08a", 220))):
-        c.frame(i, i, 100 - 2 * i, 66 - 2 * i, col(k)[:3] + (a,))
+    c = C(100, 66 * 6)
+    for f in range(6):  # it breathes
+        t = f / 5
+        for i, (k, a) in enumerate((("#ff8a3a", 40 + 120 * t), ("#ffb84a", 130 + 125 * t), ("#ffe9a8", 255), ("#ffffff", 120 + 135 * t))):
+            c.frame(i, f * 66 + i, 100 - 2 * i, 66 - 2 * i, col(k)[:3] + (int(a),))
     save_png(c.a, OUT / "chosen.png")
-    write_json(OUT / "chosen.json", {"nineslice_size": 4, "base_size": [100, 66]})
     save_png(C(8, 8, (255, 246, 214, 60)).a, OUT / "hover.png")
     save_png(C(8, 8, (10, 4, 8, 110)).a, OUT / "press.png")
     save_png(C(8, 8, (0, 0, 0, 255)).a, OUT / "black.png")
@@ -622,19 +625,20 @@ def buttons():
 def haunts():
     for k, m in (("coinmaw", TEAL), ("crease", VERMIL), ("lodger", WALLP)):
         for known in (0, 1):
-            c = C(160, 220, INK[0])
-            c.rect(2, 2, 156, 216, CREAM[5] if known else GALV[2]).rect(6, 6, 148, 164, INK[0])
-            p = halftone(burst(144, 160, m if known else INK, 1 if k != "crease" else 2, 12), m if known else INK, 0)
-            s = shot(k, 183, 160) if k != "lodger" else shot(k, 183, 160)
-            s = C.of(s.a[:, 20:164] if k != "lodger" else s.a[:, 22:166])
+            c = C(160, 320, INK[0])
+            c.rect(2, 2, 156, 316, CREAM[5] if known else GALV[2]).rect(2, 2, 156, 2, "#ffffff" if known else GALV[4]).rect(6, 6, 148, 240, INK[0])
+            p = halftone(burst(144, 236, m if known else INK, 1 if k != "crease" else 2, 12), m if known else INK, 0)
+            s = shot(k, 251, 220)
+            x = {"coinmaw": 52, "crease": 53, "lodger": 44}[k]
+            s = C.of(np.vstack([np.zeros((8, 144, 4), np.uint8), s.a[:, x:x + 144], np.zeros((8, 144, 4), np.uint8)]))
             if not known:
                 s.a[s.a[..., 3] > 40, :3] = col(INK[0])[:3]
             over(p, shadow(s), 5, 5)
             over(p, s, 0, 0)
             over(c, p, 8, 8)
             if not known:
-                c.text(66, 66, "?", CREAM[4], 9)
-            caption(c, 6, 172, 148, 42, bool(known))
+                c.text(62, 96, "?", CREAM[4], 12)
+            caption(c, 6, 250, 148, 64, bool(known))
             save_png(round_corners(c, 5).a, OUT / f"haunt_{k}_{known}.png")
 
 
@@ -655,6 +659,13 @@ def ask():
         over(b, shadow(s), 3, 3)
         over(p, over(b, s), 10, 10)
         save_png(p.a, OUT / f"face_{k}.png")
+    p = C(152, 176, INK[0])
+    p.rect(2, 2, 148, 172, CREAM[5]).rect(8, 8, 136, 136, INK[0])
+    b = burst(132, 132, WALLP, 2, 12)
+    s = D(132, 132).ell(24, 24, 107, 107, CREAM[5]).ell(28, 28, 103, 103, VERMIL[3], 4).star(66, 66, 14, 34, 5, VERMIL[3])
+    over(b, shadow(s), 3, 3)
+    over(p, over(b, s), 10, 10)
+    save_png(p.a, OUT / "face_none.png")
 
 
 # ------------------------------------------------------------------ HUD
@@ -728,17 +739,17 @@ def hud():
                 c.rect(x + 3, y + 2, ww - 2, hh - 2, "#fff0b0")
         save_png(c.a, OUT / f"hud_d{n}.png")
     for n in range(1, 5):
-        c = C(104, 28)
+        c = C(92, 24)
         for i in range(4):
-            d = D(26, 28).star(13, 14, 5, 13, 5, "#120c12").star(13, 14, 4, 10, 5, BRASS[4] if i < n else INK[3])
+            d = D(23, 24).star(11, 12, 4.5, 11.5, 5, "#120c12").star(11, 12, 3.6, 9, 5, BRASS[4] if i < n else INK[3])
             if i < n:
-                d.star(13, 13, 2, 6, 5, BRASS[6])
-            over(c, d, i * 26, 0)
+                d.star(11, 11, 2, 5, 5, BRASS[6])
+            over(c, d, i * 23, 0)
         save_png(c.a, OUT / f"hud_stars_{n}.png")
     c = C(24, 24, (14, 9, 18, 185))
     c.frame(0, 0, 24, 24, (0, 0, 0, 0)).rect(1, 1, 22, 1, col(BRASS[3])[:3] + (230,)).rect(1, 22, 22, 1, col(BRASS[1])[:3] + (230,))
     save_png(c.a, OUT / "hud_plate.png")
-    write_json(OUT / "hud_plate.json", {"nineslice_size": 4, "base_size": [24, 24]})
+    write_json(OUT / "hud_plate.json", {"nineslice_size": 2, "base_size": [12, 12]})
     save_png(icon("sense").a, OUT / "hud_eye.png")
     c = plate(150, 40, BRASS, 3, rim=BRASS, r=6, key="night")
     c.rect(44, 5, 62, 30, INK[0])
