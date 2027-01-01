@@ -1,5 +1,9 @@
 # Jujutsu Kaisen Add-On (Minecraft Bedrock 26.60)
 
+> **The redone add-on is here: [Graveshift: Last Light Arcade](graveshift/README.md).** One technique, a gambling domain with shutter doors,
+> two spirits, a body thief and a menu with a skill tree. Download: [`dist/Graveshift_v1.0.0.mcaddon`](dist/Graveshift_v1.0.0.mcaddon).
+> The rest of this page is about the older add-on.
+
 **v0.2 Three Techniques.** An unofficial fan project. Not for sale, and not affiliated with the rights holders.
 
 You start as a Grade 4 sorcerer. Choose a technique in the Handbook, exorcise curses in the dark, earn XP, and unlock a move per grade.
