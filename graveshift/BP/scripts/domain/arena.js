@@ -11,6 +11,13 @@ export const sideOf = (i) => (i < 5 ? -1 : 1);
 export const rowOf = (i) => ((i % 5) - 2) * 7;
 const TILE = "gs:arcade_tile", DARK = "gs:backdrop", KEY = "gs:arena", ROWS = [-14, -7, 0, 7, 14];
 
+/** Is every chunk of the box there? Filling skips what is not, without a word. */
+const whole = (dim, c) => { for (const x of [-13, 0, 13]) for (const z of [-20, -7, 7, 20]) if (!dim.isChunkLoaded({ x: c.x + x, y: c.y, z: c.z + z })) return false; return true; };
+/** Streets that are not put away yet are written down in the world, so none is ever forgotten, not even by a crash. */
+const notes = () => { try { const n = JSON.parse(String(world.getDynamicProperty(KEY) ?? "[]")); return Array.isArray(n) ? n : []; } catch { return []; } };
+const write = (list) => world.setDynamicProperty(KEY, list.length ? JSON.stringify(list) : undefined);
+const same = (n, A) => n.dim === A.dim.id && n.c.x === A.c.x && n.c.y === A.c.y && n.c.z === A.c.z;
+
 /** Where the street would go, or a reason why it cannot. */
 export function plan(p) {
   const dim = p.dimension, { max } = dim.heightRange;
@@ -19,7 +26,7 @@ export function plan(p) {
   if (l.y > c.y - 20) return "noSky";
   const A = { dim, c, o: { x: c.x + .5, y: c.y, z: c.z + .5 }, parts: {} };
   try {
-    for (const [x, z] of [[-13, -20], [13, -20], [-13, 20], [13, 20], [0, 0]]) if (!dim.isChunkLoaded({ x: c.x + x, y: c.y, z: c.z + z })) return "noSky";
+    if (!whole(dim, c)) return "noSky";
     if (dim.containsBlock(box(A, -13, -1, -20, 13, 13, 20), { excludeTypes: ["minecraft:air"] })) return "blocked";
   } catch { return "noSky"; }
   return A;
@@ -33,7 +40,7 @@ const fill = (A, ...a) => { const block = a.pop(); A.dim.fillBlocks(box(A, ...a)
 /** A few thousand blocks at a time, so nobody feels it. */
 export function* build(A) {
   const tile = (n) => BlockPermutation.resolve(TILE, { "gs:pattern": n });
-  world.setDynamicProperty(KEY, JSON.stringify({ dim: A.dim.id, c: A.c }));
+  write([...notes().filter((n) => !same(n, A)), { dim: A.dim.id, c: A.c }]);
   fill(A, -13, -1, -20, 13, -1, 20, DARK); yield 1;
   fill(A, -8, -1, -18, 8, -1, 14, tile(0)); fill(A, -7, -1, -18, -7, -1, 14, tile(4)); fill(A, 7, -1, -18, 7, -1, 14, tile(4)); yield 1;
   fill(A, -6, -1, -18, -6, -1, 14, tile(3)); fill(A, 6, -1, -18, 6, -1, 14, tile(3)); for (const z of ROWS.slice(0, 4)) fill(A, 0, -1, z, 0, -1, z, tile(2)); yield 1;
@@ -69,17 +76,18 @@ export function raise(A) {
 export function showBall(A, i, colour, act = BALL_ACT.tease) { const b = A.parts.balls?.[i]; if (colour) set(b, "color", BALL[colour]); set(b, "act", colour ? act : BALL_ACT.hidden); }
 export function strike(A) { const q = A.parts; remove(q.drum); remove(q.board); remove(q.gate); remove(q.bell); remove(q.stage); for (const l of [q.shops, q.bays, q.arches, q.balls]) l?.forEach(remove); A.parts = {}; }
 
-/** Puts the sky back. Only our own blocks are touched. */
+/** Puts the sky back. Only our own blocks are touched. False when nobody is near enough to do it: then it stays on the list. */
 export function clear(A) {
+  if (!whole(A.dim, A.c)) return false;
   const ours = [TILE, DARK, "minecraft:barrier", ...Array.from({ length: 16 }, (_, i) => `minecraft:light_block_${i}`)];
   A.dim.fillBlocks(box(A, -13, -1, -20, 13, 13, 20), "minecraft:air", { blockFilter: { includeTypes: ours }, ignoreChunkBoundErrors: true });
-  world.setDynamicProperty(KEY, undefined);
+  write(notes().filter((n) => !same(n, A))); return true;
 }
-/** After a crash or a closed world: a street that was never put away. True when there is nothing left to do. */
-export function sweep() {
-  const raw = world.getDynamicProperty(KEY); if (typeof raw !== "string") return true;
-  const { dim, c } = JSON.parse(raw), A = { dim: world.getDimension(dim), c, o: { x: c.x + .5, y: c.y, z: c.z + .5 }, parts: {} };
-  for (const [x, z] of [[-13, -20], [13, -20], [-13, 20], [13, 20]]) if (!A.dim.isChunkLoaded({ x: c.x + x, y: c.y, z: c.z + z })) return false;
-  for (const e of A.dim.getEntities({ location: A.o, maxDistance: 34, families: ["gs_prop"] })) if (e.location.y > c.y - 2) remove(e);
-  clear(A); return true;
+/** Streets nobody put away: the world closed in the middle of one, or everybody was gone when it ended. `but` is open right now. */
+export function sweep(but) {
+  for (const { dim, c } of notes()) {
+    const A = { dim: world.getDimension(dim), c, o: { x: c.x + .5, y: c.y, z: c.z + .5 }, parts: {} }; if ((but && same({ dim, c }, but)) || !whole(A.dim, c)) continue;
+    for (const e of A.dim.getEntities({ location: A.o, maxDistance: 34, families: ["gs_prop"] })) if (e.location.y > c.y - 2) remove(e);
+    clear(A);
+  }
 }

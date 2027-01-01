@@ -1,5 +1,5 @@
 /** Who turns up, and when. Slow and local: a few block reads for every player now and then. */
-import { Difficulty, GameMode, world } from "@minecraft/server";
+import { BlockVolume, Difficulty, GameMode, world } from "@minecraft/server";
 import { WORLD } from "../config.js";
 import { prop, sound, say } from "../core/fx.js";
 import { report } from "../core/seq.js";
@@ -12,7 +12,10 @@ import { poster } from "./crease.js";
 import { think } from "./brain.js";
 
 const night = () => { const t = world.getTimeOfDay(); return t > 13000 && t < 23000; };
-const dark = (dim, at) => { try { return dim.getLightLevel(at) <= 7; } catch { return false; } };
+const LAMPS = ["torch", "soul_torch", "copper_torch", "lantern", "soul_lantern", "copper_lantern", "lit_pumpkin", "campfire", "soul_campfire", "glowstone", "sea_lantern", "shroomlight", "end_rod", "redstone_torch", "lit_redstone_lamp", "froglight"].map((n) => `minecraft:${n}`);
+const lit = (dim, at) => { const [x, y, z] = [at.x, at.y, at.z].map(Math.floor); return dim.containsBlock(new BlockVolume({ x: x - 6, y: y - 3, z: z - 6 }, { x: x + 6, y: y + 5, z: z + 6 }), { includeTypes: LAMPS }, true); };
+/** Dark enough for a haunt. At night the light of the sky does not count, but a lamp does: a lit street stays quiet. */
+const dark = (dim, at) => { try { const all = dim.getLightLevel(at); return all <= 7 || (night() && all <= dim.getSkyLightLevel(at) && !lit(dim, at)); } catch { return false; } };
 /** Would somebody see it appear? */
 const seen = (dim, at) => dim.getPlayers({ location: at, maxDistance: 48 }).some((p) => { const d = sub(up(at, 1), p.getHeadLocation()); return dot(norm(d), p.getViewDirection()) > .45 && clear(dim, p.getHeadLocation(), up(at, 1)); });
 /** Solid ground with room to stand, some way off. */
@@ -40,7 +43,7 @@ const begin = (e) => { if (e) think(e); return e; };
 /** By day, people on their way somewhere. */
 function passerBy(p) {
   const dim = p.dimension; if (dim.id !== "minecraft:overworld" || near(dim, p.location, "civilian").length >= WORLD.maxPeople) return;
-  const at = spot(p, 18, 36, (q) => !dark(dim, up(q, 1)) && !seen(dim, q)); if (at) person(dim, at);
+  const at = spot(p, 18, 36, (q) => !dark(dim, up(q, 1)) && !seen(dim, q)); if (at) person(dim, at)?.setDynamicProperty("gs:passing", true);
 }
 let lastNight = -1;
 /** Some nights somebody does not come home alone. */

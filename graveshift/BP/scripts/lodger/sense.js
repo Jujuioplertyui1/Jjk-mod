@@ -3,7 +3,8 @@ import { Player, TextPrimitive, world } from "@minecraft/server";
 import { MOVE } from "../config.js";
 import { hear, puffTo } from "../core/fx.js";
 import { alive, isFamily } from "../core/hurt.js";
-import { run, stop } from "../core/seq.js";
+import { shutEyes } from "../core/scene.js";
+import { run } from "../core/seq.js";
 import { aim } from "../core/space.js";
 import { dist, up } from "../core/vec.js";
 import { has, peek, shout, touch } from "../state.js";
@@ -33,7 +34,7 @@ export const lookedAt = (p, far = 8) => aim(p, far, isPerson, 12).entity;
 move("hex_sense", { skill: "sense", item: "hex_sense", shout: false, *play(p, st) {
   const who = lookedAt(p);
   if (st.sense && who) { callOut(p, who); return; }
-  if (st.sense) { const job = st.sense.job; st.sense = undefined; stop(job); return; }
+  if (shutEyes(st)) return;
   act(p, "sense");
   const sense = (st.sense = { seen: /** @type {any[]} */ ([]), job: /** @type {any} */ (undefined) }); sense.job = run("sense", () => look(p, st, sense));
   if (sense.job.over) st.sense = undefined;

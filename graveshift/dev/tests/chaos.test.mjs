@@ -1,0 +1,25 @@
+import test from "node:test";
+import { assert, boot, clean, tidy } from "./helpers.mjs";
+
+const ITEMS = ["lucky_draw", "closing_time", "side_door", "bell_ringer", "open_arcade", "hex_sense", "shift_book"];
+const SEEDS = (process.env.SEEDS ?? "1,2,3,4,5,6,7,8").split(",").map(Number), LONG = Number(process.env.LONG ?? 2600);
+
+/** Two players who do anything at all, in any order, and a world that does not care. Afterwards nothing may be left over. */
+for (const seed of SEEDS) test(`chaos ${seed}`, { timeout: 120000 }, async () => {
+  const W = await boot({ seed: seed * 7919, wild: seed % 2 === 0 }), rnd = Math.random, pick = (a) => a[Math.floor(rnd() * a.length)], log = []; let p = await W.join("Ada"), q = await W.join("Ben", { x: 5.5, y: 64, z: 5.5 }); W.ov.light = 4; W.$.timeOfDay = 15000; await W.run(60);
+  const setup = (x) => { const st = W.st(x); for (const k in W.text.SKILLS) st.skills.add(k); W.items.kit(x.$h); st.hex = W.state.maxHex(st); x.formResponder = (f) => { const n = f.parts.filter((y) => y.type === "button").length; return rnd() < .25 ? { canceled: true, cancelationReason: "UserClosed" } : { selection: Math.floor(rnd() * n) }; }; }; setup(p); setup(q);
+  for (let x = -12; x < 12; x += 5) for (let y = 64; y < 67; y++) W.ov.edit(x, y, 9, "minecraft:stone");
+  const mobs = () => [...W.$.entities.values()].filter((e) => !e.isPlayer && !e.gone && !e.dead && !e.fam.has("gs_prop")), walls = new Set(W.ov.blocks.keys());
+  const acts = {
+    use: (x) => W.use(x, pick(ITEMS), { sneak: rnd() < .4 }), look: (x) => W.look(x, rnd() * 360 - 180, rnd() * 100 - 50), aim: (x) => { const m = pick(mobs()); if (m) W.lookAt(x, { x: m.loc.x, y: m.loc.y + 1, z: m.loc.z }); }, hit: (x) => { const m = pick(mobs()); if (m && m.dim === x.dim) W.attack(x, m, 4 + rnd() * 12); }, tap: (x) => { const m = W.ours("civilian")[0]; if (m) { x.selectedSlotIndex = 8; W.tap(x, m); } },
+    walk: (x) => { if (x.loc.y < 200) x.teleport({ x: rnd() * 30 - 15, y: 64, z: rnd() * 16 - 8 }, { dimension: x.dim.$h }); }, menu: (x) => { W.command(x, rnd() < .5 ? "gs:book" : "gs:admin"); }, spawn: (x) => { if (mobs().length < 9 && x.dim === W.ov && x.loc.y < 200) W.spawn(pick(["gs:coinmaw", "gs:crease", "gs:civilian", "minecraft:zombie", "minecraft:cow", "gs:civilian"]), { x: rnd() * 20 - 10, y: 64, z: rnd() * 14 - 7 }); }, worn: () => { const m = pick(W.ours("civilian")); if (m) W.people.wear(m.$h); },
+    hex: (x) => { const st = W.st(x); st.hex = W.state.maxHex(st); st.cool = {}; }, mode: (x) => { x.gameMode = pick(["Survival", "Survival", "Creative", "Spectator"]); }, press: (x) => W.press(x, "Jump"), win: (x) => W.domain.force(x.$h, pick(["gold", "red"])), weather: () => { W.mc.fire("weatherChange", () => ({ dimension: "overworld", newWeather: pick(["Rain", "Clear"]), previousWeather: "Clear" })); W.mc.flush(); }, day: () => { W.$.timeOfDay = pick([1000, 6000, 15000, 20000]); },
+    die: (x) => { if (rnd() < .3) { W.die(x); log.push("die"); } }, leave: async (x) => { if (rnd() > .25) return; const name = x.name, at = { ...x.loc }; W.leave(x); await W.run(1 + Math.floor(rnd() * 30)); const y = await W.join(name, at); if (name === "Ada") p = y; else q = y; await W.run(6); y.formResponder = (f) => ({ selection: Math.floor(rnd() * f.parts.filter((z) => z.type === "button").length) }); },
+    kill: () => { const m = pick(mobs()); if (m) { m.hp = 0; m.kill(); W.mc.flush(); } }, nether: (x) => { if (rnd() < .2 && x.loc.y < 200) x.teleport({ x: .5, y: 64, z: .5 }, { dimension: W.mc.dimRaw(x.dim === W.ov ? "nether" : "overworld").$h }); }, lodger: (x) => { if (!W.ours("lodger").length && rnd() < .3 && x.dim === W.ov) W.spawn("gs:lodger", { x: 4, y: 64, z: 4 }); }, hurt: () => { const m = W.ours("lodger")[0]; if (m) W.hurtjs.hurt(p.$h, m.$h, 60); },
+  }, weight = { use: 14, aim: 10, look: 3, hit: 6, walk: 3, hex: 4, spawn: 3, tap: 2, menu: 3, worn: 1, win: 1, hurt: 1 }, bag = Object.keys(acts).flatMap((k) => Array(weight[k] ?? 1).fill(k));
+  for (let t = 0; t < LONG;) { const n = 1 + Math.floor(rnd() * 12); await W.run(n); t += n; const x = rnd() < .5 ? p : q; if (x.gone) continue; if (x.dead) { if (rnd() < .3) W.respawn(x); continue; } const k = pick(bag); log.push(`${W.tick}:${x.name}:${k}`); await acts[k](x); }
+  // everybody puts their hands down
+  for (const x of [p, q]) { if (x.dead) W.respawn(x); if (x.loc.y < 200) x.teleport({ x: .5, y: 64, z: .5 }, { dimension: W.ov.$h }); x.formResponder = undefined; x.gameMode = "Creative"; } W.config.WORLD.hauntEvery = W.config.WORLD.peopleEvery = 1e9;
+  for (let i = 0; i < 1500; i++) { await W.run(1); for (const m of mobs()) W.mc.gone(m); for (const x of [p, q]) { const { night } = W.st(x); if (night) night.till = Math.min(night.till, W.tick + 5); } } for (const k of walls) W.ov.blocks.delete(k);
+  try { clean(W); for (const x of [p, q]) tidy(W, x); assert.equal(W.domain.street(), undefined); assert.equal(W.$.shapes.size, 0, "labels left"); assert.equal(W.brain.open.size, 0); } catch (e) { e.message += `\nlast: ${log.slice(-25).join(" ")}`; throw e; }
+});

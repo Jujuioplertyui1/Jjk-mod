@@ -13,7 +13,7 @@ function load(p) {
   try { d = JSON.parse(p.getDynamicProperty(KEY) ?? "{}"); } catch { /* start fresh */ }
   const st = {
     id: p.id, hex: d.hex ?? HEX.max, stamps: d.stamps ?? STAMPS.start, earned: d.earned ?? 0, skills: new Set([...FREE, ...(d.skills ?? [])].filter((k) => SKILLS[k])), set: { ...SETTINGS, ...d.set }, met: d.met ?? {}, wins: d.wins ?? 0, draws: d.draws ?? 0, calls: d.calls ?? 0, kit: d.kit ?? false,
-    cool: {}, shout: undefined, cast: undefined, locked: 0, hurtAt: -999, night: undefined, sense: undefined, guard: undefined, combo: 0, comboAt: -999, opener: 0, hot: 0, cine: undefined, street: undefined, home: undefined, saved: true, pick: "draw",
+    cool: {}, shout: undefined, cast: undefined, locks: new Set(), locked: 0, hurtAt: -999, night: undefined, sense: undefined, guard: undefined, combo: 0, comboAt: -999, opener: 0, hot: 0, cine: undefined, street: undefined, home: undefined, saved: true, pick: "draw",
   };
   if (!st.set.shake) calm.add(p.id);
   return st;

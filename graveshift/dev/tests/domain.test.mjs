@@ -71,4 +71,10 @@ test("the real street wins about as often as the odds say", { timeout: 120000 },
   }
   assert.ok(wins / games > .62 && wins / games < .95, `${wins} of ${games}`); clean(W);
 });
+test("everybody is far away when it ends: the sky is swept when somebody comes back, even if another street opened meanwhile", async () => {
+  const { W, p, st } = await solo({ skills: "all" }); await open(W, p); await W.run(30); const size = W.ov.blocks.size; assert.ok(size > 4000); p.teleport({ x: 900, y: 64, z: 900 }); W.die(p); W.respawn(p, { x: 900.5, y: 64, z: 900.5 }); await W.run(100); assert.equal(W.domain.street(), undefined); assert.equal(W.ov.blocks.size, size, "nobody there to take it down"); st.hex = 130; st.cool = {}; await open(W, p); await W.run(60); W.domain.force(p.$h); await W.until("won", () => st.night, 700); await W.run(60); assert.equal(W.ov.blocks.size, size, "the second one is gone, the first one waits"); p.teleport({ x: .5, y: 64, z: .5 }); await W.run(60); assert.equal(W.ov.blocks.size, 0, "swept"); assert.equal(W.$.worldProps.get("gs:arena"), undefined); W.seq.stop(st.night.job); await W.run(40); clean(W);
+});
+test("through a portal on a winning night", async () => {
+  const { W, p, st } = await solo({ skills: "all" }); W.jackpot.begin(p.$h, "gold"); await W.run(40); p.teleport({ x: 8.5, y: 64, z: 8.5 }, { dimension: W.mc.dimRaw("nether").$h }); await W.run(40); const r = W.ours("fx").filter((e) => e.props.get("gs:kind") === W.tables.FX.ribbons); assert.equal(r.length, 1); assert.equal(r[0].dim, W.mc.dimRaw("nether")); assert.ok(Math.hypot(r[0].loc.x - 8.5, r[0].loc.z - 8.5) < 1); st.night.till = W.tick + 2; await W.run(60); clean(W); tidy(W, p);
+});
 void dealt;

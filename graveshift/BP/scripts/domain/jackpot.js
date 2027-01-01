@@ -1,7 +1,7 @@
 /** Open All Night: Hex never runs out, wounds close as fast as they open, and the street's tune plays to its end. */
 import { JACKPOT, STAMPS } from "../config.js";
 import { FX } from "../data/tables.js";
-import { expire, fx, glide, hear, now, peopleNear, prop, puff, set, shake, sound } from "../core/fx.js";
+import { expire, fx, glide, hear, now, peopleNear, prop, puff, remove, set, shake, sound } from "../core/fx.js";
 import { alive, health, onHit } from "../core/hurt.js";
 import { run, stop } from "../core/seq.js";
 import { middle } from "../core/space.js";
@@ -11,12 +11,14 @@ import { T } from "../text.js";
 import { act, ready } from "../moves/cast.js";
 
 export function begin(p, prize) {
-  const st = state(p), dim = p.dimension, lasts = JACKPOT[prize] + (has(st, "encore") ? JACKPOT.encore : 0);
+  let dim = p.dimension;
+  const st = state(p), lasts = JACKPOT[prize] + (has(st, "encore") ? JACKPOT.encore : 0);
   if (st.night) stop(st.night.job);
   const night = (st.night = { prize, lasts, till: now() + lasts, job: /** @type {any} */ (undefined) });
   st.hex = maxHex(st); ready(st); st.wins++; touch(st); award(p, STAMPS.jackpot);
   night.job = run("night", function* () {
-    const ribbons = prop(dim, "fx", up(p.location, .1), 0, { kind: FX.ribbons, size: 1 });
+    const wrap = () => prop(dim, "fx", up(p.location, .1), 0, { kind: FX.ribbons, size: 1 });
+    let ribbons = wrap();
     const tunes = peopleNear(dim, p.location, 40).filter((q) => state(q).set.music).map((q) => hear(q, "tune", { volume: q.id === p.id ? .85 : .6 }));
     try { p.fogSettings.push("gs:jackpot", "gs_night"); } catch { /* left */ }
     fx(dim, "pillar", p.location, { size: 1 }); fx(dim, "ring", up(p.location, .1), { tint: "brass", size: 2 }); puff(dim, "coins", up(p.location, 1)); shake(dim, p.location, .6, .4); act(p, "cheer");
@@ -24,6 +26,7 @@ export function begin(p, prize) {
     try {
       while (now() < night.till && alive(p)) {
         const n = now(), l = p.location, moved = Math.hypot(l.x - was.x, l.z - was.z);
+        if (p.dimension.id !== dim.id) { remove(ribbons); dim = p.dimension; ribbons = wrap(); } // through a portal
         glide(ribbons, up(l, .1));
         if (n % JACKPOT.healEvery === 0) { const h = p.getComponent("minecraft:health"); if (h.currentValue < h.effectiveMax) { h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 1)); if (n % 10 === 0) puff(dim, "heal", up(l, .9)); } }
         if (n % 40 === 0) { p.addEffect("speed", 60, { amplifier: JACKPOT.speed, showParticles: false }); p.addEffect("jump_boost", 60, { amplifier: 0, showParticles: false }); }

@@ -13,9 +13,11 @@ import { shout, state } from "../state.js";
 import { LODGER as LINES, NAME, T } from "../text.js";
 import { fly } from "../moves/shot.js";
 import { ahead, brain, busy, daze, face, freeze, hold, occupy, prey, signal, thaw, victim } from "../haunts/brain.js";
-import { nameOf, person, wear } from "./people.js";
+import { nameOf, person } from "./people.js";
 
 const LOOK_NAMES = Object.keys(LOOK), HALF = 90;
+/** Somebody he has just left. He wants something new (the creature's own eyes skip them as well, see its behaviour file). */
+const SPENT = "gs_spent";
 const settled = (e) => e.getDynamicProperty("gs:moved") === true;
 /** He talks while he fights. */
 function speak(e, kind, chance = .5) {
@@ -117,7 +119,7 @@ function* moveOut(e) {
 function wake(dim, at, yaw, look, name) {
   if (!name || name === "") return;
   const who = person(dim, at, { look, name, yaw }); if (!who) return;
-  set(who, "act", CIV.dazed); sound(dim, "dazed", up(at, .8)); shield(who, 90);
+  set(who, "act", CIV.dazed); who.addTag(SPENT); sound(dim, "dazed", up(at, .8)); shield(who, 90);
 }
 
 brain("gs:lodger_core", function* (e) {
@@ -127,8 +129,8 @@ brain("gs:lodger_core", function* (e) {
     if (n % 12 === 11) sound(dim, "core_run", e.location, { volume: 1.2 });
     if (n % 2) puff(dim, "trail_amber", up(e.location, .4));
     if (now() > limit) { puff(dim, "motes_up_amber", e.location); sound(dim, "far_door", e.location, { volume: 1.6 }); for (const p of peopleNear(dim, e.location, 48)) shout(state(p), `§7${T.farDoor}`, 80); remove(e); return; }
-    const home = dim.getEntities({ location: e.location, maxDistance: 32, families: ["civilian"] }).filter((c) => !busy(c)).sort((a, b) => dist(a.location, e.location) - dist(b.location, e.location))[0] ?? prey(e, 32, false);
-    if (!home) continue;
+    const near = { location: e.location, maxDistance: 32, families: ["civilian"] }, home = dim.getEntities({ ...near, excludeTags: [SPENT] }).filter((c) => !busy(c)).sort((a, b) => dist(a.location, e.location) - dist(b.location, e.location))[0] ?? prey(e, 32, false);
+    if (!home) { if (n === 60) for (const c of dim.getEntities({ ...near, tags: [SPENT] })) c.removeTag(SPENT); continue; } // nobody else: then the old address will have to do
     const d = dist(home.location, e.location); if (d > 1.9) { if (n % 20 === 19 && d > 3) nudge(e, home); continue; }
     yield* moveIn(e, home); return;
   }
@@ -170,7 +172,7 @@ function* fall(e) {
 function* hide(e) {
   const dim = e.dimension, at = e.location, name = e.getDynamicProperty("gs:who"), look = LOOK_NAMES[e.getProperty("gs:look")] ?? "clerk";
   puff(dim, "motes_up_amber", up(at, 1)); sound(dim, "far_door", at, { volume: 1.5 }); yield 2;
-  person(dim, at, { look, name: name || undefined, worn: true }); remove(e);
+  if (person(dim, at, { look, name: name || undefined, worn: true })) remove(e);
 }
 /** He took somebody's life, so he takes the name as well, and walks off with it. */
 export function inherit(e, name) {
@@ -179,7 +181,7 @@ export function inherit(e, name) {
     yield 30; if (!e.isValid) return;
     const dim = e.dimension, at = e.location, look = LOOK_NAMES[e.getProperty("gs:look")] ?? "clerk";
     if (peopleNear(dim, at, 24).some((p) => alive(p) && p.getGameMode() !== "Spectator")) { return; } // others still fight him
-    const who = person(dim, at, { look, name }); if (who) wear(who);
+    if (!person(dim, at, { look, name, worn: true })) return;
     sound(dim, "moved_in", at, { volume: 1.5 }); remove(e);
     for (const p of peopleNear(dim, at, 64)) shout(state(p), `§6${T.moved(name)}`, 90);
   });

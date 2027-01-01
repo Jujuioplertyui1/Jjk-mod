@@ -296,8 +296,9 @@ def behaviour_side():
     ent("lodger", mob(["lodger", "haunt", "monster", "mob"], 180, (.7, 2.0), .27, .8, {"minecraft:damage_sensor": {"triggers": [fall]}, "minecraft:persistent": {}, "minecraft:follow_range": {"value": 40, "max": 40}, "minecraft:boss": {"should_darken_sky": False, "hud_range": 32}, "minecraft:fire_immune": {}}),
         {"act": I(0, 7), "look": I(0, 6, 6)}, {"gs:awake": hunter(dist=36), **gone}, {"gs:wake": {"add": {"component_groups": ["gs:awake"]}}, "gs:sleep": {"remove": {"component_groups": ["gs:awake"]}}, "gs:expire": {"add": {"component_groups": ["gs:gone"]}}})
     body = lambda fam, pr: {"filters": {"test": "is_family", "subject": "other", "value": fam}, "max_dist": 32, "priority": pr}
+    house = {**body("civilian", 0), "filters": {"all_of": [body("civilian", 0)["filters"], {"test": "has_tag", "subject": "other", "operator": "!=", "value": "gs_spent"}]}}  # not back into the one he just left
     ent("lodger_core", mob(["lodger", "haunt", "monster", "mob"], 40, (.6, .8), .36, 0, {"minecraft:damage_sensor": {"triggers": [fall]}, "minecraft:persistent": {}, "minecraft:follow_range": {"value": 40, "max": 40}, "minecraft:attack": {"damage": 1},
-        "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True, "cooldown_time": 1}, "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "scan_interval": 5, "reselect_targets": True, "entity_types": [body("civilian", 0), body("player", 1)]}}),
+        "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True, "cooldown_time": 1}, "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "scan_interval": 5, "reselect_targets": True, "entity_types": [house, body("player", 1)]}}),
         {"act": I(0, 1)}, gone, {"gs:expire": {"add": {"component_groups": ["gs:gone"]}}})
     # ---- items
     for it in ITEMS:

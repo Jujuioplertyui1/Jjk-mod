@@ -1,22 +1,26 @@
 /** Scenes. Whoever is in one stands still and sees no hotbar, and gets everything back when it ends, however it ends. */
 import { EasingType, HudElement, InputPermissionCategory as Input } from "@minecraft/server";
 import { state } from "../state.js";
+import { stop } from "./seq.js";
 import { wall } from "./space.js";
 import { add, dist, mul, norm, sub } from "./vec.js";
 
-/** Scenes may overlap (a shop show ends while the next one starts), so they are counted. */
-export function enter(p, { cinema = true } = {}) {
-  const st = state(p); st.locked++;
+/** Ends Hex Sense. */
+export function shutEyes(st) { const s = st.sense; if (!s) return false; st.sense = undefined; stop(s.job); return true; }
+/** Scenes may overlap, so every one holds its own lock, and letting go twice does no harm. Names over heads would give things away, so eyes shut. */
+export function enter(p, scene, { cinema = true } = {}) {
+  const st = state(p); st.locks.add(scene); st.locked = st.locks.size;
+  shutEyes(st);
   try { p.inputPermissions.setPermissionCategory(Input.Movement, false); } catch { /* left */ }
   if (cinema && !st.cine) { st.cine = { who: "", text: "" }; try { p.onScreenDisplay.hideAllExcept([HudElement.ItemText]); } catch { /* left */ } }
 }
-export function leave(p) {
-  const st = state(p); st.locked = Math.max(0, st.locked - 1);
-  if (!st.locked) release(p);
+export function leave(p, scene) {
+  const st = state(p); if (!st.locks.delete(scene)) return;
+  st.locked = st.locks.size; if (!st.locked) release(p);
 }
 /** Puts everything back, no matter how many scenes were running. Also used when somebody joins. */
 export function release(p) {
-  const st = state(p); st.locked = 0; st.cine = undefined;
+  const st = state(p); st.locks.clear(); st.locked = 0; st.cine = undefined;
   for (const undo of [() => p.inputPermissions.setPermissionCategory(Input.Movement, true), () => p.onScreenDisplay.resetHudElementsVisibility(), () => p.camera.clear(), () => p.camera.setFov()]) try { undo(); } catch { /* left */ }
 }
 export function caption(p, text = "", who = "") { const st = state(p); if (st.cine) st.cine = { who, text }; }

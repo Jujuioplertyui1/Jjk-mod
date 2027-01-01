@@ -4,6 +4,7 @@ import { RANKS } from "../config.js";
 import { CARDS, SHOPS, TABS } from "../data/pages.js";
 import { calm, hear } from "../core/fx.js";
 import { isFamily } from "../core/hurt.js";
+import { shutEyes } from "../core/scene.js";
 import { report } from "../core/seq.js";
 import { dist } from "../core/vec.js";
 import { give, itemOf, kit } from "../items.js";
@@ -82,7 +83,7 @@ function sense(p, st) {
     } };
   });
   // turned on from here, it stays on this page: the list fills while you look at it
-  const flip = async () => { if (st.sense) { const job = st.sense; use(p, "hex_sense"); if (st.sense === job) return false; return undefined; } if (!use(p, "hex_sense")) return false; await new Promise((done) => system.runTimeout(() => done(undefined), 12)); return undefined; };
+  const flip = async () => { if (shutEyes(st)) return; if (use(p, "hex_sense")) await new Promise((done) => system.runTimeout(() => done(undefined), 12)); };
   return { body: note(st, S.body), buttons: [...rows, { text: st.sense ? S.shut : S.open, pic: st.sense ? "btn_plain" : "btn_go", go: flip }] };
 }
 

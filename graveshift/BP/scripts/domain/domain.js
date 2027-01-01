@@ -8,7 +8,7 @@ import { BALL_ACT, BELL_ACT, DRUM_ACT, SHOW, SHOW_ACT, SHUTTER_ACT as A } from "
 import { fx, hear, now, prop, puff, remove, set, shake, shakeOne, sound } from "../core/fx.js";
 import { alive, around, onHit, pin, shield, unshield } from "../core/hurt.js";
 import { EASE, caption, enter, fade, leave, perch, shot } from "../core/scene.js";
-import { later, run, stop } from "../core/seq.js";
+import { later, report, run, stop } from "../core/seq.js";
 import { dust, ground, middle, soil } from "../core/space.js";
 import { clamp, dirOf, dist, pick, place, rand, sub, up, wrap } from "../core/vec.js";
 import { act, move } from "../moves/cast.js";
@@ -33,7 +33,7 @@ move("open_arcade", { skill: "open", item: "open_arcade", ready(p, st) {
   const A = arena.plan(p);
   return typeof A === "string" ? T[A] : { A };
 }, *play(p, st, { A }) {
-  const D = (open = { p, st, A, home: { ...p.location }, guests: [], seen: new Set(), tickets: DOMAIN.free, balls: [], odds: night({ hot: st.hot > now(), pity: has(st, "pity") }), brief: st.hot > now(), live: false, showing: undefined, cheers: 0, won: undefined, sign: undefined, till: Infinity, jobs: /** @type {any[]} */ ([]), force: st.rigged });
+  const D = (open = { p, st, A, home: { ...p.location }, guests: [], tickets: DOMAIN.free, balls: [], odds: night({ hot: st.hot > now(), pity: has(st, "pity") }), brief: st.hot > now(), live: false, showing: undefined, cheers: 0, won: undefined, sign: undefined, till: Infinity, jobs: /** @type {any[]} */ ([]), force: st.rigged });
   st.hot = 0; st.rigged = undefined;
   run("street", function* () {
     try {
@@ -53,7 +53,7 @@ function* whileAlive(p, it) { for (;;) { if (!alive(p)) { it.return(); return fa
 // ------------------------------------------------------------------ 1. the shutter
 function* opening(D) {
   const { p, A: S } = D, dim = p.dimension, o = p.location, yaw = p.getRotation().y, film = state(p).set.cinema;
-  enter(p, { cinema: film }); D.seen.add(p.id); shield(p, 70);
+  enter(p, D, { cinema: film }); shield(p, 70);
   const build = run("build", function* () { yield* arena.build(S); arena.furnish(S); }); D.jobs.push(build);
   const g = ground(dim, place(o, yaw, 0, 0, 1.3), 1.5, 3), front = { ...place(o, yaw, 0, 0, 1.3), y: g?.y ?? o.y }, s = soil(g?.block);
   const gate = prop(dim, "shutter", front, yaw + 180, { kind: 5, act: A.slam }); D.gate = gate;
@@ -77,7 +77,7 @@ function* opening(D) {
   const guests = around(p, o, MOVE.open_arcade.radius).filter((e) => !(e instanceof Player) && !HUGE.test(e.typeId)).sort((a, b) => dist(a.location, o) - dist(b.location, o)).slice(0, DOMAIN.taken);
   for (const q of dim.getPlayers({ location: o, maxDistance: MOVE.open_arcade.radius })) if (q.id !== p.id && alive(q) && q.getGameMode() !== "Spectator") guests.push(q);
   D.guests = [p, ...guests].map((e) => ({ e, from: { ...e.location }, yaw: e.getRotation().y }));
-  for (const { e } of D.guests) { shield(e, 60); if (e instanceof Player) { if (e.id !== p.id) { enter(e, { cinema: false }); D.seen.add(e.id); } fogs(e, "gs_shut", "gs:shut"); } else pin(e, 60); }
+  for (const { e } of D.guests) { shield(e, 60); if (e instanceof Player) { if (e.id !== p.id) enter(e, D, { cinema: false }); fogs(e, "gs_shut", "gs:shut"); } else pin(e, 60); }
   const order = [0, 4, 1, 5, 2, 6, 3, 7], ring = [];
   for (let i = 0; i < 8; i++) {
     const a = yaw + 22.5 + order[i] * 45, q = place(o, a, 0, 0, 9), h = ground(dim, q, 5, 12), at = { ...q, y: h?.y ?? o.y };
@@ -105,7 +105,7 @@ function* arrive(D) {
   const folk = crowd(D);
   for (const q of folk) {
     const st = state(q); st.street = D; st.home = q.id === p.id; fogs(q, "gs_shut"); fogs(q, "gs_street", "gs:arcade"); shield(q, 140);
-    if (st.set.cinema) { if (q.id !== p.id) { leave(q); enter(q); } shot(q, spot(D, .7, 1.1, -17.2), spot(D, 0, 3.4, 10)); }
+    if (st.set.cinema) { enter(q, D); shot(q, spot(D, .7, 1.1, -17.2), spot(D, 0, 3.4, 10)); }
     if (st.set.music) D.radio = [...(D.radio ?? []), hear(q, "radio", { volume: .32, loop: 2 })];
   }
   for (const { e } of D.guests) if (!(e instanceof Player)) pin(e, brief ? 60 : 130);
@@ -117,9 +117,9 @@ function* arrive(D) {
   for (const x of [-4, 4]) puff(S.dim, "tickets", spot(D, x, 9, 9));
   yield brief ? 12 : 52;
   set(S.parts.drum, "act", DRUM_ACT.idle);
-  for (const q of folk) leave(q);
+  for (const q of world.getAllPlayers()) leave(q, D);
   for (const { e } of D.guests) unshield(e);
-  D.seen.clear(); D.till = now() + DOMAIN.lasts;
+  D.till = now() + DOMAIN.lasts;
 }
 /** One row of the street lights up, or goes dark. */
 function lamps(D, row, on) {
@@ -202,7 +202,7 @@ function* triumph(D) {
   const { A: S } = D, q = S.parts, dim = S.dim, folk = crowd(D), prize = D.won;
   fadeRadio(D);
   for (const { e } of D.guests) if (e.isValid) { shield(e, 130); if (!(e instanceof Player)) pin(e, 120); }
-  for (const x of folk) { enter(x, { cinema: state(x).set.cinema }); D.seen.add(x.id); if (state(x).set.cinema) { shot(x, spot(D, 1.5, 7.1, 12.4), spot(D, 2.7, 7.8, 16.5)); shot(x, spot(D, 2.2, 7.4, 13.2), spot(D, 2.75, 7.8, 16.5), .7, EASE.InSine); } }
+  for (const x of folk) { enter(x, D, { cinema: state(x).set.cinema }); if (state(x).set.cinema) { shot(x, spot(D, 1.5, 7.1, 12.4), spot(D, 2.7, 7.8, 16.5)); shot(x, spot(D, 2.2, 7.4, 13.2), spot(D, 2.75, 7.8, 16.5), .7, EASE.InSine); } }
   yield 14;
   for (let i = 0; i < 2; i++) arena.showBall(S, i, prize, BALL_ACT.cheer);
   drop(D, 2, prize, BALL_ACT.cheer); set(q.drum, "act", DRUM_ACT.fever); set(q.bell, "act", BELL_ACT.fever); set(q.board, "fast", true); set(q.board, "heat", 5);
@@ -246,11 +246,11 @@ function shut(D) {
     unshield(e); shield(e, 20);
     if (e instanceof Player) { fogs(e, "gs_shut"); fogs(e, "gs_street"); const st = state(e); st.street = undefined; st.home = false; }
   }
-  for (const q of world.getAllPlayers()) if (D.seen.has(q.id)) leave(q);
+  for (const q of world.getAllPlayers()) leave(q, D);
   // what fell in the street is not lost
   try { for (const e of S.dim.getEntities({ location: S.o, maxDistance: 34 })) if (/^minecraft:(item|xp_orb)$/.test(e.typeId) && e.location.y > S.c.y - 2) e.teleport(D.home); } catch { /* not loaded */ }
   arena.strike(S);
-  try { arena.clear(S); } catch { /* the sweep gets it later */ }
+  try { arena.clear(S); } catch (e) { report("clear", e); } // what is left over is swept up when somebody comes by
   open = undefined;
 }
 /** Somebody left the game in the middle of it. They are no guest any more, and wake up where they were taken from. */

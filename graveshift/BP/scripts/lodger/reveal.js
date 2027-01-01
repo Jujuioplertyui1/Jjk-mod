@@ -1,7 +1,7 @@
 /** The scene. Thirteen seconds, one body, one camera: the head turns first, he knocks, somebody says come in, and the door opens. */
 import { LODGER, LOOK } from "../data/tables.js";
 import { hear, now, peopleNear, prop, puff, remove, set, shakeOne } from "../core/fx.js";
-import { alive, pin, shield } from "../core/hurt.js";
+import { alive, pin, shield, unshield } from "../core/hurt.js";
 import { EASE, caption, enter, fade, leave, lens, perch, shot } from "../core/scene.js";
 import { run } from "../core/seq.js";
 import { footing } from "../core/space.js";
@@ -38,10 +38,10 @@ export function reveal(p, e, { rehearsal = false } = {}) {
   return run("reveal", function* () {
     const dim = e.dimension, o = { ...e.location }, name = nameOf(e), kind = kindOf(e), look = LOOK[kind], toward = yawOf(flat(sub(p.location, o))), at = ([r, h, a]) => place(o, toward, r, h, a), eye = up(o, 1.6);
     const crowd = [p, ...peopleNear(dim, o, 14).filter((q) => q.id !== p.id && !state(q).locked && alive(q))], seen = state(p).met.reveal;
-    let him;
+    const scene = {}; let him;
     daze(e); occupy(e, true); freeze(e);
     try {
-      for (const q of crowd) { enter(q, { cinema: true }); shield(q, 300); fade(q, .1, .2, .35); }
+      for (const q of crowd) { enter(q, scene); shield(q, 300); fade(q, .1, .2, .35); }
       act(p, "point"); yield 3;
       // a step back, out of the picture
       const spot = footing(dim, at([0, 0, 4.7]), [[0, 0]]); if (spot) try { p.teleport(spot, { facingLocation: eye }); } catch { /* stays */ }
@@ -64,11 +64,11 @@ export function reveal(p, e, { rehearsal = false } = {}) {
         yield 1;
       }
     } finally {
-      for (const q of crowd) if (q.isValid) { room([q], false); leave(q); shield(q, 30); const st = state(q); st.met.reveal = true; st.met.lodger = true; touch(st); }
+      for (const q of crowd) if (q.isValid) { room([q], false); leave(q, scene); unshield(q); shield(q, 30); const st = state(q); st.met.reveal = true; st.met.lodger = true; touch(st); }
       if (him?.isValid) {
         him.nameTag = REVEAL_TITLE[0];
         if (rehearsal) { remove(him); person(dim, o, { look: kind, name, yaw: toward }); } else {
-          him.setRotation({ x: 0, y: toward }); set(him, "act", LODGER.roam); occupy(him, false); shield(him, 20);
+          him.setRotation({ x: 0, y: toward }); set(him, "act", LODGER.roam); occupy(him, false); unshield(him); shield(him, 20);
           if (alive(p)) pin(him, 10);
         }
       } else if (e.isValid) occupy(e, false);

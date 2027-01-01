@@ -17,12 +17,14 @@ export function think(e) {
 }
 /** Ends a train of thought, so that somebody else (a scene) can move the body. */
 export function daze(e) { stop(minds.get(e.id)); minds.delete(e.id); }
-/** Somebody else is moving this body at the moment. */
-export const busy = (e) => e.getDynamicProperty("gs:busy") === true;
-export const occupy = (e, yes) => e.setDynamicProperty("gs:busy", yes ? true : undefined);
+/** Somebody else is moving this body at the moment. Not saved: a world that closes in the middle of a scene wakes up without it. */
+const taken = new Set();
+export const busy = (e) => taken.has(e.id);
+export const occupy = (e, yes) => { if (yes) taken.add(e.id); else taken.delete(e.id); };
 /** Mobs that came back with their chunk, or whose thoughts broke off, start again. */
 export function scan() {
   const dims = new Set(world.getAllPlayers().map((p) => p.dimension));
+  if (taken.size > 40) for (const id of taken) if (!world.getEntity(id)) taken.delete(id);
   for (const dim of dims) for (const family of ["haunt", "civilian"]) try { for (const e of dim.getEntities({ families: [family] })) think(e); } catch (e) { report("scan", e); }
 }
 

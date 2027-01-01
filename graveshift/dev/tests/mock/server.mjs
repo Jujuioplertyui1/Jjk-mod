@@ -635,7 +635,7 @@ function walk(e) {
   const c = e.comps(), base = c["minecraft:movement"]?.value; if (!base || e.dead) return; const pace = e.speed ?? base; if (pace <= 0) return;
   const hunts = Object.keys(c).some((k) => /nearest_(prioritized_)?attackable_target/.test(k)) && Object.keys(c).some((k) => /melee|stalk|move_towards_target|ranged|leap/.test(k));
   if (!hunts) return;
-  let best, far = 24; for (const o of $.entities.values()) if (o !== e && !o.gone && !o.dead && o.dim === e.dim && (o.isPlayer ? o.gameMode === "Survival" : e.typeId === "gs:lodger_core" && o.typeId === "gs:civilian")) { const d = dist(o.loc, e.loc); if (d < far) { far = d; best = o; } }
+  let best, far = 24; for (const o of $.entities.values()) if (o !== e && !o.gone && !o.dead && o.dim === e.dim && (o.isPlayer ? o.gameMode === "Survival" : e.typeId === "gs:lodger_core" && o.typeId === "gs:civilian" && !o.tags.has("gs_spent"))) { const d = dist(o.loc, e.loc); if (d < far) { far = d; best = o; } }
   if (!best || far < 1.2) return;
   const dx = best.loc.x - e.loc.x, dz = best.loc.z - e.loc.z, l = Math.hypot(dx, dz) || 1, s = pace * .5; e.rot.y = -Math.atan2(dx, dz) * 180 / Math.PI;
   const n = { x: e.loc.x + dx / l * s, z: e.loc.z + dz / l * s }; if (e.dim.fits({ x: n.x, y: e.loc.y + .05, z: n.z }, e.w, e.hgt)) { e.loc.x = n.x; e.loc.z = n.z; }

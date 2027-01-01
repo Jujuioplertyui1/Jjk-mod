@@ -10,7 +10,7 @@ export async function show(p, page, { title, body, buttons }) {
   const form = new ActionFormData().title(`${MARK}§${PAGE[page]}§r${title}`).body(body);
   for (const b of buttons) form.button(b.text, b.pic && `textures/ui/gs/${b.pic}`);
   for (let i = 0; i < 12 && p.isValid; i++) {
-    const r = await form.show(p);
+    let r; try { r = await form.show(p); } catch (e) { if (p.isValid) throw e; return undefined; } // left with the book open
     if (!r.canceled) return r.selection;
     if (r.cancelationReason !== FormCancelationReason.UserBusy) return undefined;
     await pause(8); // the chat is still closing

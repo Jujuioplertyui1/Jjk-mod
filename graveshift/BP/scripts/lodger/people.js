@@ -1,6 +1,6 @@
 /** Ordinary people, mostly. Who wears one is known only to the server: a phone is never told. */
 import { CIV, LOOK } from "../data/tables.js";
-import { now, prop, set, sound } from "../core/fx.js";
+import { now, prop, remove, set, sound } from "../core/fx.js";
 import { isFamily } from "../core/hurt.js";
 import { later } from "../core/seq.js";
 import { dist, pick, rand, up } from "../core/vec.js";
@@ -13,7 +13,7 @@ export const kindOf = (e) => KINDS[e.getProperty("gs:look")] ?? "clerk";
 export const nameOf = (e) => e.getDynamicProperty("gs:who") ?? e.nameTag ?? "";
 /** Is he in there? */
 export const isWorn = (e) => { try { return e.getDynamicProperty("gs:worn") === true; } catch { return false; } };
-export const wear = (e, yes = true) => e.setDynamicProperty("gs:worn", yes ? true : undefined);
+export const wear = (e, yes = true) => { e.setDynamicProperty("gs:worn", yes ? true : undefined); e.removeTag("gs_spent"); };
 
 /** @param {any} dim @param {any} at @param {{ look?: string, name?: string, yaw?: number, worn?: boolean }} [o] */
 export function person(dim, at, { look = pick(KINDS), name, yaw = rand(-180, 180), worn = false } = {}) {
@@ -37,6 +37,8 @@ brain("gs:civilian", function* (e) {
     if (down) { down = false; freeze(e); yield 84; set(e, "act", CIV.roam); thaw(e); }
     yield 8 + Math.floor(Math.random() * 5);
     if (busy(e)) continue;
+    // on their way somewhere, and now they are there. He stays: he lives here
+    if (e.getDynamicProperty("gs:passing") && !isWorn(e) && !e.dimension.getPlayers({ location: e.location, maxDistance: 44, closest: 1 }).length) { remove(e); return; }
     // something is out there
     const bad = e.dimension.getEntities({ location: e.location, maxDistance: 9, families: ["haunt"] }).find((h) => (h.getProperty("gs:act") ?? 1) > 0);
     if (bad && !isWorn(e)) { set(e, "act", CIV.cower); freeze(e); if (Math.random() < .2) sound(e.dimension, "gasp", e.location); yield 30; if (!still(e)) { set(e, "act", CIV.roam); thaw(e); } continue; }

@@ -8,7 +8,7 @@ import { later, report, tick } from "./core/seq.js";
 import { dot, flat, sub } from "./core/vec.js";
 import { facing } from "./core/space.js";
 import { sweep } from "./domain/arena.js";
-import { bringBack, inStreet, left } from "./domain/domain.js";
+import { bringBack, inStreet, left, street } from "./domain/domain.js";
 import { refuseDeath } from "./domain/jackpot.js";
 import { open as helpless, scan, think } from "./haunts/brain.js";
 import "./haunts/coinmaw.js";
@@ -100,9 +100,8 @@ world.afterEvents.playerButtonInput.subscribe(({ player: p }) => { state(p).skip
 world.afterEvents.playerSwingStart.subscribe(({ player: p }) => { state(p).skip = now(); });
 
 // ------------------------------------------------------------------ one clock for everything
-let swept = false;
 world.afterEvents.worldLoad.subscribe(() => system.runInterval(() => {
   const n = now();
   for (const step of [tick, () => breathe(n), () => hud(n), () => direct(n)]) try { step(); } catch (e) { report("clock", e); }
-  if (n % 40 === 0) { scan(); if (!swept) try { swept = sweep(); } catch (e) { swept = true; report("sweep", e); } }
+  if (n % 40 === 0) for (const step of [scan, () => sweep(street()?.A)]) try { step(); } catch (e) { report("slow clock", e); }
 }, 1));
